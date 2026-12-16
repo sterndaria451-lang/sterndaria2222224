@@ -1,0 +1,3111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Зимняя долина Арины — Адвент 15–31 декабря</title>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+    }
+    #game-container {
+      width: 100vw;
+      height: 100vh;
+      position: fixed;
+      inset: 0;
+    }
+    canvas { display: block; image-rendering: pixelated; }
+
+    /* ===== ЭКРАН ПРИВЕТСТВЕННОГО ПИСЬМА И АВТОРИЗАЦИИ ===== */
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.80) 0%, rgba(2, 6, 23, 0.95) 100%);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .welcome-screen.hidden { display: none; }
+
+    .letter-card {
+      width: min(540px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fdf3d7 0%, #ecd09c 100%);
+      border: 6px solid #5c3317;
+      box-shadow: inset 0 0 0 4px #c78b47, 0 25px 60px rgba(0, 0, 0, 0.85);
+      border-radius: 16px;
+      padding: 24px 26px;
+      color: #3f220f;
+      animation: popIn 0.25s ease-out;
+    }
+    .letter-badge {
+      display: inline-block;
+      background: #be123c;
+      color: #fffbeb;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 2px solid #881337;
+      margin-bottom: 10px;
+    }
+    .letter-card h1 {
+      font-size: 22px;
+      font-weight: 900;
+      color: #6b2d0e;
+      margin-bottom: 10px;
+    }
+    .letter-text {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #4a2711;
+      font-weight: 600;
+      background: rgba(255, 251, 235, 0.65);
+      border: 2px solid #c78b47;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .auth-box { display: flex; flex-direction: column; gap: 10px; }
+    .auth-row { display: flex; flex-direction: column; gap: 4px; }
+    .auth-row label { font-size: 12px; font-weight: 900; color: #6b2d0e; }
+    .rpg-input {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 3px solid #7c4318;
+      background: #fffbeb;
+      color: #3f220f;
+      outline: none;
+      user-select: text;
+    }
+    .rpg-input:focus { border-color: #d97706; }
+    .auth-hint { font-size: 12px; color: #7c4722; font-weight: 700; }
+    .auth-err { font-size: 13px; color: #dc2626; font-weight: 800; min-height: 18px; }
+
+    /* ===== ВНУТРИИГРОВОЙ ИНТЕРФЕЙС STARDEW STYLE ===== */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 20;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wood-panel {
+      pointer-events: auto;
+      background: linear-gradient(180deg, #f7e4bc 0%, #ebd09e 100%);
+      color: #42210b;
+      border: 4px solid #6b3e1e;
+      box-shadow: inset 0 0 0 3px #b87a3d, 0 6px 18px rgba(0, 0, 0, 0.55);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hud-title {
+      font-weight: 900;
+      font-size: 15px;
+      color: #5a2d0c;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #7c4722;
+      background: rgba(139, 90, 43, 0.14);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .dev-badge {
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      background: #1d4ed8;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: none;
+    }
+    body.is-dev .dev-badge { display: inline-block; }
+
+    .dev-only { display: none !important; }
+    body.is-dev .dev-only { display: inline-flex !important; }
+
+    .rpg-btn {
+      pointer-events: auto;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fffbeb;
+      background: linear-gradient(180deg, #a8642c 0%, #7c4318 100%);
+      border: 3px solid #4a250b;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 3px 0 #3a1c07;
+      border-radius: 8px;
+      padding: 7px 11px;
+      cursor: pointer;
+      transition: transform 0.08s, filter 0.12s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .rpg-btn:hover { filter: brightness(1.08); }
+    .rpg-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #3a1c07; }
+    .rpg-btn.green { background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); border-color: #14532d; }
+    .rpg-btn.gold { background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%); border-color: #78350f; }
+    .rpg-btn.blue { background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); border-color: #1e3a8a; }
+    .rpg-btn.rose { background: linear-gradient(180deg, #f43f5e 0%, #be123c 100%); border-color: #881337; }
+
+    .editor-banner {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fef08a;
+      border: 2px solid #f59e0b;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 22;
+      display: none;
+      text-align: center;
+    }
+    .editor-banner.active { display: block; }
+
+    /* Диалоговое окно снизу */
+    .dialogue-box {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(145%);
+      width: min(680px, calc(100vw - 32px));
+      background: linear-gradient(180deg, #faeccb 0%, #ecd09c 100%);
+      border: 5px solid #5c3317;
+      box-shadow: inset 0 0 0 3px #c68b49, 0 12px 30px rgba(0,0,0,0.65);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 25;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dialogue-box.visible { transform: translateX(-50%) translateY(0); }
+    .dialogue-avatar {
+      width: 62px;
+      height: 62px;
+      border-radius: 10px;
+      background: #d8b47c;
+      border: 3px solid #6b3e1e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .dialogue-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .dialogue-content { flex: 1; }
+    .dialogue-speaker { font-weight: 900; font-size: 14px; color: #7c2d12; margin-bottom: 4px; }
+    .dialogue-text { font-size: 14px; line-height: 1.45; color: #3f220f; font-weight: 600; }
+
+    /* Модальные окна внутри игры */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 28, 0.74);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .rpg-modal {
+      width: min(560px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #fcf0d4 0%, #ebd09e 100%);
+      border: 5px solid #5c3317;
+      box-shadow: inset 0 0 0 4px #c78b47, 0 20px 50px rgba(0, 0, 0, 0.75);
+      border-radius: 14px;
+      padding: 20px 22px;
+      color: #3f220f;
+      position: relative;
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 3px solid rgba(107, 62, 30, 0.25);
+    }
+    .modal-head h2 { font-size: 18px; font-weight: 900; color: #6b2d0e; }
+    .close-x {
+      background: #dc2626;
+      color: #fff;
+      border: 3px solid #7f1d1d;
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* Мини-игры */
+    .quest-panel {
+      background: rgba(255, 251, 235, 0.72);
+      border: 3px solid #b87a3d;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .captcha-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .cap-card {
+      background: #fffbeb;
+      border: 3px solid #b87a3d;
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .cap-card img { width: 100%; height: 82px; object-fit: cover; border-radius: 6px; display: block; }
+    .cap-card .ico { font-size: 32px; display: block; padding: 14px 0; }
+    .cap-card .lbl { font-size: 11px; font-weight: 800; margin-top: 5px; color: #5c3317; }
+    .cap-card.picked { background: #dcfce7; border-color: #16a34a; transform: scale(0.96); box-shadow: 0 0 0 2px #16a34a; }
+
+    .timing-bar {
+      position: relative;
+      height: 32px;
+      background: #42210b;
+      border: 3px solid #854d0e;
+      border-radius: 8px;
+      margin: 14px 0;
+      overflow: hidden;
+    }
+    .timing-target { position: absolute; top: 0; bottom: 0; left: 38%; width: 24%; background: #22c55e; }
+    .timing-pin { position: absolute; top: 0; bottom: 0; width: 10px; background: #fbbf24; }
+
+    .mem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .mem-tile {
+      height: 68px;
+      background: #9a5b25;
+      border: 3px solid #5c3317;
+      border-radius: 10px;
+      color: #fef3c7;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mem-tile.open { background: #fffbeb; color: #42210b; border-color: #d97706; }
+    .mem-tile.done { background: #dcfce7; border-color: #16a34a; }
+
+    .dodge-box {
+      position: relative;
+      height: 145px;
+      background: #fef3c7;
+      border: 3px dashed #b87a3d;
+      border-radius: 10px;
+      margin: 12px 0;
+      overflow: hidden;
+    }
+
+    .simon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .simon-btn {
+      height: 64px;
+      border-radius: 10px;
+      border: 3px solid #5c3317;
+      font-weight: 900;
+      font-size: 15px;
+      color: #fff;
+      cursor: pointer;
+      opacity: 0.78;
+      transition: transform 0.08s, opacity 0.1s;
+    }
+    .simon-btn.lit { opacity: 1; transform: scale(1.04); box-shadow: 0 0 14px #fff; }
+
+    .candles-row { display: flex; justify-content: space-around; gap: 8px; margin: 16px 0; }
+    .candle-item {
+      width: 54px;
+      height: 76px;
+      background: #fffbeb;
+      border: 3px solid #b87a3d;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+    }
+    .candle-item.lit { background: #fef08a; border-color: #ea580c; }
+
+    /* Карточка подарка */
+    .gift-showcase {
+      text-align: center;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+      border: 4px solid #d97706;
+      border-radius: 12px;
+      padding: 18px 14px;
+    }
+    .gift-pixel-preview {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 12px;
+      background: #fef3c7;
+      border: 3px solid #92400e;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 12px rgba(217, 119, 6, 0.25);
+    }
+    .gift-pixel-preview img { width: 92px; height: 92px; object-fit: contain; image-rendering: pixelated; }
+    .gift-title { font-size: 20px; font-weight: 900; color: #7c2d12; margin-bottom: 8px; }
+    .gift-desc { font-size: 14px; line-height: 1.55; color: #5c3317; font-weight: 600; }
+
+    .finale-banner {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffe4e6 0%, #fecdd3 100%);
+      border: 3px solid #e11d48;
+      color: #881337;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    /* Инвентарь */
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .inv-slot {
+      background: #d8b47c;
+      border: 3px solid #6b3e1e;
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .inv-slot.unlocked { background: #fffbeb; border-color: #d97706; }
+    .inv-slot .slot-day { font-size: 11px; font-weight: 900; color: #7c2d12; margin-bottom: 4px; }
+    .inv-slot img { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; display: block; margin: 0 auto 4px; }
+    .inv-slot .slot-name { font-size: 11px; font-weight: 700; color: #42210b; line-height: 1.25; }
+
+    .code-export {
+      width: 100%;
+      height: 260px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 2px solid #78350f;
+      background: #1e293b;
+      color: #f8fafc;
+      user-select: text;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ПРИВЕТСТВЕННОЕ ПИСЬМО И АВТОРИЗАЦИЯ -->
+  <div class="welcome-screen" id="welcomeScreen">
+    <div class="letter-card">
+      <div class="letter-badge">✉️ Личное приглашение • Декабрь</div>
+      <h1>Добро пожаловать в Зимнюю долину, Арина! 🎄</h1>
+      <div class="letter-text">
+        Привет, любимая! ❤️<br><br>
+        Я создал эту маленькую зимнюю игру специально для тебя, чтобы каждый день с <b>15 по 31 декабря</b> приносил немного волшебства, улыбок и приятных сюрпризов.<br><br>
+        <b>Как здесь всё устроено:</b><br>
+        • Нажимай на подарочные коробки с числами вдоль тропинки — мы вдвоём пойдём туда, пройдём мини-испытание и откроем подарок дня.<br>
+        • Все открытые подарки остаются на карте и складываются в твой <b>🎒 Инвентарь</b>.<br>
+        • В долине собрались наши родители, братья, друзья, котики <b>Чюпеп</b> и <b>Соня</b> и пудель <b>Гриша</b> — кликай по каждому, у всех свои реплики и дела!<br>
+        • А <b>31 декабря</b> у главной ёлки тебя ждёт особенный новогодний финал ✨
+      </div>
+
+      <form class="auth-box" id="authForm">
+        <div class="auth-row">
+          <label for="authName">Твоё имя:</label>
+          <input class="rpg-input" id="authName" type="text" placeholder="Введи имя..." value="Арина" required />
+        </div>
+        <div class="auth-row">
+          <label for="authPass">Секретный код от долины:</label>
+          <input class="rpg-input" id="authPass" type="password" placeholder="Введи код..." required />
+          <div class="auth-hint">💡 Подсказка: наступающий год (2026) или слово «зима»</div>
+        </div>
+        <div class="auth-err" id="authErr"></div>
+        <button class="rpg-btn green" type="submit" style="justify-content:center; font-size:14px; padding:11px;">
+          ✨ Войти в Зимнюю долину
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <div class="hud-top">
+    <div class="wood-panel">
+      <div class="hud-title">🎄 Зимняя долина Арины <span class="dev-badge">DEV</span></div>
+      <div class="hud-sub" id="hudProgress">Открыто: 0 / 17</div>
+    </div>
+
+    <div class="wood-panel" style="gap: 6px;">
+      <button class="rpg-btn" id="btnLetter">✉️ Письмо</button>
+      <button class="rpg-btn gold" id="btnInventory">🎒 Инвентарь</button>
+      <button class="rpg-btn green dev-only" id="btnMode">🔓 Все дни</button>
+      <button class="rpg-btn blue dev-only" id="btnEditor">🛠 Редактор</button>
+      <button class="rpg-btn dev-only" id="btnAddPine" style="visibility:hidden;">➕ Ель</button>
+      <button class="rpg-btn gold dev-only" id="btnExportCoords" style="visibility:hidden;">📋 Координаты</button>
+      <button class="rpg-btn rose dev-only" id="btnResetProgress">🧹 Сброс</button>
+      <button class="rpg-btn" id="btnSound">🔊</button>
+    </div>
+  </div>
+
+  <div class="editor-banner" id="editorBanner">
+    РЕЖИМ РЕДАКТОРА: Перетаскивай мышкой любой объект или персонажа • Колёсико над объектом — изменить размер • Правый клик по ели — удалить
+  </div>
+
+  <div id="game-container"></div>
+
+  <div class="dialogue-box" id="dialogueBox">
+    <div class="dialogue-avatar" id="dlgAvatar">🐱</div>
+    <div class="dialogue-content">
+      <div class="dialogue-speaker" id="dlgSpeaker">Чюпеп</div>
+      <div class="dialogue-text" id="dlgText">Мррр!</div>
+    </div>
+    <button class="rpg-btn" onclick="hideDialogue()">Ок</button>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="rpg-modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">15 декабря</h2>
+        <button class="close-x" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 0. ПРОФИЛИ (АРИНА vs DEV) И БЛОКИРОВКА ФОНА ПРИ ОКНАХ
+    // =========================================================
+    const PROFILE_KEY = 'arina_valley_profile_clean_v1';
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const authForm = document.getElementById('authForm');
+    const authErr = document.getElementById('authErr');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
+    let currentProfile = localStorage.getItem(PROFILE_KEY) || '';
+    let testAllOpen = false;
+    let unlockedDays = new Set();
+
+    function getStorageKeyForProfile() {
+      return currentProfile === 'dev'
+        ? 'arina_valley_unlocked_dev_v1'
+        : 'arina_valley_unlocked_prod_v1';
+    }
+
+    function loadProfileState() {
+      const isDev = currentProfile === 'dev';
+      document.body.classList.toggle('is-dev', isDev);
+      testAllOpen = isDev;
+
+      const modeBtn = document.getElementById('btnMode');
+      if (modeBtn) {
+        modeBtn.textContent = testAllOpen ? '🔓 Все дни' : '🔒 По датам';
+        modeBtn.classList.toggle('green', testAllOpen);
+      }
+
+      unlockedDays = new Set(JSON.parse(localStorage.getItem(getStorageKeyForProfile()) || '[]'));
+      updateHudProgress();
+
+      if (window.activeValleyScene) {
+        if (!isDev && window.activeValleyScene.editorMode) {
+          window.activeValleyScene.toggleEditorMode();
+        }
+        window.activeValleyScene.refreshMilestonesAndGifts();
+      }
+    }
+
+    function isUiBlocked() {
+      return modalOverlay.classList.contains('open') || !welcomeScreen.classList.contains('hidden');
+    }
+
+    function syncSceneInputLock() {
+      if (window.activeValleyScene && window.activeValleyScene.input) {
+        window.activeValleyScene.input.enabled = !isUiBlocked();
+      }
+    }
+
+    ['pointerdown', 'mousedown', 'touchstart', 'click', 'wheel'].forEach(evtName => {
+      modalOverlay.addEventListener(evtName, (e) => e.stopPropagation());
+      welcomeScreen.addEventListener(evtName, (e) => e.stopPropagation());
+    });
+
+    const uiLockObserver = new MutationObserver(syncSceneInputLock);
+    uiLockObserver.observe(modalOverlay, { attributes: true, attributeFilter: ['class'] });
+    uiLockObserver.observe(welcomeScreen, { attributes: true, attributeFilter: ['class'] });
+
+    if (currentProfile === 'arina' || currentProfile === 'dev') {
+      welcomeScreen.classList.add('hidden');
+      loadProfileState();
+    }
+
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameVal = document.getElementById('authName').value.trim().toLowerCase();
+      const passVal = document.getElementById('authPass').value.trim().toLowerCase();
+
+      const devPasses = ['993458'];
+      const arinaPasses = ['2026', '2027', 'зима', 'любовь', 'чюпеп', 'соня', '1512'];
+
+      if (devPasses.includes(passVal)) {
+        currentProfile = 'dev';
+      } else if (arinaPasses.includes(passVal)) {
+        if (nameVal.length < 2) {
+          authErr.textContent = 'Введи своё имя, пожалуйста ❤️';
+          return;
+        }
+        currentProfile = 'arina';
+      } else {
+        playTone(160, 0.14, 'sawtooth');
+        authErr.textContent = 'Неверный секретный код! Попробуй 2026 или слово «зима» 😉';
+        return;
+      }
+
+      localStorage.setItem(PROFILE_KEY, currentProfile);
+      authErr.textContent = '';
+      loadProfileState();
+      playFanfare();
+      welcomeScreen.classList.add('hidden');
+      syncSceneInputLock();
+
+      if (currentProfile === 'dev') {
+        showDialogue('🛠️', 'Режим разработчика', 'Открыты все дни, редактор карты и сброс прогресса.');
+      } else {
+        showDialogue('arina', 'Добро пожаловать, Арина!', 'Кликни на подарок 15 декабря на тропинке ниже домика, чтобы начать!');
+      }
+    });
+
+    document.getElementById('btnLetter').onclick = () => {
+      playTone(540, 0.06);
+      welcomeScreen.classList.remove('hidden');
+      syncSceneInputLock();
+    };
+
+    // =========================================================
+    // 1. 17 ПОДАРКОВ (15–31 ДЕКАБРЯ) + КООРДИНАТЫ В gifts.jpg (5x4)
+    // =========================================================
+    const GIFTS = {
+      15: { title: 'Майка «тревожная масса»', note: 'Официальная униформа для самых уютных дней ❤️', row: 0, col: 0 },
+      16: { title: 'Носки с приколами, три пары', note: 'Чтобы ножки всегда были в тепле и с отличным настроением!', row: 0, col: 1 },
+      17: { title: 'Сладкий новогодний набор', note: 'Запас эндорфинов на декабрьские вечера 🍫', row: 0, col: 2 },
+      18: { title: 'Тени косметические', note: 'Для самых сияющих зимних образов ✨', row: 0, col: 3 },
+      19: { title: 'Набор новогодних свечей', note: 'Зажигаем, укутываемся в плед и ловим новогодний вайб 🕯️', row: 0, col: 4 },
+      20: { title: 'Косметические карандаши', note: 'Идеальные стрелки и контур без лишних нервов!', row: 1, col: 0 },
+      21: { title: 'Накладка на ноутбук', note: 'Теперь ноут выглядит стильно и защищён со всех сторон 💻', row: 1, col: 1 },
+      22: { title: 'Помада', note: 'Тот самый оттенок, который делает улыбку ещё прекраснее 💋', row: 1, col: 2 },
+      23: { title: 'Кабели и блок питания', note: 'Чтобы ни один гаджет никогда не разрядился ⚡', row: 1, col: 3 },
+      24: { title: 'Флаг Беларуси и консилер', note: 'Комбо на все случаи жизни: гордость и идеальный тон! ✨', row: 1, col: 4 },
+      25: { title: 'Текила', note: 'Лайм и соль прилагаются — пора устроить мини-пятницу! 🍋', row: 2, col: 0 },
+      26: { title: 'Фотоальбом за этот год', note: 'Наши самые тёплые моменты этого года, собранные вместе 📸', row: 2, col: 1 },
+      27: { title: 'Шапка', note: 'Чтобы ушки не мёрзли на зимних прогулках 🧶', row: 2, col: 2 },
+      28: { title: 'Стеллаж', note: 'Для порядка, книг, тетрадок и всех твоих сокровищ 📚', row: 2, col: 3 },
+      29: { title: 'Сертификат в ювелирный', note: 'Выбери себе то самое украшение, которое сразу влюбит в себя 💍', row: 2, col: 4 },
+      30: { title: 'Картриджи для Instax', note: 'Ловим последние кадры уходящего года и новогоднюю ночь! 📷', row: 3, col: 0 },
+      31: { title: 'Духи ❤️', note: 'С наступающим Новым годом, Арина! Пусть этот аромат напоминает о нашей зиме ✨', row: 3, col: 1 }
+    };
+
+    // =========================================================
+    // 2. ПОЗИЦИИ И РАЗМЕРЫ ОБЪЕКТОВ И ПЕРСОНАЖЕЙ НА КАРТЕ
+    // =========================================================
+const SCENE_LAYOUT = {
+  campfire      : { x: 0.313, y: 0.621, size: 0.142 },
+  xmasTree      : { x: 0.806, y: 0.775, size: 0.302 },
+  treeGifts     : { x: 0.771, y: 0.815, size: 0.085 },
+  pondFish      : { x: 0.552, y: 0.506, size: 0.095 },
+  snowman       : { x: 0.481, y: 0.695, size: 0.125 },
+  chyupep       : { x: 0.235, y: 0.655, size: 0.068 },
+  sonya         : { x: 0.828, y: 0.300, size: 0.068 },
+  mamaOlya      : { x: 0.115, y: 0.375, size: 0.090 },
+  papaDamir     : { x: 0.155, y: 0.382, size: 0.098 },
+  seva          : { x: 0.360, y: 0.722, size: 0.076 },
+  papaEduard    : { x: 0.237, y: 0.291, size: 0.096 },
+  mamaLiliya    : { x: 0.263, y: 0.323, size: 0.090 },
+  katya         : { x: 0.341, y: 0.563, size: 0.088 },
+  rahim         : { x: 0.377, y: 0.582, size: 0.098 },
+  malik         : { x: 0.777, y: 0.411, size: 0.094 },
+  varya         : { x: 0.824, y: 0.420, size: 0.090 },
+  nastya        : { x: 0.655, y: 0.435, size: 0.082 },
+  vlad          : { x: 0.705, y: 0.445, size: 0.096 },
+  grisha        : { x: 0.621, y: 0.455, size: 0.062 },
+  danil         : { x: 0.270, y: 0.741, size: 0.090 },
+  podrugaNastya : { x: 0.865, y: 0.345, size: 0.088 },
+  podrugaDasha  : { x: 0.905, y: 0.345, size: 0.088 },
+  bratMaks      : { x: 0.618, y: 0.708, size: 0.095 },
+  olyaMaksa     : { x: 0.668, y: 0.705, size: 0.088 },
+  evgeniya      : { x: 0.875, y: 0.642, size: 0.095 },
+  pines: [
+    { x: 0.077, y: 0.301, size: 0.165 },
+    { x: 0.556, y: 0.709, size: 0.165 },
+    { x: 0.160, y: 0.868, size: 0.165 }
+  ]
+};
+
+    // =========================================================
+    // 3. ГРАФ ЦЕНТРА ТРОПИНКИ
+    // =========================================================
+    const PATH_WAYPOINTS = [
+      { x: 0.165, y: 0.295 },
+      { day: 15, x: 0.212, y: 0.345 },
+      { day: 16, x: 0.262, y: 0.378 },
+      { x: 0.302, y: 0.422 },
+      { day: 17, x: 0.352, y: 0.358 },
+      { x: 0.405, y: 0.322 },
+      { day: 18, x: 0.465, y: 0.315 },
+      { x: 0.545, y: 0.315 },
+      { day: 19, x: 0.625, y: 0.315 },
+      { x: 0.715, y: 0.308 },
+      { day: 20, x: 0.788, y: 0.252 },
+      { x: 0.845, y: 0.265 },
+      { day: 21, x: 0.925, y: 0.248 },
+      { x: 0.845, y: 0.272 },
+      { day: 22, x: 0.775, y: 0.295 },
+      { x: 0.705, y: 0.315 },
+      { day: 23, x: 0.545, y: 0.320 },
+      { x: 0.415, y: 0.325 },
+      { x: 0.352, y: 0.362 },
+      { day: 24, x: 0.302, y: 0.425 },
+      { x: 0.245, y: 0.482 },
+      { day: 25, x: 0.205, y: 0.545 },
+      { day: 26, x: 0.195, y: 0.635 },
+      { day: 27, x: 0.192, y: 0.725 },
+      { x: 0.202, y: 0.785 },
+      { day: 28, x: 0.315, y: 0.802 },
+      { day: 29, x: 0.465, y: 0.802 },
+      { day: 30, x: 0.625, y: 0.802 },
+      { x: 0.722, y: 0.802 },
+      { x: 0.725, y: 0.878 },
+      { x: 0.798, y: 0.885 },
+      { x: 0.865, y: 0.878 },
+      { day: 31, x: 0.868, y: 0.785 }
+    ];
+
+    // =========================================================
+    // 4. ЗВУКИ + STORM II
+    // =========================================================
+    let soundOn = true;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let actx = null;
+    function playTone(freq, dur = 0.08, type = 'triangle', vol = 0.05) {
+      if (!soundOn) return;
+      if (!actx) actx = new AudioContext();
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.value = vol;
+      o.connect(g);
+      g.connect(actx.destination);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      o.stop(actx.currentTime + dur);
+    }
+    function playFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+        setTimeout(() => playTone(f, 0.14, 'square', 0.045), i * 95)
+      );
+    }
+    function playGrandFinaleMusic() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.5, 1046.5];
+      notes.forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.06), i * 160));
+    }
+
+    let stormAudioEl = null;
+    let stormSynthTimers = [];
+    function startStorm2Music() {
+      stopStorm2Music();
+      if (!soundOn) return;
+      stormAudioEl = new Audio('assets/storm2.mp3');
+      stormAudioEl.volume = 0.75;
+      stormAudioEl.play().catch(() => {
+        const bassSeq = [65.41, 65.41, 77.78, 65.41, 58.27, 58.27, 51.91, 58.27];
+        const leadSeq = [261.63, 311.13, 392.00, 349.23, 311.13, 293.66, 261.63, 392.00];
+        let step = 0;
+        const iv = setInterval(() => {
+          if (!soundOn) return;
+          playTone(bassSeq[step % bassSeq.length], 0.34, 'sawtooth', 0.055);
+          if (step % 2 === 0) playTone(leadSeq[(step / 2) % leadSeq.length], 0.42, 'triangle', 0.045);
+          step++;
+        }, 360);
+        stormSynthTimers.push(iv);
+      });
+    }
+    function stopStorm2Music() {
+      if (stormAudioEl) { stormAudioEl.pause(); stormAudioEl = null; }
+      stormSynthTimers.forEach(t => clearInterval(t));
+      stormSynthTimers = [];
+    }
+
+    // =========================================================
+    // 5. ХРАНИЛИЩЕ DATA URL ДЛЯ ПОДАРКОВ И АВАТАРОК
+    // =========================================================
+    const giftDataUrls = {};
+    const portraitUrls = {};
+
+    function getGiftImageHtml(day, sizePx = 88) {
+      if (giftDataUrls[day]) {
+        return `<img src="${giftDataUrls[day]}" style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;image-rendering:pixelated;" alt="Подарок" />`;
+      }
+      return `<div style="font-size:${Math.round(sizePx * 0.6)}px;">🎁</div>`;
+    }
+
+    // =========================================================
+    // 6. ИНТЕРФЕЙС, ДИАЛОГИ С ПОРТРЕТАМИ И МОДАЛЬНЫЕ ОКНА
+    // =========================================================
+    let activeCleanup = null;
+
+    function updateHudProgress() {
+      document.getElementById('hudProgress').textContent = `Открыто: ${unlockedDays.size} / 17`;
+    }
+    updateHudProgress();
+
+    function saveUnlocked() {
+      localStorage.setItem(getStorageKeyForProfile(), JSON.stringify([...unlockedDays]));
+      updateHudProgress();
+    }
+
+    function canOpenDay(day) {
+      if (currentProfile === 'dev' && testAllOpen) return true;
+      const now = new Date();
+      return now.getFullYear() > 2026 || (now.getMonth() === 11 && now.getDate() >= day);
+    }
+
+    let dlgTimer = null;
+    function showDialogue(avatarOrKey, speaker, text) {
+      const boxAvatar = document.getElementById('dlgAvatar');
+      if (portraitUrls[avatarOrKey]) {
+        boxAvatar.innerHTML = `<img src="${portraitUrls[avatarOrKey]}" alt="${speaker}" />`;
+      } else {
+        boxAvatar.textContent = avatarOrKey;
+      }
+      document.getElementById('dlgSpeaker').textContent = speaker;
+      document.getElementById('dlgText').textContent = text;
+      document.getElementById('dialogueBox').classList.add('visible');
+      clearTimeout(dlgTimer);
+      dlgTimer = setTimeout(hideDialogue, 5400);
+    }
+    function hideDialogue() {
+      document.getElementById('dialogueBox').classList.remove('visible');
+    }
+
+    function closeModal() {
+      if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+      modalOverlay.classList.remove('open');
+      syncSceneInputLock();
+    }
+
+    // =========================================================
+    // 7. 17 УНИКАЛЬНЫХ МИНИ-ИГР (ПО ОДНОЙ НА КАЖДЫЙ ДЕНЬ 15–31)
+    // =========================================================
+    function openDayModal(day, sceneRef) {
+      if (unlockedDays.has(day)) {
+        showGiftCard(day, sceneRef);
+        return;
+      }
+      if (!canOpenDay(day)) {
+        playTone(150, 0.16, 'sawtooth');
+        modalTitle.textContent = `🔒 ${day} декабря`;
+        modalBody.innerHTML = `
+          <p style="font-size:15px; font-weight:700;">Этот подарок откроется ${day} декабря ❄️</p>
+          <p style="margin-top:8px; color:#7c4722;">Возвращайся в этот день — сундучок уже ждёт тебя на тропинке!</p>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+        return;
+      }
+
+      modalTitle.textContent = `🎯 Испытание дня — ${day} декабря`;
+      modalOverlay.classList.add('open');
+      syncSceneInputLock();
+
+      const finish = () => {
+        if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+        unlockedDays.add(day);
+        saveUnlocked();
+        if (sceneRef) sceneRef.refreshMilestonesAndGifts();
+
+        if (day === 31 && sceneRef) {
+          closeModal();
+          sceneRef.triggerDay31Finale(() => {
+            showGiftCard(31, sceneRef);
+          });
+        } else {
+          playFanfare();
+          showGiftCard(day, sceneRef);
+        }
+      };
+
+      switch (day) {
+        case 15: return gameCatPhotoCaptcha(finish);
+        case 16: return gameSocksMemory(finish);
+        case 17: return gameCatchSweets(finish);
+        case 18: return gameEyeshadowSimon(finish);
+        case 19: return gameLightCandles(finish);
+        case 20: return gameFishingTiming(finish);
+        case 21: return gameLaptopPin(finish);
+        case 22: return gameRunawayGift(finish);
+        case 23: return gameChargeBattery(finish);
+        case 24: return gameHeartStopper(finish);
+        case 25: return gameTequilaRitual(finish);
+        case 26: return gamePhotoRotate(finish);
+        case 27: return gameWarmSnowdrift(finish);
+        case 28: return gameShelfOrder(finish);
+        case 29: return gameJewelryCups(finish);
+        case 30: return gameInstaxSnap(finish);
+        case 31: default: return gameFinalQuiz(finish);
+      }
+    }
+
+    function gameCatPhotoCaptcha(onWin) {
+      const items = [
+        { src: 'assets/cat_captcha/cat_1.jpg', fallback: portraitUrls.chyupep || '', ico: '🐱', lbl: 'Чюпеп', ok: true },
+        { src: 'assets/cat_captcha/other_1.jpg', fallback: '', ico: '🧱', lbl: 'Кирпич', ok: false },
+        { src: 'assets/cat_captcha/cat_2.jpg', fallback: portraitUrls.sonya || '', ico: '🐈‍⬛', lbl: 'Соня', ok: true },
+        { src: 'assets/cat_captcha/other_2.jpg', fallback: '', ico: '🌵', lbl: 'Кактус', ok: false },
+        { src: 'assets/cat_captcha/cat_3.jpg', fallback: portraitUrls.chyupep || '', ico: '🐾', lbl: 'Наш сфинкс', ok: true },
+        { src: 'assets/cat_captcha/other_3.jpg', fallback: '', ico: '🦈', lbl: 'Акула', ok: false }
+      ].sort(() => Math.random() - 0.5);
+
+      const picked = new Set();
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Кото-Капча! 🤖 Выбери <b>3 фото</b>, где изображены наши котики Чюпеп и Соня:</p>
+        <div class="quest-panel">
+          <div class="captcha-grid" id="capG"></div>
+          <button class="rpg-btn green" id="capOk">Подтвердить выбор</button>
+          <div id="capErr" style="margin-top:8px; color:#dc2626; font-weight:800; font-size:13px;"></div>
+        </div>
+      `;
+      const grid = document.getElementById('capG');
+      items.forEach((it, idx) => {
+        const el = document.createElement('div');
+        el.className = 'cap-card';
+        const img = document.createElement('img');
+        img.src = it.src;
+        img.onerror = () => {
+          if (it.fallback) {
+            img.src = it.fallback;
+            img.style.imageRendering = 'pixelated';
+          } else {
+            img.remove();
+            const span = document.createElement('span');
+            span.className = 'ico';
+            span.textContent = it.ico;
+            el.insertBefore(span, el.firstChild);
+          }
+        };
+        const lbl = document.createElement('div');
+        lbl.className = 'lbl';
+        lbl.textContent = it.lbl;
+        el.appendChild(img);
+        el.appendChild(lbl);
+
+        el.onclick = () => {
+          playTone(540, 0.04);
+          if (picked.has(idx)) { picked.delete(idx); el.classList.remove('picked'); }
+          else { picked.add(idx); el.classList.add('picked'); }
+        };
+        grid.appendChild(el);
+      });
+
+      document.getElementById('capOk').onclick = () => {
+        if (items.every((it, idx) => it.ok === picked.has(idx))) onWin();
+        else {
+          playTone(170, 0.14, 'sawtooth');
+          document.getElementById('capErr').textContent = 'Не-а! Нужно выбрать ровно 3 фотки наших сфинксов 🐱';
+        }
+      };
+    }
+
+    function gameSocksMemory(onWin) {
+      const syms = ['🧦', '🧦', '🧣', '🧣', '🧤', '🧤'].sort(() => Math.random() - 0.5);
+      let open = [], done = 0, lock = false;
+      modalBody.innerHTML = `<p style="font-weight:700;">Разбери зимний гардероб — найди 3 пары:</p><div class="quest-panel"><div class="mem-grid" id="mGrid"></div></div>`;
+      const g = document.getElementById('mGrid');
+      syms.forEach(s => {
+        const d = document.createElement('div');
+        d.className = 'mem-tile'; d.textContent = '?';
+        d.onclick = () => {
+          if (lock || d.classList.contains('open') || d.classList.contains('done')) return;
+          playTone(500, 0.04); d.textContent = s; d.classList.add('open'); open.push({ d, s });
+          if (open.length === 2) {
+            lock = true;
+            if (open[0].s === open[1].s) {
+              open.forEach(o => o.d.classList.add('done')); done++; open = []; lock = false;
+              if (done === 3) setTimeout(onWin, 280);
+            } else {
+              setTimeout(() => { open.forEach(o => { o.d.textContent = '?'; o.d.classList.remove('open'); }); open = []; lock = false; }, 520);
+            }
+          }
+        };
+        g.appendChild(d);
+      });
+    }
+
+    function gameCatchSweets(onWin) {
+      let caught = 0;
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Кликай по падающим сладостям (поймай 6 штук):</p>
+        <div class="quest-panel">
+          <div class="dodge-box" id="sweetBox" style="height:170px; background:#1e1b4b;"></div>
+          <div id="sweetCnt" style="font-weight:800;">Собрано сладостей: 0 / 6</div>
+        </div>
+      `;
+      const box = document.getElementById('sweetBox');
+      const treats = ['🍫', '🍬', '🍭', '🍪', '🧁'];
+      const spawn = () => {
+        const el = document.createElement('div');
+        el.textContent = treats[Math.floor(Math.random() * treats.length)];
+        el.style.cssText = `position:absolute; left:${8 + Math.random() * 80}%; top:-24px; font-size:28px; cursor:pointer; transition: top 2.2s linear;`;
+        box.appendChild(el);
+        requestAnimationFrame(() => { el.style.top = '180px'; });
+        el.onclick = () => {
+          caught++; playTone(520 + caught * 60, 0.05); el.remove();
+          document.getElementById('sweetCnt').textContent = `Собрано сладостей: ${caught} / 6`;
+          if (caught >= 6) onWin();
+        };
+        setTimeout(() => el.remove(), 2300);
+      };
+      spawn();
+      const iv = setInterval(spawn, 520);
+      activeCleanup = () => clearInterval(iv);
+    }
+
+    function gameEyeshadowSimon(onWin) {
+      const shades = [
+        { name: 'Розовый шиммер', bg: '#ec4899' },
+        { name: 'Золото', bg: '#eab308' },
+        { name: 'Лаванда', bg: '#8b5cf6' },
+        { name: 'Бронза', bg: '#b45309' }
+      ];
+      const seq = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
+      let userStep = 0, playing = true;
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Запомни и повтори порядок 4 оттенков в палетке:</p>
+        <div class="quest-panel">
+          <div class="simon-grid" id="simGrid"></div>
+          <div id="simMsg" style="font-weight:800; color:#7c2d12;">Смотри внимательно...</div>
+        </div>
+      `;
+      const grid = document.getElementById('simGrid');
+      const btns = shades.map((s, idx) => {
+        const b = document.createElement('button');
+        b.className = 'simon-btn'; b.style.background = s.bg; b.textContent = s.name;
+        b.onclick = () => {
+          if (playing) return;
+          playTone(400 + idx * 100, 0.08);
+          b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 180);
+          if (idx === seq[userStep]) {
+            userStep++; if (userStep === seq.length) setTimeout(onWin, 250);
+          } else {
+            userStep = 0; document.getElementById('simMsg').textContent = 'Не тот оттенок! Смотри заново...'; playSeq();
+          }
+        };
+        grid.appendChild(b); return b;
+      });
+      function playSeq() {
+        playing = true;
+        seq.forEach((sIdx, i) => {
+          setTimeout(() => {
+            playTone(400 + sIdx * 100, 0.14);
+            btns[sIdx].classList.add('lit'); setTimeout(() => btns[sIdx].classList.remove('lit'), 320);
+            if (i === seq.length - 1) setTimeout(() => { playing = false; document.getElementById('simMsg').textContent = 'Твой ход! Повтори цвета ✨'; }, 360);
+          }, 500 + i * 550);
+        });
+      }
+      playSeq();
+    }
+
+    function gameLightCandles(onWin) {
+      const lit = [false, false, false, false, false];
+      modalBody.innerHTML = `<p style="font-weight:700;">Зажги все 5 новогодних свечей для уюта:</p><div class="quest-panel"><div class="candles-row" id="cRow"></div></div>`;
+      const row = document.getElementById('cRow');
+      lit.forEach((_, idx) => {
+        const el = document.createElement('div');
+        el.className = 'candle-item';
+        el.innerHTML = '<span>🕯️</span><small style="font-size:11px;font-weight:800;">Выкл</small>';
+        el.onclick = () => {
+          if (lit[idx]) return;
+          lit[idx] = true; playTone(500 + idx * 70, 0.07);
+          el.classList.add('lit'); el.innerHTML = '<span>🔥</span><small style="font-size:11px;font-weight:800;">Горит!</small>';
+          if (lit.every(Boolean)) setTimeout(onWin, 280);
+        };
+        row.appendChild(el);
+      });
+    }
+
+    function gameFishingTiming(onWin) {
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Идеальная линия! Останови бегунок в зелёной зоне:</p>
+        <div class="quest-panel">
+          <div class="timing-bar"><div class="timing-target"></div><div class="timing-pin" id="tPin"></div></div>
+          <button class="rpg-btn green" id="tHit">✨ ПОЙМАТЬ!</button>
+          <div id="tErr" style="margin-top:8px; color:#dc2626; font-weight:800;"></div>
+        </div>
+      `;
+      let x = 0, dir = 1, raf;
+      const pin = document.getElementById('tPin');
+      const loop = () => { x += dir * 2.1; if (x >= 96) { x = 96; dir = -1; } if (x <= 0) { x = 0; dir = 1; } pin.style.left = x + '%'; raf = requestAnimationFrame(loop); };
+      raf = requestAnimationFrame(loop); activeCleanup = () => cancelAnimationFrame(raf);
+      document.getElementById('tHit').onclick = () => { if (x >= 36 && x <= 62) onWin(); else { playTone(180, 0.12, 'sawtooth'); document.getElementById('tErr').textContent = 'Чуть мимо! Попробуй ещё раз!'; } };
+    }
+
+    function gameLaptopPin(onWin) {
+      const secret = Math.floor(10 + Math.random() * 89);
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Подбери двузначный пароль от ноутбука (от 10 до 99):</p>
+        <div class="quest-panel" style="display:flex; flex-direction:column; gap:10px;">
+          <input class="rpg-input" id="pinInp" type="number" min="10" max="99" placeholder="Введи число..." />
+          <button class="rpg-btn green" id="pinBtn">Проверить</button>
+          <div id="pinHint" style="font-weight:800; color:#7c2d12;">Подсказка появится после первой попытки 💻</div>
+        </div>
+      `;
+      document.getElementById('pinBtn').onclick = () => {
+        const v = Number(document.getElementById('pinInp').value);
+        if (v === secret) return onWin();
+        playTone(260, 0.08);
+        document.getElementById('pinHint').textContent = v < secret ? `Секретный код БОЛЬШЕ, чем ${v} ⬆️` : `Секретный код МЕНЬШЕ, чем ${v} ⬇️`;
+      };
+    }
+
+    function gameRunawayGift(onWin) {
+      let hits = 0;
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Подарок пытается убежать! Поймай кнопку 4 раза:</p>
+        <div class="quest-panel">
+          <div class="dodge-box"><button class="rpg-btn gold" id="runBtn" style="position:absolute; left:40%; top:38%;">💄 Поймай!</button></div>
+          <div id="runCnt" style="font-weight:800;">Поймано: 0 / 4</div>
+        </div>
+      `;
+      const btn = document.getElementById('runBtn');
+      btn.onclick = () => {
+        hits++; playTone(460 + hits * 90, 0.06);
+        if (hits >= 4) return onWin();
+        document.getElementById('runCnt').textContent = `Поймано: ${hits} / 4`;
+        btn.style.left = (10 + Math.random() * 68) + '%'; btn.style.top = (12 + Math.random() * 62) + '%';
+      };
+    }
+
+    function gameChargeBattery(onWin) {
+      let p = 15;
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Заряди батарею до 100% быстрыми нажатиями:</p>
+        <div class="quest-panel" style="text-align:center;">
+          <div style="height:26px; background:#1e293b; border-radius:8px; overflow:hidden; margin-bottom:12px;">
+            <div id="batBar" style="height:100%; width:15%; background:#22c55e; transition:width 0.08s;"></div>
+          </div>
+          <button class="rpg-btn green" id="batBtn">⚡ ЗАРЯДИТЬ!</button>
+        </div>
+      `;
+      const bar = document.getElementById('batBar');
+      const iv = setInterval(() => { p = Math.max(5, p - 1.5); bar.style.width = p + '%'; }, 100);
+      activeCleanup = () => clearInterval(iv);
+      document.getElementById('batBtn').onclick = () => { playTone(340 + p * 4, 0.04); p = Math.min(100, p + 16); bar.style.width = p + '%'; if (p >= 100) onWin(); };
+    }
+
+    function gameHeartStopper(onWin) {
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Поймай сердечко в центре шкалы:</p>
+        <div class="quest-panel">
+          <div class="timing-bar"><div class="timing-target" style="left:40%; width:20%; background:#f43f5e;"></div><div class="timing-pin" id="hPin"></div></div>
+          <button class="rpg-btn rose" id="hHit">❤️ ПОЙМАТЬ!</button>
+          <div id="hErr" style="margin-top:8px; color:#dc2626; font-weight:800;"></div>
+        </div>
+      `;
+      let x = 0, dir = 1, raf;
+      const pin = document.getElementById('hPin');
+      const loop = () => { x += dir * 2.3; if (x >= 96) { x = 96; dir = -1; } if (x <= 0) { x = 0; dir = 1; } pin.style.left = x + '%'; raf = requestAnimationFrame(loop); };
+      raf = requestAnimationFrame(loop); activeCleanup = () => cancelAnimationFrame(raf);
+      document.getElementById('hHit').onclick = () => { if (x >= 38 && x <= 60) onWin(); else { playTone(180, 0.12, 'sawtooth'); document.getElementById('hErr').textContent = 'Попробуй ещё раз!'; } };
+    }
+
+    function gameTequilaRitual(onWin) {
+      let step = 0;
+      const order = ['Соль 🧂', 'Текила 🥃', 'Лайм 🍋'];
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Соблюди правильный порядок: <b>Соль → Текила → Лайм</b>!</p>
+        <div class="quest-panel" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;" id="teqRow"></div>
+        <div id="teqMsg" style="margin-top:8px; font-weight:800; color:#7c2d12;">Шаг 1 из 3</div>
+      `;
+      const row = document.getElementById('teqRow');
+      ['Лайм 🍋', 'Соль 🧂', 'Текила 🥃'].forEach(label => {
+        const b = document.createElement('button');
+        b.className = 'rpg-btn gold'; b.textContent = label;
+        b.onclick = () => {
+          if (label === order[step]) {
+            step++; playTone(520 + step * 110, 0.07);
+            if (step === 3) return onWin();
+            document.getElementById('teqMsg').textContent = `Верно! Шаг ${step + 1} из 3`;
+          } else {
+            step = 0; playTone(160, 0.12, 'sawtooth');
+            document.getElementById('teqMsg').textContent = 'Не тот порядок! Начни с Соли 🧂';
+          }
+        };
+        row.appendChild(b);
+      });
+    }
+
+    function gamePhotoRotate(onWin) {
+      const angles = [90, 180, 270, 90];
+      modalBody.innerHTML = `<p style="font-weight:700;">Кликай по снимкам, чтобы поставить все 4 ровно в фотоальбоме:</p><div class="quest-panel"><div class="mem-grid" style="grid-template-columns:repeat(2,1fr);" id="phGrid"></div></div>`;
+      const g = document.getElementById('phGrid');
+      angles.forEach((ang, idx) => {
+        const d = document.createElement('div');
+        d.className = 'mem-tile open'; d.textContent = '📸'; d.style.transform = `rotate(${ang}deg)`;
+        d.onclick = () => {
+          angles[idx] = (angles[idx] + 90) % 360; d.style.transform = `rotate(${angles[idx]}deg)`; playTone(540, 0.05);
+          if (angles[idx] === 0) d.classList.add('done'); else d.classList.remove('done');
+          if (angles.every(a => a === 0)) setTimeout(onWin, 280);
+        };
+        g.appendChild(d);
+      });
+    }
+
+    function gameWarmSnowdrift(onWin) {
+      let p = 0;
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Подарок замёрз в сугробе! Быстро жми, чтобы согреть:</p>
+        <div class="quest-panel" style="text-align:center;">
+          <div style="height:24px; background:#42210b; border-radius:8px; overflow:hidden; margin-bottom:12px;">
+            <div id="warmBar" style="height:100%; width:0%; background:linear-gradient(90deg,#f97316,#fbbf24);"></div>
+          </div>
+          <button class="rpg-btn gold" id="warmClick">🔥 СОГРЕТЬ ПОДАРОК!</button>
+        </div>
+      `;
+      const bar = document.getElementById('warmBar');
+      const iv = setInterval(() => { p = Math.max(0, p - 1.4); bar.style.width = p + '%'; }, 100);
+      activeCleanup = () => clearInterval(iv);
+      document.getElementById('warmClick').onclick = () => { playTone(320 + p * 4, 0.04); p = Math.min(100, p + 15); bar.style.width = p + '%'; if (p >= 100) onWin(); };
+    }
+
+    function gameShelfOrder(onWin) {
+      let next = 1;
+      const nums = [1, 2, 3, 4, 5, 6].sort(() => Math.random() - 0.5);
+      modalBody.innerHTML = `<p style="font-weight:700;">Расставь тома на новом стеллаже по порядку от <b>1 до 6</b>:</p><div class="quest-panel"><div class="mem-grid" id="shGrid"></div></div>`;
+      const g = document.getElementById('shGrid');
+      nums.forEach(n => {
+        const d = document.createElement('div');
+        d.className = 'mem-tile open'; d.textContent = '📚 ' + n;
+        d.onclick = () => {
+          if (n === next) { d.classList.add('done'); playTone(460 + n * 60, 0.06); next++; if (next > 6) setTimeout(onWin, 250); }
+          else playTone(170, 0.12, 'sawtooth');
+        };
+        g.appendChild(d);
+      });
+    }
+
+    function gameJewelryCups(onWin) {
+      const winIdx = Math.floor(Math.random() * 3);
+      modalBody.innerHTML = `<p style="font-weight:700;">В одной из трёх бархатных коробочек спрятан главный блеск 💍 Выбери:</p><div class="quest-panel"><div class="mem-grid" id="jewGrid"></div></div>`;
+      const g = document.getElementById('jewGrid');
+      [0, 1, 2].forEach(idx => {
+        const d = document.createElement('div');
+        d.className = 'mem-tile'; d.textContent = '🎁';
+        d.onclick = () => {
+          if (idx === winIdx || idx === (winIdx + 1) % 3) { d.textContent = '💍'; d.classList.add('done'); setTimeout(onWin, 320); }
+          else { d.textContent = '🐾'; d.classList.add('open'); playTone(220, 0.1); }
+        };
+        g.appendChild(d);
+      });
+    }
+
+    function gameInstaxSnap(onWin) {
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Поймай фокус объектива Instax в зелёной зоне:</p>
+        <div class="quest-panel">
+          <div class="timing-bar"><div class="timing-target" style="left:35%; width:30%;"></div><div class="timing-pin" id="inPin"></div></div>
+          <button class="rpg-btn gold" id="inHit">📸 СДЕЛАТЬ СНИМОК!</button>
+        </div>
+      `;
+      let x = 0, dir = 1, raf;
+      const pin = document.getElementById('inPin');
+      const loop = () => { x += dir * 2.0; if (x >= 96) { x = 96; dir = -1; } if (x <= 0) { x = 0; dir = 1; } pin.style.left = x + '%'; raf = requestAnimationFrame(loop); };
+      raf = requestAnimationFrame(loop); activeCleanup = () => cancelAnimationFrame(raf);
+      document.getElementById('inHit').onclick = () => { if (x >= 33 && x <= 66) onWin(); else playTone(180, 0.12, 'sawtooth'); };
+    }
+
+    function gameFinalQuiz(onWin) {
+      modalBody.innerHTML = `
+        <p style="font-weight:700;">Финальный вопрос у Главной Ёлки перед новогодним чудом:</p>
+        <div class="quest-panel">
+          <div style="font-weight:900; margin-bottom:10px;">Кто официально лучшая девушка, учительница и хозяйка Чюпепа и Сони?</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="rpg-btn" id="ans1">Снеговик Семён ⛄</button>
+            <button class="rpg-btn green" id="ans2">Арина! ❤️✨</button>
+            <button class="rpg-btn" id="ans3">Пудель Гриша 🐩</button>
+          </div>
+          <div id="qErr" style="margin-top:8px; color:#dc2626; font-weight:800;"></div>
+        </div>
+      `;
+      document.getElementById('ans2').onclick = onWin;
+      const bad = () => { playTone(160, 0.12, 'sawtooth'); document.getElementById('qErr').textContent = 'Не-а, главный приз сегодня только для Арины 😉'; };
+      document.getElementById('ans1').onclick = bad;
+      document.getElementById('ans3').onclick = bad;
+    }
+
+    // =========================================================
+    // 8. КАРТОЧКА ПОДАРКА И ИНВЕНТАРЬ
+    // =========================================================
+    function showGiftCard(day, sceneRef) {
+      const g = GIFTS[day];
+      const isDay31 = day === 31;
+      modalTitle.textContent = isDay31
+        ? '🎆 31 декабря — С Новым Годом, Арина!'
+        : `🎁 ${day} декабря — Подарок открыт!`;
+
+      modalBody.innerHTML = `
+        <div class="gift-showcase">
+          <div class="gift-pixel-preview">${getGiftImageHtml(day, 92)}</div>
+          <div class="gift-title">${g.title}</div>
+          <div class="gift-desc">${g.note}</div>
+          ${isDay31 ? `
+            <div class="finale-banner">
+              ❤️ Спасибо за этот невероятный год рядом! Пусть впереди у нас будет ещё больше тепла, смеха, путешествий и самых счастливых вечеров. Люблю тебя! ✨
+            </div>
+          ` : ''}
+        </div>
+        <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          ${isDay31 ? `<button class="rpg-btn rose" id="replayFinaleBtn">💃 Поцелуй + Салют + Танец STORM II</button>` : ''}
+          <button class="rpg-btn green" onclick="closeModal()">✨ Положить в инвентарь и оставить на карте</button>
+        </div>
+      `;
+      modalOverlay.classList.add('open');
+      syncSceneInputLock();
+
+      if (isDay31 && document.getElementById('replayFinaleBtn')) {
+        document.getElementById('replayFinaleBtn').onclick = () => {
+          closeModal();
+          const sc = sceneRef || window.activeValleyScene;
+          if (sc) sc.triggerDay31Finale(() => showGiftCard(31, sc));
+        };
+      }
+    }
+
+    document.getElementById('btnInventory').onclick = () => {
+      playTone(580, 0.06);
+      modalTitle.textContent = `🎒 Рюкзак подарков (${unlockedDays.size} / 17)`;
+      modalBody.innerHTML = `
+        <p style="font-size:13px; color:#7c4722; font-weight:700;">Все открытые подарки хранятся здесь и отображаются на карте:</p>
+        <div class="inv-grid" id="invGrid"></div>
+      `;
+      const grid = document.getElementById('invGrid');
+      for (let d = 15; d <= 31; d++) {
+        const isOpen = unlockedDays.has(d);
+        const g = GIFTS[d];
+        const slot = document.createElement('div');
+        slot.className = 'inv-slot' + (isOpen ? ' unlocked' : '');
+        slot.innerHTML = `
+          <div class="slot-day">${d} дек</div>
+          ${isOpen ? getGiftImageHtml(d, 56) : `<div style="height:56px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#8c6239;">?</div>`}
+          <div class="slot-name">${isOpen ? g.title : '???'}</div>
+        `;
+        slot.onclick = () => {
+          if (isOpen) showGiftCard(d);
+          else showDialogue('🎁', 'Секретный слот', `Подарок за ${d} декабря ещё спрятан на карте!`);
+        };
+        grid.appendChild(slot);
+      }
+      modalOverlay.classList.add('open');
+      syncSceneInputLock();
+    };
+
+    document.getElementById('btnMode').onclick = (e) => {
+      if (currentProfile !== 'dev') return;
+      testAllOpen = !testAllOpen;
+      e.target.textContent = testAllOpen ? '🔓 Все дни' : '🔒 По датам';
+      e.target.classList.toggle('green', testAllOpen);
+      if (window.activeValleyScene) window.activeValleyScene.refreshMilestonesAndGifts();
+    };
+
+    document.getElementById('btnResetProgress').onclick = () => {
+      if (currentProfile !== 'dev') return;
+      unlockedDays.clear();
+      saveUnlocked();
+      if (window.activeValleyScene) window.activeValleyScene.refreshMilestonesAndGifts();
+      showDialogue('🧹', 'Прогресс очищен', 'Все тестовые подарки снова закрыты.');
+    };
+
+    document.getElementById('btnSound').onclick = (e) => {
+      soundOn = !soundOn;
+      if (!soundOn) stopStorm2Music();
+      e.target.textContent = soundOn ? '🔊' : '🔇';
+    };
+
+    document.getElementById('btnEditor').onclick = () => {
+      if (currentProfile === 'dev' && window.activeValleyScene) {
+        window.activeValleyScene.toggleEditorMode();
+      }
+    };
+
+    document.getElementById('btnAddPine').onclick = () => {
+      if (currentProfile === 'dev' && window.activeValleyScene) {
+        window.activeValleyScene.spawnNewPineInEditor();
+      }
+    };
+
+    document.getElementById('btnExportCoords').onclick = () => {
+      if (currentProfile === 'dev' && window.activeValleyScene) {
+        window.activeValleyScene.exportLayoutModal();
+      }
+    };
+
+    // =========================================================
+    // 9. АВТОНАРЕЗКА СПРАЙТ-ЛИСТОВ ПО ПРОМЕЖУТКАМ МЕЖДУ ФИГУРАМИ
+    // =========================================================
+    function findCutsBetweenFigures(projection, totalLen, count) {
+      if (count <= 1) return [0, totalLen];
+
+      let first = 0;
+      while (first < totalLen && projection[first] <= 2) first++;
+      let last = totalLen - 1;
+      while (last > first && projection[last] <= 2) last--;
+
+      if (last - first < count * 8) {
+        return Array.from({ length: count + 1 }, (_, k) => Math.round((k * totalLen) / count));
+      }
+
+      const gaps = [];
+      let inGap = false;
+      let gapStart = 0;
+      for (let i = first; i <= last; i++) {
+        if (projection[i] <= 2) {
+          if (!inGap) { inGap = true; gapStart = i; }
+        } else if (inGap) {
+          inGap = false;
+          gaps.push({ start: gapStart, end: i - 1, len: i - gapStart });
+        }
+      }
+
+      if (gaps.length >= count - 1) {
+        const topGaps = gaps
+          .sort((a, b) => b.len - a.len)
+          .slice(0, count - 1)
+          .sort((a, b) => a.start - b.start);
+
+        return [
+          0,
+          ...topGaps.map(g => Math.round((g.start + g.end) / 2)),
+          totalLen
+        ];
+      }
+
+      return Array.from({ length: count + 1 }, (_, k) => {
+        if (k === 0) return 0;
+        if (k === count) return totalLen;
+        return Math.round(first + (k * (last - first)) / count);
+      });
+    }
+
+    function sliceSmartSpriteSheet(scene, sourceKey, cols, rows, prefix) {
+      const tex = scene.textures.get(sourceKey);
+      if (!tex || tex.key === '__MISSING') return false;
+      const img = tex.getSourceImage();
+      const W = img.width;
+      const H = img.height;
+
+      const fullCanvas = document.createElement('canvas');
+      fullCanvas.width = W;
+      fullCanvas.height = H;
+      const fullCtx = fullCanvas.getContext('2d');
+      fullCtx.drawImage(img, 0, 0);
+
+      const fullData = fullCtx.getImageData(0, 0, W, H);
+      const px = fullData.data;
+      const rowProj = new Int32Array(H);
+
+      for (let y = 0; y < H; y++) {
+        let count = 0;
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          const r = px[i], g = px[i + 1], b = px[i + 2];
+          const magenta = Math.min(r, b) - g;
+          if (magenta > 68 && r > 125 && b > 125) {
+            px[i + 3] = 0;
+          } else if (magenta > 30 && r > 105 && b > 105) {
+            px[i] = Math.min(r, g + 25);
+            px[i + 2] = Math.min(b, g + 25);
+            px[i + 3] = Math.round(255 * (1 - (magenta - 30) / 38));
+            if (px[i + 3] > 80) count++;
+          } else if (px[i + 3] > 80) {
+            count++;
+          }
+        }
+        rowProj[y] = count;
+      }
+      fullCtx.putImageData(fullData, 0, 0);
+
+      const yCuts = findCutsBetweenFigures(rowProj, H, rows);
+      const cells = [];
+      let maxSpriteW = 16;
+      let maxSpriteH = 16;
+
+      for (let r = 0; r < rows; r++) {
+        const y0 = yCuts[r];
+        const y1 = yCuts[r + 1];
+        const colProj = new Int32Array(W);
+
+        for (let x = 0; x < W; x++) {
+          let count = 0;
+          for (let y = y0; y < y1; y++) {
+            if (px[(y * W + x) * 4 + 3] > 80) count++;
+          }
+          colProj[x] = count;
+        }
+
+        const xCuts = findCutsBetweenFigures(colProj, W, cols);
+        const rowCells = [];
+
+        for (let c = 0; c < cols; c++) {
+          const x0 = xCuts[c];
+          const x1 = xCuts[c + 1];
+
+          let bx0 = x1, by0 = y1, bx1 = x0, by1 = y0;
+          let sumX = 0, mass = 0;
+
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              const a = px[(y * W + x) * 4 + 3];
+              if (a > 70) {
+                sumX += x;
+                mass++;
+                if (x < bx0) bx0 = x;
+                if (x > bx1) bx1 = x;
+                if (y < by0) by0 = y;
+                if (y > by1) by1 = y;
+              }
+            }
+          }
+
+          if (mass === 0) {
+            bx0 = x0; by0 = y0; bx1 = x1 - 1; by1 = y1 - 1;
+            sumX = (x0 + x1) / 2; mass = 1;
+          }
+
+          const sw = bx1 - bx0 + 1;
+          const sh = by1 - by0 + 1;
+          const centerX = sumX / mass;
+
+          if (cols > 1 && sw < Math.floor((W / cols) * 0.92)) {
+            if (sw > maxSpriteW) maxSpriteW = sw;
+          }
+          if (sh > maxSpriteH) maxSpriteH = sh;
+          rowCells.push({ bx0, by0, sw, sh, centerX });
+        }
+        cells.push(rowCells);
+      }
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const { bx0, by0, sw, sh, centerX } = cells[r][c];
+          const outW = Math.max(maxSpriteW + 16, sw + 8);
+          const outH = maxSpriteH + 6;
+
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = outW;
+          outCanvas.height = outH;
+          const outCtx = outCanvas.getContext('2d');
+
+          const localCenter = centerX - bx0;
+          const dx = Math.round(outW / 2 - localCenter);
+          const dy = outH - 3 - sh;
+          outCtx.drawImage(fullCanvas, bx0, by0, sw, sh, dx, dy, sw, sh);
+
+          scene.textures.addCanvas(`${prefix}_${r}_${c}`, outCanvas);
+        }
+      }
+      return true;
+    }
+
+    // =========================================================
+    // 10. ИГРОВАЯ СЦЕНА PHASER 3
+    // =========================================================
+    class WinterValleyScene extends Phaser.Scene {
+      constructor() {
+        super('WinterValleyScene');
+        this.currentNodeIndex = 0;
+        this.walkQueue = [];
+        this.pendingDay = null;
+        this.dayMarkers = new Map();
+        this.placedGiftSprites = new Map();
+        this.boyTrail = [];
+        this.arinaCatchingUp = false;
+        this.editorMode = false;
+        this.isDraggingAsset = false;
+        this.editableItems = [];
+        this.boyFacing = { side: false, flipX: false, lockUntil: 0 };
+        this.arinaFacing = { side: false, flipX: false, lockUntil: 0 };
+        this.npcRefs = {};
+      }
+
+      preload() {
+        this.load.image('map_bg', 'assets/map_background.jpg');
+        this.load.image('sheet_chars', 'assets/characters.jpg');
+        this.load.image('sheet_cats', 'assets/cats.jpg');
+        this.load.image('sheet_props', 'assets/props.jpg');
+        this.load.image('sheet_fire', 'assets/campfire.jpg');
+        this.load.image('sheet_gifts', 'assets/gifts.jpg');
+        this.load.image('sheet_pond_gifts', 'assets/pond_gifts.jpg');
+        this.load.image('sheet_fish', 'assets/fish.jpg');
+        this.load.image('sheet_friends1', 'assets/friends_1.jpg');
+        this.load.image('sheet_friends2', 'assets/friends_2.jpg');
+        this.load.image('sheet_friends3', 'assets/friends_3.jpg');
+        this.load.image('sheet_friends4', 'assets/friends_4.jpg');
+        this.load.image('sheet_friends5', 'assets/friends_5.jpg');
+
+        this.load.on('loaderror', (file) => {
+          if (file.src.endsWith('.jpg')) {
+            this.load.image(file.key, file.src.replace('.jpg', '.png'));
+          }
+        });
+      }
+
+      create() {
+        window.activeValleyScene = this;
+        syncSceneInputLock();
+        this.input.mouse.disableContextMenu();
+
+        const bg = this.add.image(0, 0, 'map_bg').setOrigin(0, 0);
+        this.W = bg.width;
+        this.H = bg.height;
+
+        this.createUtilityTextures();
+
+        const hasChars = sliceSmartSpriteSheet(this, 'sheet_chars', 4, 5, 'char');
+        const hasCats = sliceSmartSpriteSheet(this, 'sheet_cats', 4, 4, 'cat');
+        const hasProps = sliceSmartSpriteSheet(this, 'sheet_props', 2, 2, 'prop');
+        const hasFire = sliceSmartSpriteSheet(this, 'sheet_fire', 2, 2, 'fire');
+        const hasGifts = sliceSmartSpriteSheet(this, 'sheet_gifts', 5, 4, 'gift');
+        const hasPondGifts = sliceSmartSpriteSheet(this, 'sheet_pond_gifts', 3, 2, 'pg');
+        const hasFish = sliceSmartSpriteSheet(this, 'sheet_fish', 4, 2, 'fish');
+        const hasFriends1 = sliceSmartSpriteSheet(this, 'sheet_friends1', 4, 5, 'fr1');
+        const hasFriends2 = sliceSmartSpriteSheet(this, 'sheet_friends2', 4, 4, 'fr2');
+        const hasFriends3 = sliceSmartSpriteSheet(this, 'sheet_friends3', 4, 4, 'fr3');
+        const hasFriends4 = sliceSmartSpriteSheet(this, 'sheet_friends4', 4, 4, 'fr4');
+        const hasFriends5 = sliceSmartSpriteSheet(this, 'sheet_friends5', 4, 2, 'fr5');
+
+        if (hasGifts) {
+          for (let d = 15; d <= 31; d++) {
+            const g = GIFTS[d];
+            const tex = this.textures.get(`gift_${g.row}_${g.col}`);
+            if (tex && tex.getSourceImage()) giftDataUrls[d] = tex.getSourceImage().toDataURL();
+          }
+        }
+
+        const savePort = (key, name) => {
+          const t = this.textures.get(key);
+          if (t && t.key !== '__MISSING' && t.getSourceImage()) {
+            portraitUrls[name] = t.getSourceImage().toDataURL();
+          }
+        };
+        savePort('char_0_0', 'boy');
+        savePort('char_2_0', 'arina');
+        savePort('fr1_4_0', 'chyupep');
+        savePort('fr1_4_2', 'sonya');
+        savePort('fr1_0_0', 'nastya');
+        savePort('fr1_1_0', 'vlad');
+        savePort('fr1_2_0', 'grisha');
+        savePort('fr1_3_0', 'danil');
+        savePort('fr2_0_0', 'mamaOlya');
+        savePort('fr2_1_0', 'papaDamir');
+        savePort('fr2_2_0', 'seva');
+        savePort('fr2_3_0', 'papaEduard');
+        savePort('fr3_0_0', 'mamaLiliya');
+        savePort('fr3_1_0', 'katya');
+        savePort('fr3_2_0', 'rahim');
+        savePort('fr3_3_0', 'malik');
+        savePort('fr4_0_0', 'varya');
+        savePort('fr4_1_0', 'podrugaNastya');
+        savePort('fr4_2_0', 'podrugaDasha');
+        savePort('fr4_3_0', 'bratMaks');
+        savePort('fr5_0_0', 'olyaMaksa');
+        savePort('fr5_1_0', 'evgeniya');
+
+        const cam = this.cameras.main;
+        cam.setBounds(0, 0, this.W, this.H);
+        const fitZoom = Math.max(this.scale.width / this.W, this.scale.height / this.H);
+        cam.setZoom(fitZoom);
+
+        this.setupBuildingInteractions();
+        this.createAnimatedCampfire(SCENE_LAYOUT.campfire.x * this.W, SCENE_LAYOUT.campfire.y * this.H, hasFire);
+        this.createChimneySmoke(0.215 * this.W, 0.115 * this.H);
+        this.createChimneySmoke(0.790 * this.W, 0.045 * this.H);
+        this.createAnimatedProps(hasProps, hasPondGifts);
+        this.createPondFish(hasFish, hasPondGifts);
+        this.createSphynxCats(hasCats);
+        this.createAllFamilyAndFriends(hasFriends1, hasFriends2, hasFriends3, hasFriends4, hasFriends5);
+        this.refreshMilestonesAndGifts();
+        this.createCharacters(hasChars);
+
+        cam.startFollow(this.boy, true, 0.08, 0.08);
+
+        // Двухслойный густой снегопад
+        this.add.particles(0, 0, 'snow_px', {
+          x: { min: 0, max: this.W },
+          y: -12,
+          lifespan: 10500,
+          speedY: { min: 32, max: 75 },
+          speedX: { min: -22, max: 22 },
+          scale: { start: 1.4, end: 0.7 },
+          alpha: { start: 0.9, end: 0.25 },
+          frequency: 16,
+          quantity: 4
+        }).setDepth(9998);
+
+        this.add.particles(0, 0, 'snow_big_px', {
+          x: { min: 0, max: this.W },
+          y: -15,
+          lifespan: 12000,
+          speedY: { min: 45, max: 90 },
+          speedX: { min: -28, max: 28 },
+          scale: { start: 1.5, end: 0.9 },
+          alpha: { start: 0.95, end: 0.3 },
+          frequency: 42,
+          quantity: 2
+        }).setDepth(9999);
+
+        this.input.on('dragstart', (pointer, gameObject) => {
+          if (isUiBlocked() || !this.editorMode) return;
+          this.isDraggingAsset = true;
+          gameObject.setTint(0xfef08a);
+        });
+
+        this.input.on('drag', (pointer, gameObject, dragX, dragY) => {
+          if (isUiBlocked() || !this.editorMode) return;
+          gameObject.setPosition(dragX, dragY);
+          gameObject.setDepth(dragY);
+          if (gameObject === this.fireSprite && this.fireSparks) {
+            this.fireSparks.setPosition(dragX, dragY - 10);
+          }
+          if (gameObject.getData('isCat')) {
+            gameObject.setData('homeX', dragX);
+          }
+        });
+
+        this.input.on('dragend', (pointer, gameObject) => {
+          this.isDraggingAsset = false;
+          gameObject.clearTint();
+        });
+
+        this.input.on('pointermove', (pointer) => {
+          if (isUiBlocked()) return;
+          if (pointer.isDown && this.walkQueue.length === 0 && !this.isDraggingAsset) {
+            cam.scrollX -= (pointer.x - pointer.prevPosition.x) / cam.zoom;
+            cam.scrollY -= (pointer.y - pointer.prevPosition.y) / cam.zoom;
+          }
+        });
+
+        this.input.on('wheel', (pointer, currentlyOver, dx, dy) => {
+          if (isUiBlocked()) return;
+          if (this.editorMode && currentlyOver.length > 0) {
+            const target = currentlyOver.find(o => o.getData('editable'));
+            if (target) {
+              const factor = dy < 0 ? 1.07 : 0.93;
+              const nextScale = Phaser.Math.Clamp(target.scaleX * factor, 0.2, 6.0);
+              target.setScale(nextScale);
+              return;
+            }
+          }
+          const minZ = Math.max(this.scale.width / this.W, this.scale.height / this.H);
+          cam.setZoom(Phaser.Math.Clamp(cam.zoom - dy * 0.001, minZ, 2.4));
+        });
+
+        this.scale.on('resize', (gameSize) => {
+          const minZ = Math.max(gameSize.width / this.W, gameSize.height / this.H);
+          if (cam.zoom < minZ) cam.setZoom(minZ);
+        });
+      }
+
+      registerEditable(sprite, type, baseH) {
+        sprite.setData('editable', true);
+        sprite.setData('editType', type);
+        sprite.setData('baseH', baseH);
+        this.input.setDraggable(sprite, this.editorMode);
+        this.editableItems.push({ sprite, type, baseH });
+      }
+
+      toggleEditorMode() {
+        this.editorMode = !this.editorMode;
+        const btn = document.getElementById('btnEditor');
+        btn.textContent = this.editorMode ? '✅ Готово' : '🛠 Редактор';
+        btn.classList.toggle('green', this.editorMode);
+        btn.classList.toggle('blue', !this.editorMode);
+
+        document.getElementById('btnAddPine').style.visibility = this.editorMode ? 'visible' : 'hidden';
+        document.getElementById('btnExportCoords').style.visibility = this.editorMode ? 'visible' : 'hidden';
+        document.getElementById('editorBanner').classList.toggle('active', this.editorMode);
+
+        this.editableItems.forEach(item => {
+          if (item.sprite && item.sprite.active) {
+            this.input.setDraggable(item.sprite, this.editorMode);
+          }
+        });
+      }
+
+      spawnNewPineInEditor() {
+        if (!this.textures.exists('prop_1_0')) return;
+        const propH = this.textures.get('prop_1_0').getSourceImage().height;
+        const cam = this.cameras.main;
+        const px = cam.midPoint.x;
+        const py = cam.midPoint.y;
+        const pineScale = (this.H * 0.165) / propH;
+
+        const pine = this.add.sprite(px, py, 'prop_1_0')
+          .setOrigin(0.5, 0.92)
+          .setScale(pineScale)
+          .setDepth(py)
+          .setInteractive({ useHandCursor: true });
+
+        this.tweens.add({
+          targets: pine,
+          angle: { from: -1.8, to: 1.8 },
+          duration: 1800,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+
+        pine.on('pointerdown', (pointer, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (this.editorMode && pointer.rightButtonDown()) {
+            this.editableItems = this.editableItems.filter(it => it.sprite !== pine);
+            pine.destroy();
+          }
+        });
+
+        this.registerEditable(pine, 'pine', propH);
+      }
+
+      exportLayoutModal() {
+        const findOne = (type) => this.editableItems.find(it => it.type === type && it.sprite.active);
+        const fmt = (item, fallback) => {
+          if (!item) return fallback;
+          const x = (item.sprite.x / this.W).toFixed(3);
+          const y = (item.sprite.y / this.H).toFixed(3);
+          const size = ((item.sprite.scaleY * item.baseH) / this.H).toFixed(3);
+          return `{ x: ${x}, y: ${y}, size: ${size} }`;
+        };
+
+        const keys = [
+          'campfire', 'xmasTree', 'treeGifts', 'pondFish', 'snowman',
+          'chyupep', 'sonya', 'mamaOlya', 'papaDamir', 'seva',
+          'papaEduard', 'mamaLiliya', 'katya', 'rahim', 'malik',
+          'varya', 'nastya', 'vlad', 'grisha', 'danil',
+          'podrugaNastya', 'podrugaDasha', 'bratMaks', 'olyaMaksa', 'evgeniya'
+        ];
+        const lines = keys.map(k => {
+          const def = SCENE_LAYOUT[k];
+          return `  ${k.padEnd(14)}: ${fmt(findOne(k), `{ x: ${def.x}, y: ${def.y}, size: ${def.size} }`)},`;
+        }).join('\n');
+
+        const pines = this.editableItems.filter(it => it.type === 'pine' && it.sprite.active);
+        const codeText = `const SCENE_LAYOUT = {\n${lines}\n  pines: [\n${pines.map(p => '    ' + fmt(p, '')).join(',\n')}\n  ]\n};`;
+
+        modalTitle.textContent = '📋 Готовые координаты объектов';
+        modalBody.innerHTML = `
+          <p style="font-size:13px; font-weight:700;">Скопируй этот блок и замени им <code>const SCENE_LAYOUT = { ... };</code> в файле <code>index.html</code>:</p>
+          <textarea class="code-export" id="exportArea" readonly>${codeText}</textarea>
+          <button class="rpg-btn green" id="copyCodeBtn">📋 Скопировать в буфер</button>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+        document.getElementById('copyCodeBtn').onclick = () => {
+          const area = document.getElementById('exportArea');
+          area.select();
+          navigator.clipboard.writeText(area.value);
+          document.getElementById('copyCodeBtn').textContent = '✅ Скопировано!';
+        };
+      }
+
+      createUtilityTextures() {
+        const gSnow = this.make.graphics({ add: false });
+        gSnow.fillStyle(0xffffff, 1); gSnow.fillRect(0, 0, 3, 3);
+        gSnow.generateTexture('snow_px', 3, 3); gSnow.destroy();
+
+        const gSnowBig = this.make.graphics({ add: false });
+        gSnowBig.fillStyle(0xffffff, 1);
+        gSnowBig.fillRect(1, 0, 2, 4); gSnowBig.fillRect(0, 1, 4, 2);
+        gSnowBig.generateTexture('snow_big_px', 4, 4); gSnowBig.destroy();
+
+        const gBall = this.make.graphics({ add: false });
+        gBall.fillStyle(0xe0f2fe, 1); gBall.fillRect(1, 0, 4, 6); gBall.fillRect(0, 1, 6, 4);
+        gBall.fillStyle(0xffffff, 1); gBall.fillRect(1, 1, 3, 3);
+        gBall.generateTexture('snowball_px', 6, 6); gBall.destroy();
+
+        const gHeart = this.make.graphics({ add: false });
+        gHeart.fillStyle(0xf43f5e, 1);
+        gHeart.fillRect(1, 0, 2, 1); gHeart.fillRect(4, 0, 2, 1);
+        gHeart.fillRect(0, 1, 7, 2); gHeart.fillRect(1, 3, 5, 1);
+        gHeart.fillRect(2, 4, 3, 1); gHeart.fillRect(3, 5, 1, 1);
+        gHeart.generateTexture('heart_px', 7, 6); gHeart.destroy();
+      }
+
+      // =========================================================
+      // ГЛАВНЫЕ ГЕРОИ (ПАРЕНЬ И АРИНА)
+      // =========================================================
+      createCharacters(hasChars) {
+        const start = PATH_WAYPOINTS[0];
+        const sx = start.x * this.W;
+        const sy = start.y * this.H;
+        if (!hasChars) return;
+
+        this.anims.create({ key: 'boy_idle', frames: [{ key: 'char_0_0' }], frameRate: 1, repeat: 0 });
+        this.anims.create({ key: 'boy_walk_front', frames: [{ key: 'char_0_0' }, { key: 'char_0_1' }, { key: 'char_0_2' }, { key: 'char_0_3' }], frameRate: 7, repeat: -1 });
+        this.anims.create({ key: 'boy_walk_side', frames: [{ key: 'char_1_0' }, { key: 'char_1_1' }, { key: 'char_1_2' }, { key: 'char_1_3' }], frameRate: 8, repeat: -1 });
+
+        this.anims.create({ key: 'arina_idle', frames: [{ key: 'char_2_0' }], frameRate: 1, repeat: 0 });
+        this.anims.create({ key: 'arina_walk_front', frames: [{ key: 'char_2_0' }, { key: 'char_2_1' }, { key: 'char_2_2' }, { key: 'char_2_3' }], frameRate: 7, repeat: -1 });
+        this.anims.create({ key: 'arina_walk_side', frames: [{ key: 'char_3_0' }, { key: 'char_3_1' }, { key: 'char_3_2' }, { key: 'char_3_3' }], frameRate: 8, repeat: -1 });
+
+        this.anims.create({
+          key: 'couple_kiss',
+          frames: [
+            { key: 'char_4_0', duration: 400 },
+            { key: 'char_4_1', duration: 600 },
+            { key: 'char_4_2', duration: 1400 },
+            { key: 'char_4_3', duration: 900 }
+          ],
+          repeat: 0
+        });
+
+        this.charScale = (this.H * 0.088) / (this.textures.get('char_0_0').getSourceImage().height);
+        this.boy = this.add.sprite(sx, sy, 'char_0_0').setOrigin(0.5, 0.92).setScale(this.charScale);
+        this.arina = this.add.sprite(sx - 34, sy + 2, 'char_2_0').setOrigin(0.5, 0.92).setScale(this.charScale);
+
+        this.tweens.add({
+          targets: this.boy,
+          scaleY: this.charScale * 1.016,
+          duration: 1300,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+        this.tweens.add({
+          targets: this.arina,
+          scaleY: this.charScale * 1.016,
+          duration: 1300,
+          delay: 350,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+
+        this.arinaCatchingUp = false;
+        this.resetTrailBetweenChars();
+
+        [this.boy, this.arina].forEach(ch => {
+          ch.setInteractive({ useHandCursor: true });
+          ch.on('pointerdown', (p, lx, ly, ev) => {
+            ev.stopPropagation();
+            if (isUiBlocked() || this.editorMode) return;
+            this.spawnHearts(this.arina.x, this.arina.y - 45);
+            showDialogue('arina', 'Мы вдвоём', 'Нажми на подарок 15 декабря на тропинке ниже — пойдём открывать!');
+          });
+        });
+      }
+
+      setCharacterIdle(sprite, idleKey) {
+        if (!sprite || !this.anims.exists(idleKey)) return;
+        if (sprite.anims.currentAnim?.key !== idleKey) sprite.play(idleKey);
+        sprite.setFlipX(false);
+      }
+
+      playCharacterWalk(sprite, facingState, dx, dy, sideKey, frontKey, now) {
+        if (!sprite || !this.anims.exists(sideKey)) return;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+        if (absX + absY < 0.2) return;
+
+        if (now >= facingState.lockUntil) {
+          const nextSide = absX > absY * 0.85;
+          const nextFlip = dx < 0;
+          if (nextSide !== facingState.side || nextFlip !== facingState.flipX) {
+            facingState.side = nextSide;
+            facingState.flipX = nextFlip;
+            facingState.lockUntil = now + 180;
+          }
+        }
+
+        const targetAnim = facingState.side ? sideKey : frontKey;
+        if (sprite.anims.currentAnim?.key !== targetAnim) sprite.play(targetAnim);
+        sprite.setFlipX(facingState.side ? facingState.flipX : false);
+      }
+
+      resetTrailBetweenChars() {
+        if (!this.boy || !this.arina) return;
+        this.boyTrail = [];
+        const steps = 10;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          this.boyTrail.push({
+            x: Phaser.Math.Linear(this.boy.x, this.arina.x, t),
+            y: Phaser.Math.Linear(this.boy.y, this.arina.y, t)
+          });
+        }
+      }
+
+      // =========================================================
+      // ВСЕ РОДИТЕЛИ, БРАТЬЯ, ДРУЗЬЯ И ПИТОМЦЫ С УНИКАЛЬНЫМИ АНИМАЦИЯМИ
+      // =========================================================
+      spawnNpc(key, texKey, speaker, line) {
+        if (!this.textures.exists(texKey)) return null;
+        const cfg = SCENE_LAYOUT[key];
+        const baseH = this.textures.get(texKey).getSourceImage().height;
+        const x = cfg.x * this.W;
+        const y = cfg.y * this.H;
+
+        const sp = this.add.sprite(x, y, texKey)
+          .setOrigin(0.5, 0.92)
+          .setScale((this.H * cfg.size) / baseH)
+          .setDepth(y)
+          .setInteractive({ useHandCursor: true });
+
+        this.registerEditable(sp, key, baseH);
+        this.npcRefs[key] = sp;
+
+        sp.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playTone(540, 0.08);
+          showDialogue(key, speaker, line);
+        });
+        return sp;
+      }
+
+      createAllFamilyAndFriends(hasF1, hasF2, hasF3, hasF4, hasF5) {
+        if (hasF2) {
+          const mamaOlya = this.spawnNpc('mamaOlya', 'fr2_0_0', 'Мама Оля', 'Ариночка, с наступающим Новым годом! Пусть каждый день сияет как эта мишура! ✨');
+          if (mamaOlya) {
+            const spinSeq = ['fr2_0_0', 'fr2_0_1', 'fr2_0_3', 'fr2_0_1'];
+            let idx = 0;
+            this.time.addEvent({
+              delay: 950, loop: true,
+              callback: () => {
+                if (this.editorMode || !mamaOlya.active) return;
+                idx = (idx + 1) % spinSeq.length;
+                mamaOlya.setTexture(spinSeq[idx]);
+                mamaOlya.setFlipX(idx === 3);
+                if (idx === 1) this.spawnSparkleBurst(mamaOlya.x, mamaOlya.y - 30, [0xc084fc, 0xe2e8f0], 6);
+              }
+            });
+          }
+
+          const papaDamir = this.spawnNpc('papaDamir', 'fr2_1_1', 'Папа Дамир', 'С праздником, ребята! Зажигаем бенгальские огни за самый счастливый год!');
+          if (papaDamir) {
+            this.time.addEvent({
+              delay: 650, loop: true,
+              callback: () => {
+                if (this.editorMode || !papaDamir.active) return;
+                papaDamir.setTexture(papaDamir.texture.key === 'fr2_1_2' ? 'fr2_1_1' : 'fr2_1_2');
+                this.spawnSparkleBurst(papaDamir.x + 18, papaDamir.y - 24, [0xfbbf24, 0xfef08a], 8);
+              }
+            });
+          }
+
+          const seva = this.spawnNpc('seva', 'fr2_2_0', 'Сева (брат Арины)', 'Йоу, сестра! Смотри, какие громкие петарды я припас на Новый год! 😎🧨');
+          if (seva) {
+            this.time.addEvent({
+              delay: 3900, loop: true,
+              callback: () => {
+                if (this.editorMode || !seva.active) return;
+                seva.setTexture('fr2_2_1');
+                this.tweens.add({ targets: seva, y: seva.y - 10, duration: 150, yoyo: true });
+                this.throwFirecracker(seva.x + 14, seva.y - 22, seva.x + 56, seva.y + 10);
+                this.time.delayedCall(900, () => { if (seva.active) seva.setTexture('fr2_2_0'); });
+              }
+            });
+          }
+
+          const papaEduard = this.spawnNpc('papaEduard', 'fr2_3_0', 'Папа Эдуард', 'Привет, дочка! Отличная зимняя прогулка, проверяю, все ли подарки на месте!');
+          if (papaEduard) {
+            let stepDir = 1;
+            this.time.addEvent({
+              delay: 2800, loop: true,
+              callback: () => {
+                if (this.editorMode || !papaEduard.active) return;
+                papaEduard.setTexture('fr2_3_1');
+                this.tweens.add({
+                  targets: papaEduard,
+                  x: papaEduard.x + stepDir * 24,
+                  duration: 900,
+                  ease: 'Sine.easeInOut',
+                  onComplete: () => {
+                    stepDir *= -1;
+                    if (papaEduard.active) papaEduard.setTexture('fr2_3_0');
+                  }
+                });
+              }
+            });
+          }
+        }
+
+        if (hasF3) {
+          const mamaLiliya = this.spawnNpc('mamaLiliya', 'fr3_0_2', 'Мама Лилия', 'Аришенька, будь самой счастливой в новом году! Мы тебя очень любим! ❤️');
+          if (mamaLiliya) {
+            let phase = 0;
+            this.time.addEvent({
+              delay: 750, loop: true,
+              callback: () => {
+                if (this.editorMode || !mamaLiliya.active) return;
+                phase = (phase + 1) % 3;
+                mamaLiliya.setTexture(phase === 0 ? 'fr3_0_1' : 'fr3_0_2');
+                this.spawnSparkleBurst(mamaLiliya.x + 18, mamaLiliya.y - 34, [0xfef08a, 0xf472b6], 9);
+              }
+            });
+          }
+
+          const katya = this.spawnNpc('katya', 'fr3_1_0', 'Катя', 'Арина, мощь и стиль! Смотри, какой крутой фейерверк мы сейчас запустим! 🔥');
+          if (katya) {
+            this.time.addEvent({
+              delay: 4400, loop: true,
+              callback: () => {
+                if (this.editorMode || !katya.active) return;
+                katya.setTexture('fr3_1_2');
+                this.spawnSparkleBurst(katya.x + 18, katya.y - 8, [0xf97316, 0xfbbf24, 0xf43f5e], 18);
+                this.time.delayedCall(1400, () => { if (katya.active) katya.setTexture('fr3_1_0'); });
+              }
+            });
+          }
+
+          const rahim = this.spawnNpc('rahim', 'fr3_2_0', 'Рахим', 'Салам! Проверяем, насколько крепкий лёд на этом пруду! ❄️');
+          if (rahim) {
+            this.time.addEvent({
+              delay: 3500, loop: true,
+              callback: () => {
+                if (this.editorMode || !rahim.active) return;
+                rahim.setTexture('fr3_2_1');
+                this.throwSnowballArc(rahim.x + 14, rahim.y - 28, rahim.x + 75, rahim.y - 18);
+                this.time.delayedCall(650, () => { if (rahim.active) rahim.setTexture('fr3_2_2'); });
+                this.time.delayedCall(1500, () => { if (rahim.active) rahim.setTexture('fr3_2_0'); });
+              }
+            });
+          }
+
+          const malik = this.spawnNpc('malik', 'fr3_3_0', 'Малик', 'Аааа, с Новым годом! Самый лучший праздник в году!');
+          if (malik) {
+            this.time.addEvent({
+              delay: 2600, loop: true,
+              callback: () => {
+                if (this.editorMode || !malik.active) return;
+                malik.setTexture('fr3_3_2');
+                this.tweens.add({
+                  targets: malik,
+                  y: malik.y - 16,
+                  duration: 240,
+                  yoyo: true,
+                  ease: 'Quad.easeOut',
+                  onComplete: () => { if (malik.active) malik.setTexture('fr3_3_0'); }
+                });
+              }
+            });
+          }
+        }
+
+        if (hasF1) {
+          const nastya = this.spawnNpc('nastya', 'fr1_0_0', 'Настя', 'Арина, с наступающим! Мы тут с Владом и Гришей устроили снежную битву!');
+          const vlad = this.spawnNpc('vlad', 'fr1_1_0', 'Влад', 'Ого, сколько подарков на тропинке! Гриша уже хочет все обнюхать 😄');
+
+          if (nastya && vlad) {
+            this.time.addEvent({
+              delay: 3700, loop: true,
+              callback: () => {
+                if (this.editorMode || !nastya.active || !vlad.active) return;
+                nastya.setTexture('fr1_0_2');
+                this.throwSnowballArc(nastya.x, nastya.y - 26, vlad.x, vlad.y - 28);
+                this.time.delayedCall(450, () => { if (nastya.active) nastya.setTexture('fr1_0_1'); });
+                this.time.delayedCall(1200, () => {
+                  if (!vlad.active || this.editorMode) return;
+                  vlad.setTexture('fr1_1_2');
+                  vlad.setFlipX(true);
+                  this.throwSnowballArc(vlad.x, vlad.y - 30, nastya.x, nastya.y - 24);
+                  this.time.delayedCall(450, () => { if (vlad.active) { vlad.setTexture('fr1_1_1'); vlad.setFlipX(false); } });
+                });
+                this.time.delayedCall(2500, () => {
+                  if (nastya.active) nastya.setTexture('fr1_0_0');
+                  if (vlad.active) vlad.setTexture('fr1_1_0');
+                });
+              }
+            });
+          }
+
+          const grisha = this.spawnNpc('grisha', 'fr1_2_0', 'Пудель Гриша', 'Гав-гав! 🐩 Я самый пушистый чёрный пудель в этой зимней долине!');
+          if (grisha) {
+            this.anims.create({
+              key: 'grisha_play',
+              frames: [
+                { key: 'fr1_2_0', duration: 700 },
+                { key: 'fr1_2_1', duration: 280 },
+                { key: 'fr1_2_2', duration: 280 },
+                { key: 'fr1_2_1', duration: 280 }
+              ],
+              repeat: -1
+            });
+            grisha.play('grisha_play');
+            this.tweens.add({
+              targets: grisha,
+              x: grisha.x + 28,
+              duration: 1800,
+              yoyo: true,
+              repeat: -1,
+              ease: 'Sine.easeInOut',
+              onYoyo: () => grisha.setFlipX(true),
+              onRepeat: () => grisha.setFlipX(false)
+            });
+          }
+
+          const danil = this.spawnNpc('danil', 'fr1_3_1', 'Данил', 'Пшшш-бабах! Запускаем праздничные хлопушки к Новому году!');
+          if (danil) {
+            this.time.addEvent({
+              delay: 4100, loop: true,
+              callback: () => {
+                if (this.editorMode || !danil.active) return;
+                danil.setTexture('fr1_3_2');
+                this.spawnSparkleBurst(danil.x + 12, danil.y - 44, [0x38bdf8, 0xfbbf24, 0xf43f5e, 0x4ade80], 20);
+                this.time.delayedCall(850, () => { if (danil.active) danil.setTexture('fr1_3_1'); });
+              }
+            });
+          }
+        }
+
+        if (hasF4) {
+          const varya = this.spawnNpc('varya', 'fr4_0_0', 'Варя', 'Ариночка, с Новым годом! Волшебства и самых красивых моментов! ✨');
+          if (varya) {
+            let vStep = 0;
+            this.time.addEvent({
+              delay: 1100, loop: true,
+              callback: () => {
+                if (this.editorMode || !varya.active) return;
+                vStep = (vStep + 1) % 3;
+                varya.setTexture(vStep === 0 ? 'fr4_0_0' : (vStep === 1 ? 'fr4_0_1' : 'fr4_0_2'));
+                if (vStep === 2) this.spawnSparkleBurst(varya.x - 16, varya.y - 42, [0xfbbf24, 0xfef08a], 10);
+              }
+            });
+          }
+
+          const pNastya = this.spawnNpc('podrugaNastya', 'fr4_1_0', 'Настя (подруга)', 'С наступающим! Делаем праздничное селфи на память! 📸✨');
+          if (pNastya) {
+            this.time.addEvent({
+              delay: 3400, loop: true,
+              callback: () => {
+                if (this.editorMode || !pNastya.active) return;
+                pNastya.setTexture('fr4_1_1');
+                this.spawnSparkleBurst(pNastya.x - 14, pNastya.y - 36, [0xffffff, 0xfef08a], 12);
+                this.time.delayedCall(900, () => { if (pNastya.active) pNastya.setTexture('fr4_1_2'); });
+                this.time.delayedCall(1800, () => { if (pNastya.active) pNastya.setTexture('fr4_1_0'); });
+              }
+            });
+          }
+
+          const pDasha = this.spawnNpc('podrugaDasha', 'fr4_2_0', 'Даша (подруга)', 'Какое уютное какао и настоящая зимняя сказка! ☕❄️');
+          if (pDasha) {
+            let dStep = 0;
+            this.time.addEvent({
+              delay: 1900, loop: true,
+              callback: () => {
+                if (this.editorMode || !pDasha.active) return;
+                dStep = (dStep + 1) % 3;
+                pDasha.setTexture(`fr4_2_${dStep}`);
+              }
+            });
+          }
+
+          const bratMaks = this.spawnNpc('bratMaks', 'fr4_3_0', 'Макс (брат Арины)', 'Сестрёнка, с праздником! Сейчас запустим салют до самых звёзд! 🚀');
+          if (bratMaks) {
+            this.time.addEvent({
+              delay: 4200, loop: true,
+              callback: () => {
+                if (this.editorMode || !bratMaks.active) return;
+                bratMaks.setTexture('fr4_3_1');
+                this.spawnSparkleBurst(bratMaks.x + 18, bratMaks.y - 16, [0xfbbf24, 0xef4444], 12);
+                this.time.delayedCall(1100, () => {
+                  if (!bratMaks.active) return;
+                  bratMaks.setTexture('fr4_3_2');
+                  this.spawnSparkleBurst(bratMaks.x + 12, bratMaks.y - 75, [0xf43f5e, 0x38bdf8, 0xfbbf24], 22);
+                });
+                this.time.delayedCall(2200, () => { if (bratMaks.active) bratMaks.setTexture('fr4_3_0'); });
+              }
+            });
+          }
+        }
+
+        if (hasF5) {
+          const olyaM = this.spawnNpc('olyaMaksa', 'fr5_0_0', 'Оля', 'Арина, с Новым годом! Смотри, какого маленького снеговичка я слепила! ⛄❤️');
+          if (olyaM) {
+            let oStep = 0;
+            this.time.addEvent({
+              delay: 1700, loop: true,
+              callback: () => {
+                if (this.editorMode || !olyaM.active) return;
+                oStep = (oStep + 1) % 3;
+                olyaM.setTexture(`fr5_0_${oStep}`);
+              }
+            });
+          }
+
+          const evgeniya = this.spawnNpc('evgeniya', 'fr5_1_0', 'Евгения', 'С Новым годом, красавица! Кокошник заряжен на праздничное настроение! 👑✨');
+          if (evgeniya) {
+            let eStep = 0;
+            this.time.addEvent({
+              delay: 1300, loop: true,
+              callback: () => {
+                if (this.editorMode || !evgeniya.active) return;
+                eStep = (eStep + 1) % 3;
+                evgeniya.setTexture(`fr5_1_${eStep}`);
+                if (eStep === 2) {
+                  this.spawnSparkleBurst(evgeniya.x, evgeniya.y - 44, [0x38bdf8, 0xfbbf24, 0xf43f5e, 0x4ade80], 16);
+                }
+              }
+            });
+          }
+        }
+      }
+
+      spawnSparkleBurst(x, y, colors, qty = 10) {
+        const p = this.add.particles(x, y, 'snow_px', {
+          tint: colors,
+          speed: { min: 20, max: 70 },
+          lifespan: 650,
+          scale: { start: 1.6, end: 0.2 },
+          quantity: qty,
+          emitting: false
+        }).setDepth(y + 30);
+        p.explode(qty);
+        this.time.delayedCall(900, () => { if (p && p.active) p.destroy(); });
+      }
+
+      throwFirecracker(x1, y1, x2, y2) {
+        const cracker = this.add.circle(x1, y1, 3.5, 0xef4444).setDepth(Math.max(y1, y2) + 10);
+        this.tweens.add({
+          targets: cracker,
+          x: x2,
+          y: y2,
+          duration: 480,
+          ease: 'Quad.easeOut',
+          onComplete: () => {
+            cracker.destroy();
+            this.spawnSparkleBurst(x2, y2, [0xfbbf24, 0xf43f5e, 0x38bdf8], 18);
+          }
+        });
+      }
+
+      throwSnowballArc(x1, y1, x2, y2) {
+        const ball = this.add.sprite(x1, y1, 'snowball_px').setScale(1.6).setDepth(Math.max(y1, y2) + 20);
+        this.tweens.add({
+          targets: ball,
+          x: x2,
+          y: y2,
+          duration: 520,
+          ease: 'Linear',
+          onUpdate: (tw) => {
+            ball.y -= Math.sin(tw.progress * Math.PI) * 32;
+          },
+          onComplete: () => {
+            ball.destroy();
+            this.spawnSparkleBurst(x2, y2, [0xffffff, 0xbae6fd], 10);
+          }
+        });
+      }
+
+      // =========================================================
+      // ГРАНД-ФИНАЛ 31 ДЕКАБРЯ: ПОЦЕЛУЙ + САЛЮТ + ТАНЕЦ STORM II
+      // =========================================================
+      triggerDay31Finale(onCompleteCallback) {
+        const cam = this.cameras.main;
+        const prevZoom = cam.zoom;
+        const midX = (this.boy.x + this.arina.x) / 2;
+        const midY = Math.max(this.boy.y, this.arina.y);
+
+        playGrandFinaleMusic();
+        showDialogue('arina', '31 декабря — С Новым годом!', 'Самый волшебный момент этой зимы...');
+
+        cam.stopFollow();
+        cam.pan(midX - 25, midY - 40, 1100, 'Sine.easeInOut');
+        cam.zoomTo(Math.min(prevZoom * 1.65, 2.5), 1100, 'Sine.easeInOut');
+
+        this.boy.setVisible(false);
+        this.arina.setVisible(false);
+
+        const kissSprite = this.add.sprite(midX, midY, 'char_4_0')
+          .setOrigin(0.5, 0.92)
+          .setScale(this.charScale * 1.04)
+          .setDepth(midY + 20);
+        kissSprite.play('couple_kiss');
+
+        const fireworkColors = [0xf43f5e, 0xfbbf24, 0x38bdf8, 0xa855f7, 0x4ade80, 0xfb7185];
+        for (let i = 0; i < 8; i++) {
+          this.time.delayedCall(350 + i * 380, () => {
+            const fx = midX + Phaser.Math.Between(-210, 120);
+            const fy = midY + Phaser.Math.Between(-240, -90);
+            const col = fireworkColors[i % fireworkColors.length];
+            playTone(620 + (i % 4) * 140, 0.16, 'sine', 0.04);
+
+            const fw = this.add.particles(fx, fy, 'snow_px', {
+              tint: [col, 0xffffff],
+              speed: { min: 45, max: 145 },
+              angle: { min: 0, max: 360 },
+              gravityY: 65,
+              lifespan: 1100,
+              scale: { start: 2.2, end: 0.3 },
+              alpha: { start: 1, end: 0 },
+              quantity: 28,
+              emitting: false
+            }).setDepth(9995);
+            fw.explode(28);
+            this.time.delayedCall(1400, () => { if (fw && fw.active) fw.destroy(); });
+          });
+        }
+
+        this.time.delayedCall(1000, () => this.spawnHearts(midX, midY - 60));
+        this.time.delayedCall(2100, () => this.spawnHearts(midX, midY - 65));
+
+        this.time.delayedCall(3700, () => {
+          kissSprite.destroy();
+          this.boy.setVisible(true);
+          this.arina.setVisible(true);
+          this.triggerStorm2Dance(midX, midY, prevZoom, onCompleteCallback);
+        });
+      }
+
+      // =========================================================
+      // ТАНЕЦ ПОД GENER8ION & Yung Lean - STORM II (ВСЕ ПЕРСОНАЖИ)
+      // =========================================================
+      triggerStorm2Dance(centerX, centerY, restoreZoom, onCompleteCallback) {
+        const cam = this.cameras.main;
+        startStorm2Music();
+        showDialogue('💃', 'GENER8ION & Yung Lean — STORM II', 'Вся семья, друзья и питомцы выходят на финальный танец!');
+
+        cam.pan(centerX - 140, centerY - 50, 800, 'Sine.easeInOut');
+        cam.zoomTo(Math.max(restoreZoom * 1.12, 1.05), 800, 'Sine.easeInOut');
+
+        const dancers = [
+          { sp: this.boy, front: 'char_0_0', side: 'char_1_0', back: 'char_0_2', ox: -20, oy: 4 },
+          { sp: this.arina, front: 'char_2_0', side: 'char_3_0', back: 'char_2_2', ox: 20, oy: 4 },
+          { sp: this.npcRefs.chyupep, front: 'cat_0_0', side: 'cat_1_0', back: 'cat_0_2', ox: -56, oy: 16 },
+          { sp: this.npcRefs.sonya, front: 'cat_2_0', side: 'cat_3_0', back: 'cat_2_2', ox: 56, oy: 16 },
+          { sp: this.npcRefs.snowman, front: 'prop_1_1', side: 'prop_1_1', back: 'prop_1_1', ox: -96, oy: 8 },
+          { sp: this.npcRefs.mamaOlya, front: 'fr2_0_0', side: 'fr2_0_1', back: 'fr2_0_3', ox: -136, oy: 12 },
+          { sp: this.npcRefs.papaDamir, front: 'fr2_1_0', side: 'fr2_1_1', back: 'fr2_1_3', ox: -176, oy: 12 },
+          { sp: this.npcRefs.seva, front: 'fr2_2_0', side: 'fr2_2_1', back: 'fr2_2_3', ox: -212, oy: 16 },
+          { sp: this.npcRefs.papaEduard, front: 'fr2_3_0', side: 'fr2_3_1', back: 'fr2_3_3', ox: -248, oy: 12 },
+          { sp: this.npcRefs.mamaLiliya, front: 'fr3_0_0', side: 'fr3_0_1', back: 'fr3_0_3', ox: -286, oy: 12 },
+          { sp: this.npcRefs.katya, front: 'fr3_1_0', side: 'fr3_1_1', back: 'fr3_1_3', ox: -324, oy: 14 },
+          { sp: this.npcRefs.rahim, front: 'fr3_2_0', side: 'fr3_2_1', back: 'fr3_2_3', ox: -362, oy: 14 },
+          { sp: this.npcRefs.malik, front: 'fr3_3_0', side: 'fr3_3_1', back: 'fr3_3_3', ox: -400, oy: 14 },
+          { sp: this.npcRefs.nastya, front: 'fr1_0_0', side: 'fr1_0_1', back: 'fr1_0_3', ox: -438, oy: 14 },
+          { sp: this.npcRefs.vlad, front: 'fr1_1_0', side: 'fr1_1_1', back: 'fr1_1_3', ox: -478, oy: 12 },
+          { sp: this.npcRefs.grisha, front: 'fr1_2_0', side: 'fr1_2_1', back: 'fr1_2_3', ox: -514, oy: 20 },
+          { sp: this.npcRefs.danil, front: 'fr1_3_0', side: 'fr1_3_1', back: 'fr1_3_3', ox: -550, oy: 14 },
+          { sp: this.npcRefs.varya, front: 'fr4_0_0', side: 'fr4_0_1', back: 'fr4_0_3', ox: -156, oy: 42 },
+          { sp: this.npcRefs.podrugaNastya, front: 'fr4_1_0', side: 'fr4_1_1', back: 'fr4_1_3', ox: -196, oy: 42 },
+          { sp: this.npcRefs.podrugaDasha, front: 'fr4_2_0', side: 'fr4_2_1', back: 'fr4_2_3', ox: -236, oy: 42 },
+          { sp: this.npcRefs.bratMaks, front: 'fr4_3_0', side: 'fr4_3_1', back: 'fr4_3_3', ox: -276, oy: 42 },
+          { sp: this.npcRefs.olyaMaksa, front: 'fr5_0_0', side: 'fr5_0_1', back: 'fr5_0_3', ox: -316, oy: 42 },
+          { sp: this.npcRefs.evgeniya, front: 'fr5_1_0', side: 'fr5_1_1', back: 'fr5_1_3', ox: -356, oy: 42 }
+        ].filter(d => d.sp && d.sp.active);
+
+        dancers.forEach(d => {
+          d.origX = d.sp.x;
+          d.origY = d.sp.y;
+          d.origSX = d.sp.scaleX;
+          d.origSY = d.sp.scaleY;
+          if (d.sp.anims) d.sp.anims.stop();
+          this.tweens.add({
+            targets: d.sp,
+            x: centerX + d.ox,
+            y: centerY + d.oy,
+            duration: 750,
+            ease: 'Sine.easeInOut'
+          });
+        });
+
+        this.time.delayedCall(900, () => {
+          dancers.forEach(d => {
+            if (!d.sp.active) return;
+            this.tweens.add({
+              targets: d.sp,
+              scaleY: d.origSY * 0.78,
+              angle: -10,
+              duration: 420,
+              ease: 'Sine.easeIn',
+              onComplete: () => {
+                this.tweens.add({
+                  targets: d.sp,
+                  scaleY: d.origSY * 1.12,
+                  angle: 12,
+                  y: d.sp.y - 10,
+                  duration: 280,
+                  yoyo: true,
+                  ease: 'Back.easeOut'
+                });
+              }
+            });
+          });
+        });
+
+        const spinAngles = [
+          { tex: 'front', flip: false, angle: 0 },
+          { tex: 'side',  flip: false, angle: 6 },
+          { tex: 'back',  flip: false, angle: 0 },
+          { tex: 'side',  flip: true,  angle: -6 },
+          { tex: 'front', flip: false, angle: 0 },
+          { tex: 'side',  flip: false, angle: 6 },
+          { tex: 'back',  flip: false, angle: 0 },
+          { tex: 'side',  flip: true,  angle: -6 },
+          { tex: 'front', flip: false, angle: 0 }
+        ];
+
+        spinAngles.forEach((step, idx) => {
+          this.time.delayedCall(2000 + idx * 240, () => {
+            dancers.forEach(d => {
+              if (!d.sp.active) return;
+              const texKey = d[step.tex];
+              if (texKey && this.textures.exists(texKey)) d.sp.setTexture(texKey);
+              d.sp.setFlipX(step.flip);
+              d.sp.setAngle(step.angle);
+              d.sp.setScale(d.origSX, d.origSY * (idx % 2 === 0 ? 1.05 : 0.96));
+            });
+
+            if (idx % 2 === 0) {
+              const fw = this.add.particles(centerX - 240 + Phaser.Math.Between(-220, 220), centerY - 150, 'snow_px', {
+                tint: [0xfbbf24, 0xf43f5e, 0x38bdf8, 0xc084fc],
+                speed: { min: 40, max: 120 },
+                lifespan: 800,
+                scale: { start: 2.0, end: 0.2 },
+                quantity: 20,
+                emitting: false
+              }).setDepth(9995);
+              fw.explode(20);
+              this.time.delayedCall(1100, () => { if (fw && fw.active) fw.destroy(); });
+            }
+          });
+        });
+
+        this.time.delayedCall(4600, () => {
+          stopStorm2Music();
+          dancers.forEach(d => {
+            if (!d.sp.active) return;
+            d.sp.setAngle(0);
+            d.sp.setFlipX(false);
+            d.sp.setScale(d.origSX, d.origSY);
+            if (d.front && this.textures.exists(d.front)) d.sp.setTexture(d.front);
+            this.tweens.add({
+              targets: d.sp,
+              x: d.origX,
+              y: d.origY,
+              duration: 600,
+              ease: 'Sine.easeOut'
+            });
+          });
+          if (this.npcRefs.chyupep) this.npcRefs.chyupep.play('chyupep_idle');
+          if (this.npcRefs.sonya) this.npcRefs.sonya.play('sonya_idle');
+          if (this.npcRefs.grisha) this.npcRefs.grisha.play('grisha_play');
+
+          cam.zoomTo(restoreZoom, 700, 'Sine.easeInOut');
+          cam.startFollow(this.boy, true, 0.08, 0.08);
+          if (onCompleteCallback) onCompleteCallback();
+        });
+      }
+
+      // =========================================================
+      // ПЛАВНАЯ 8-КАДРОВАЯ АНИМАЦИЯ РЫБКИ В ПОЛЫНЬЕ ПРУДА
+      // =========================================================
+      createPondFish(hasFish, hasPondGifts) {
+        let startTex = null;
+        let animKey = null;
+
+        if (hasFish) {
+          startTex = 'fish_0_0';
+          animKey = 'pond_fish_smooth';
+          this.anims.create({
+            key: animKey,
+            frames: [
+              { key: 'fish_0_0', duration: 900 },
+              { key: 'fish_0_1', duration: 115 },
+              { key: 'fish_0_2', duration: 115 },
+              { key: 'fish_0_3', duration: 180 },
+              { key: 'fish_1_0', duration: 200 },
+              { key: 'fish_1_1', duration: 120 },
+              { key: 'fish_1_2', duration: 120 },
+              { key: 'fish_1_3', duration: 240 }
+            ],
+            repeat: -1
+          });
+        } else if (hasPondGifts) {
+          startTex = 'pg_0_0';
+          animKey = 'pond_fish_fallback';
+          this.anims.create({
+            key: animKey,
+            frames: [
+              { key: 'pg_0_0', duration: 1400 },
+              { key: 'pg_0_1', duration: 1100 },
+              { key: 'pg_0_2', duration: 650 }
+            ],
+            repeat: -1
+          });
+        }
+
+        if (!startTex) return;
+        const fishH = this.textures.get(startTex).getSourceImage().height;
+        const fx = SCENE_LAYOUT.pondFish.x * this.W;
+        const fy = SCENE_LAYOUT.pondFish.y * this.H;
+
+        const fishSprite = this.add.sprite(fx, fy, startTex)
+          .setOrigin(0.5, 0.5)
+          .setScale((this.H * SCENE_LAYOUT.pondFish.size) / fishH)
+          .setDepth(fy)
+          .setInteractive({ useHandCursor: true });
+
+        fishSprite.play(animKey);
+        this.registerEditable(fishSprite, 'pondFish', fishH);
+
+        fishSprite.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playTone(580, 0.09, 'sine');
+          showDialogue('🐟', 'Зимний карась', 'Буль-буль! Вода подо льдом прохладная, но за вас с Ариной я рад!');
+        });
+      }
+
+      // =========================================================
+      // КОТЫ-СФИНКСЫ ЧЮПЕП И СОНЯ
+      // =========================================================
+      createSphynxCats(hasCats) {
+        if (!hasCats) return;
+
+        this.anims.create({
+          key: 'chyupep_idle',
+          frames: [{ key: 'cat_0_0' }, { key: 'cat_0_1' }, { key: 'cat_0_2' }, { key: 'cat_0_3' }, { key: 'cat_0_2' }, { key: 'cat_0_1' }],
+          frameRate: 4, repeat: -1
+        });
+        this.anims.create({
+          key: 'chyupep_walk',
+          frames: [{ key: 'cat_1_0' }, { key: 'cat_1_1' }, { key: 'cat_1_2' }, { key: 'cat_1_3' }],
+          frameRate: 7, repeat: -1
+        });
+
+        this.anims.create({
+          key: 'sonya_idle',
+          frames: [{ key: 'cat_2_0' }, { key: 'cat_2_1' }, { key: 'cat_2_2' }, { key: 'cat_2_3' }, { key: 'cat_2_2' }, { key: 'cat_2_1' }],
+          frameRate: 4.2, repeat: -1
+        });
+        this.anims.create({
+          key: 'sonya_walk',
+          frames: [{ key: 'cat_3_0' }, { key: 'cat_3_1' }, { key: 'cat_3_2' }, { key: 'cat_3_3' }],
+          frameRate: 7, repeat: -1
+        });
+
+        const catH = this.textures.get('cat_0_0').getSourceImage().height;
+
+        const setupPetBehavior = (sprite, idleKey, walkKey) => {
+          sprite.play(idleKey);
+          let goingRight = true;
+          this.time.addEvent({
+            delay: 4800,
+            loop: true,
+            callback: () => {
+              if (this.editorMode) return;
+              const baseHome = sprite.getData('homeX');
+              const targetX = goingRight ? baseHome + 34 : baseHome;
+              sprite.setFlipX(!goingRight);
+              sprite.play(walkKey);
+              this.tweens.add({
+                targets: sprite,
+                x: targetX,
+                duration: 1800,
+                ease: 'Linear',
+                onComplete: () => {
+                  sprite.play(idleKey);
+                  sprite.setFlipX(false);
+                  goingRight = !goingRight;
+                }
+              });
+            }
+          });
+        };
+
+        const cx = SCENE_LAYOUT.chyupep.x * this.W, cy = SCENE_LAYOUT.chyupep.y * this.H;
+        const chyupep = this.add.sprite(cx, cy, 'cat_0_0')
+          .setOrigin(0.5, 0.92)
+          .setScale((this.H * SCENE_LAYOUT.chyupep.size) / catH)
+          .setDepth(cy)
+          .setInteractive({ useHandCursor: true });
+        chyupep.setData('isCat', true);
+        chyupep.setData('homeX', cx);
+        setupPetBehavior(chyupep, 'chyupep_idle', 'chyupep_walk');
+        this.registerEditable(chyupep, 'chyupep', catH);
+        this.npcRefs.chyupep = chyupep;
+
+        chyupep.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playTone(740, 0.09);
+          this.spawnHearts(chyupep.x, chyupep.y - 36);
+          showDialogue('chyupep', 'Чюпеп (серый сфинкс)', 'Мррр-мяу! Греюсь у костра в красном свитере и жду вкусняшку!');
+        });
+
+        const sx = SCENE_LAYOUT.sonya.x * this.W, sy = SCENE_LAYOUT.sonya.y * this.H;
+        const sonya = this.add.sprite(sx, sy, 'cat_2_0')
+          .setOrigin(0.5, 0.92)
+          .setScale((this.H * SCENE_LAYOUT.sonya.size) / catH)
+          .setDepth(sy)
+          .setInteractive({ useHandCursor: true });
+        sonya.setData('isCat', true);
+        sonya.setData('homeX', sx);
+        setupPetBehavior(sonya, 'sonya_idle', 'sonya_walk');
+        this.registerEditable(sonya, 'sonya', catH);
+        this.npcRefs.sonya = sonya;
+
+        sonya.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playTone(860, 0.09);
+          this.spawnHearts(sonya.x, sonya.y - 36);
+          showDialogue('sonya', 'Соня (чёрная сфинкс)', 'Мяу! Я в новом зелёном свитере проверила Школу и Шестёрочку — всё готово к празднику!');
+        });
+      }
+
+      // =========================================================
+      // ЁЛКА, ПОДАРКИ ПОД ЁЛКОЙ, СНЕГОВИК И ЕЛИ С ГИРЛЯНДАМИ
+      // =========================================================
+      createAnimatedProps(hasProps, hasPondGifts) {
+        if (!hasProps) return;
+        const propH = this.textures.get('prop_0_0').getSourceImage().height;
+
+        this.anims.create({
+          key: 'xmas_tree_twinkle',
+          frames: [{ key: 'prop_0_0' }, { key: 'prop_0_1' }],
+          frameRate: 1.8, repeat: -1
+        });
+        const treeX = SCENE_LAYOUT.xmasTree.x * this.W;
+        const treeY = SCENE_LAYOUT.xmasTree.y * this.H;
+        const xmasTree = this.add.sprite(treeX, treeY, 'prop_0_0')
+          .setOrigin(0.5, 0.94)
+          .setScale((this.H * SCENE_LAYOUT.xmasTree.size) / propH)
+          .setDepth(treeY)
+          .setInteractive({ useHandCursor: true });
+        xmasTree.play('xmas_tree_twinkle');
+        this.registerEditable(xmasTree, 'xmasTree', propH);
+        xmasTree.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playFanfare();
+          this.spawnHearts(xmasTree.x, xmasTree.y - 105);
+          showDialogue('🎄', 'Главная Ёлка Долины', 'Самый главный новогодний сюрприз ждёт тебя 31 декабря прямо здесь!');
+        });
+
+        if (hasPondGifts) {
+          const tgH = this.textures.get('pg_1_0').getSourceImage().height;
+          const tgx = SCENE_LAYOUT.treeGifts.x * this.W;
+          const tgy = SCENE_LAYOUT.treeGifts.y * this.H;
+          const treeGifts = this.add.sprite(tgx, tgy, 'pg_1_0')
+            .setOrigin(0.5, 0.92)
+            .setScale((this.H * SCENE_LAYOUT.treeGifts.size) / tgH)
+            .setDepth(tgy + 2)
+            .setInteractive({ useHandCursor: true });
+          this.registerEditable(treeGifts, 'treeGifts', tgH);
+          treeGifts.on('pointerdown', (p, lx, ly, ev) => {
+            ev.stopPropagation();
+            if (isUiBlocked() || this.editorMode) return;
+            playTone(660, 0.08);
+            showDialogue('🎁', 'Подарки под ёлкой', 'Здесь лежат красивые коробки к празднику — открой 31-й день на тропинке, чтобы увидеть главный сюрприз!');
+          });
+        }
+
+        const smX = SCENE_LAYOUT.snowman.x * this.W;
+        const smY = SCENE_LAYOUT.snowman.y * this.H;
+        const snowman = this.add.sprite(smX, smY, 'prop_1_1')
+          .setOrigin(0.5, 0.94)
+          .setScale((this.H * SCENE_LAYOUT.snowman.size) / propH)
+          .setDepth(smY)
+          .setInteractive({ useHandCursor: true });
+        this.tweens.add({
+          targets: snowman,
+          angle: { from: -3.2, to: 3.2 },
+          duration: 1300,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+        this.registerEditable(snowman, 'snowman', propH);
+        this.npcRefs.snowman = snowman;
+
+        snowman.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playTone(620, 0.08);
+          this.tweens.add({ targets: snowman, y: snowman.y - 12, duration: 140, yoyo: true });
+          showDialogue('⛄', 'Снеговик Семён', 'Привет, Арина! Я стою у забора и приветствую всех на нижней аллее!');
+        });
+
+        SCENE_LAYOUT.pines.forEach((pt, idx) => {
+          const px = pt.x * this.W, py = pt.y * this.H;
+          const pine = this.add.sprite(px, py, 'prop_1_0')
+            .setOrigin(0.5, 0.94)
+            .setScale((this.H * pt.size) / propH)
+            .setDepth(py)
+            .setInteractive({ useHandCursor: true });
+          this.tweens.add({
+            targets: pine,
+            angle: { from: -1.8, to: 1.8 },
+            duration: 1800 + idx * 260,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+          });
+          pine.on('pointerdown', (pointer, lx, ly, ev) => {
+            ev.stopPropagation();
+            if (isUiBlocked()) return;
+            if (this.editorMode && pointer.rightButtonDown()) {
+              this.editableItems = this.editableItems.filter(it => it.sprite !== pine);
+              pine.destroy();
+            }
+          });
+          this.registerEditable(pine, 'pine', propH);
+        });
+      }
+
+      createAnimatedCampfire(x, y, hasFire) {
+        if (!hasFire) return;
+        const fireH = this.textures.get('fire_0_0').getSourceImage().height;
+        const fireScale = (this.H * SCENE_LAYOUT.campfire.size) / fireH;
+
+        this.anims.create({
+          key: 'campfire_burn',
+          frames: [{ key: 'fire_0_0' }, { key: 'fire_0_1' }, { key: 'fire_1_0' }, { key: 'fire_1_1' }],
+          frameRate: 7,
+          repeat: -1
+        });
+
+        this.fireSprite = this.add.sprite(x, y, 'fire_0_0')
+          .setOrigin(0.5, 0.5)
+          .setScale(fireScale)
+          .setDepth(y)
+          .setInteractive({ useHandCursor: true });
+        this.fireSprite.play('campfire_burn');
+        this.registerEditable(this.fireSprite, 'campfire', fireH);
+
+        this.fireSparks = this.add.particles(x, y - 10, 'snow_px', {
+          tint: [0xfbbf24, 0xf97316],
+          lifespan: 1400,
+          speedY: { min: -38, max: -16 },
+          speedX: { min: -14, max: 14 },
+          scale: { start: 1.2, end: 0.2 },
+          frequency: 240
+        }).setDepth(y + 1);
+
+        this.fireSprite.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playTone(340, 0.08);
+          showDialogue('🔥', 'Уютный костёр', 'Здесь так тепло греть руки после прогулки через мост!');
+        });
+      }
+
+      createChimneySmoke(x, y) {
+        this.add.particles(x, y, 'snow_px', {
+          tint: 0xe2e8f0,
+          lifespan: 3200,
+          speedY: { min: -24, max: -12 },
+          speedX: { min: 4, max: 14 },
+          scale: { start: 1.6, end: 3.4 },
+          alpha: { start: 0.55, end: 0 },
+          frequency: 420
+        }).setDepth(5000);
+      }
+
+      setupBuildingInteractions() {
+        const zones = [
+          { x: 0.785, y: 0.145, w: 140, h: 115, ico: '🛒', name: 'Магазин «Шестёрочка»', msg: 'В «Шестёрочке» сегодня акция: мандарины, вкусняшки и новогоднее настроение без очереди!' },
+          { x: 0.915, y: 0.145, w: 140, h: 115, ico: '🏫', name: 'Зимняя Школа', msg: 'Звонок прозвенел! Уроки закончились, впереди только каникулы и подарки для лучшего учителя!' }
+        ];
+        zones.forEach(z => {
+          const zone = this.add.zone(z.x * this.W, z.y * this.H, z.w, z.h).setInteractive({ useHandCursor: true }).setDepth(10);
+          zone.on('pointerdown', (p, lx, ly, ev) => {
+            ev.stopPropagation();
+            if (isUiBlocked() || this.editorMode) return;
+            playTone(480, 0.06);
+            showDialogue(z.ico, z.name, z.msg);
+          });
+        });
+      }
+
+      spawnHearts(x, y) {
+        const p = this.add.particles(x, y, 'heart_px', {
+          speedY: { min: -45, max: -20 },
+          speedX: { min: -25, max: 25 },
+          lifespan: 1100,
+          scale: { start: 1.8, end: 0.9 },
+          alpha: { start: 1, end: 0 },
+          quantity: 7,
+          emitting: false
+        }).setDepth(9990);
+        p.explode(7);
+        this.time.delayedCall(1400, () => { if (p && p.active) p.destroy(); });
+      }
+
+      // =========================================================
+      // КРУПНЫЕ ПОДАРОЧНЫЕ КОРОБКИ С ЧИСЛАМИ (15–31) НА ТРОПИНКЕ
+      // =========================================================
+      refreshMilestonesAndGifts() {
+        this.dayMarkers.forEach(m => m.destroy());
+        this.dayMarkers.clear();
+        this.placedGiftSprites.forEach(s => s.destroy());
+        this.placedGiftSprites.clear();
+
+        const hasPondGifts = this.textures.exists('pg_1_1');
+        const hasGifts = this.textures.exists('gift_0_0');
+        const boxH = hasPondGifts ? this.textures.get('pg_1_1').getSourceImage().height : 64;
+        const boxScale = (this.H * 0.056) / boxH;
+
+        PATH_WAYPOINTS.forEach((node, idx) => {
+          if (!node.day) return;
+          const px = node.x * this.W;
+          const py = node.y * this.H;
+          const isOpen = unlockedDays.has(node.day);
+          const avail = canOpenDay(node.day);
+
+          const cont = this.add.container(px, py).setDepth(py - 4);
+          const glow = this.add.circle(0, 0, 26, isOpen ? 0x22c55e : (avail ? 0xfbbf24 : 0x64748b), 0.34);
+          cont.add(glow);
+
+          if (hasPondGifts) {
+            const boxTex = isOpen ? 'pg_1_2' : 'pg_1_1';
+            const boxSprite = this.add.sprite(0, 0, boxTex).setScale(boxScale);
+            if (!avail && !isOpen) boxSprite.setTint(0x94a3b8);
+            cont.add(boxSprite);
+          } else {
+            const fallbackBox = this.add.rectangle(0, 0, 36, 30, isOpen ? 0x15803d : 0xdc2626, 1)
+              .setStrokeStyle(3, 0xfef08a);
+            cont.add(fallbackBox);
+          }
+
+          const badgeBg = this.add.rectangle(0, 6, 32, 20, isOpen ? 0x14532d : (avail ? 0x7c2d12 : 0x1e293b), 0.95)
+            .setStrokeStyle(2.5, isOpen ? 0x86efac : (avail ? 0xfde047 : 0x94a3b8));
+          const txt = this.add.text(0, 6, String(node.day), {
+            fontFamily: '"Trebuchet MS", sans-serif',
+            fontSize: '14px',
+            fontStyle: 'bold',
+            color: '#ffffff'
+          }).setOrigin(0.5);
+          txt.setShadow(1, 1, '#000000', 2);
+
+          cont.add([badgeBg, txt]);
+          cont.setSize(48, 48);
+          cont.setInteractive({ useHandCursor: true });
+
+          if (avail && !isOpen) {
+            this.tweens.add({ targets: glow, scale: 1.32, alpha: 0.12, duration: 850, yoyo: true, repeat: -1 });
+            this.tweens.add({ targets: cont, y: py - 4, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          }
+
+          cont.on('pointerdown', (p, lx, ly, ev) => {
+            ev.stopPropagation();
+            if (isUiBlocked() || this.editorMode) return;
+            this.walkToNode(idx, node.day);
+          });
+
+          this.dayMarkers.set(node.day, cont);
+
+          if (isOpen && hasGifts) {
+            const gInfo = GIFTS[node.day];
+            const gTexKey = `gift_${gInfo.row}_${gInfo.col}`;
+            const gH = this.textures.get(gTexKey).getSourceImage().height;
+            const itemSprite = this.add.sprite(px + 24, py - 18, gTexKey)
+              .setScale((this.H * 0.048) / gH)
+              .setDepth(py - 2)
+              .setInteractive({ useHandCursor: true });
+            this.tweens.add({
+              targets: itemSprite, y: py - 24, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+            });
+            itemSprite.on('pointerdown', (p, lx, ly, ev) => {
+              ev.stopPropagation();
+              if (isUiBlocked() || this.editorMode) return;
+              showGiftCard(node.day, this);
+            });
+            this.placedGiftSprites.set(node.day, itemSprite);
+          }
+        });
+      }
+
+      // =========================================================
+      // ДВИЖЕНИЕ ПО ТРОПИНКЕ БЕЗ ТЕЛЕПОРТАЦИЙ И ПЕРЕКРЫТИЙ
+      // =========================================================
+      walkToNode(targetIdx, day) {
+        if (isUiBlocked()) return;
+        playTone(440, 0.05);
+        if (targetIdx === this.currentNodeIndex && this.walkQueue.length === 0 && !this.arinaCatchingUp) {
+          openDayModal(day, this);
+          return;
+        }
+        if (this.walkQueue.length === 0) {
+          this.resetTrailBetweenChars();
+        }
+        this.arinaCatchingUp = false;
+        this.walkQueue = [];
+        const step = targetIdx >= this.currentNodeIndex ? 1 : -1;
+        for (let i = this.currentNodeIndex + step; step > 0 ? i <= targetIdx : i >= targetIdx; i += step) {
+          this.walkQueue.push(i);
+        }
+        this.pendingDay = day;
+      }
+
+      update(time, delta) {
+        if (this.boy && this.boy.visible) this.boy.setDepth(this.boy.y);
+        if (this.arina && this.arina.visible) this.arina.setDepth(this.arina.y + 0.1);
+
+        const dt = Math.min(delta / 1000, 0.05);
+        const speed = 240 * dt;
+
+        if (this.walkQueue.length > 0) {
+          const nextIdx = this.walkQueue[0];
+          const target = PATH_WAYPOINTS[nextIdx];
+          const tx = target.x * this.W;
+          const ty = target.y * this.H;
+
+          const dx = tx - this.boy.x;
+          const dy = ty - this.boy.y;
+          const dist = Math.hypot(dx, dy);
+
+          this.playCharacterWalk(this.boy, this.boyFacing, dx, dy, 'boy_walk_side', 'boy_walk_front', time);
+
+          if (dist <= speed) {
+            this.boy.setPosition(tx, ty);
+            this.currentNodeIndex = nextIdx;
+            this.walkQueue.shift();
+          } else {
+            this.boy.x += (dx / dist) * speed;
+            this.boy.y += (dy / dist) * speed;
+          }
+
+          const lastPt = this.boyTrail[0];
+          if (!lastPt || Math.hypot(this.boy.x - lastPt.x, this.boy.y - lastPt.y) >= 4) {
+            this.boyTrail.unshift({ x: this.boy.x, y: this.boy.y });
+            if (this.boyTrail.length > 13) this.boyTrail.pop();
+          }
+
+          const followPoint = this.boyTrail[this.boyTrail.length - 1];
+          if (followPoint && this.arina) {
+            const adx = followPoint.x - this.arina.x;
+            const ady = followPoint.y - this.arina.y;
+            const adist = Math.hypot(adx, ady);
+            if (adist > 0.5) {
+              const stepA = Math.min(speed * 1.05, adist);
+              this.arina.x += (adx / adist) * stepA;
+              this.arina.y += (ady / adist) * stepA;
+              this.playCharacterWalk(this.arina, this.arinaFacing, adx, ady, 'arina_walk_side', 'arina_walk_front', time);
+            }
+          }
+
+          if (this.walkQueue.length === 0) {
+            this.setCharacterIdle(this.boy, 'boy_idle');
+            this.arinaCatchingUp = true;
+          }
+          return;
+        }
+
+        if (this.arinaCatchingUp && this.arina && this.boy) {
+          const sideSign = this.arina.x <= this.boy.x ? -1 : 1;
+          const standX = this.boy.x + sideSign * 36;
+          const standY = this.boy.y + 2;
+
+          const dx = standX - this.arina.x;
+          const dy = standY - this.arina.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist <= speed) {
+            this.arina.setPosition(standX, standY);
+            this.arinaCatchingUp = false;
+            this.setCharacterIdle(this.arina, 'arina_idle');
+            if (this.pendingDay !== null) {
+              const d = this.pendingDay;
+              this.pendingDay = null;
+              openDayModal(d, this);
+            }
+          } else {
+            this.arina.x += (dx / dist) * speed;
+            this.arina.y += (dy / dist) * speed;
+            this.playCharacterWalk(this.arina, this.arinaFacing, dx, dy, 'arina_walk_side', 'arina_walk_front', time);
+          }
+        }
+      }
+    }
+
+    new Phaser.Game({
+      type: Phaser.AUTO,
+      parent: 'game-container',
+      width: window.innerWidth,
+      height: window.innerHeight,
+      pixelArt: true,
+      scale: {
+        mode: Phaser.Scale.RESIZE,
+        autoCenter: Phaser.Scale.CENTER_BOTH
+      },
+      scene: WinterValleyScene
+    });
+  </script>
+</body>
+</html>
