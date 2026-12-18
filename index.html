@@ -374,7 +374,7 @@
 
     .candles-row { display: flex; justify-content: space-around; gap: 8px; margin: 16px 0; }
     .candle-item {
-      width: 54px;
+      width: 60px;
       height: 76px;
       background: #fffbeb;
       border: 3px solid #b87a3d;
@@ -656,7 +656,7 @@
       16: { title: 'Носки с приколами, три пары', note: 'Чтобы ножки всегда были в тепле и с отличным настроением!', row: 0, col: 1 },
       17: { title: 'Сладкий новогодний набор', note: 'Запас эндорфинов на декабрьские вечера 🍫', row: 0, col: 2 },
       18: { title: 'Тени косметические', note: 'Для самых сияющих зимних образов ✨', row: 0, col: 3 },
-      19: { title: 'Набор новогодних свечей', note: 'Зажигаем, укутываемся в плед и ловим новогодний вайб 🕯️', row: 0, col: 4 },
+      19: { title: 'Сертификат Ozon', note: 'Выбирай всё, что душе угодно — а сам сертификат я подарю лично! 💙', row: 0, col: 4, customImg: 'assets/ozon_cert.png' },
       20: { title: 'Косметические карандаши', note: 'Идеальные стрелки и контур без лишних нервов!', row: 1, col: 0 },
       21: { title: 'Накладка на ноутбук', note: 'Теперь ноут выглядит стильно и защищён со всех сторон 💻', row: 1, col: 1 },
       22: { title: 'Помада', note: 'Тот самый оттенок, который делает улыбку ещё прекраснее 💋', row: 1, col: 2 },
@@ -695,8 +695,8 @@ const SCENE_LAYOUT = {
   vlad          : { x: 0.705, y: 0.445, size: 0.096 },
   grisha        : { x: 0.621, y: 0.455, size: 0.062 },
   danil         : { x: 0.270, y: 0.741, size: 0.090 },
-  podrugaNastya : { x: 0.865, y: 0.345, size: 0.088 },
-  podrugaDasha  : { x: 0.905, y: 0.345, size: 0.088 },
+  podrugaDasha  : { x: 0.865, y: 0.345, size: 0.088 },
+  podrugaNastya : { x: 0.905, y: 0.345, size: 0.088 },
   bratMaks      : { x: 0.618, y: 0.708, size: 0.095 },
   olyaMaksa     : { x: 0.668, y: 0.705, size: 0.088 },
   evgeniya      : { x: 0.875, y: 0.642, size: 0.095 },
@@ -906,7 +906,7 @@ const SCENE_LAYOUT = {
         case 16: return gameSocksMemory(finish);
         case 17: return gameCatchSweets(finish);
         case 18: return gameEyeshadowSimon(finish);
-        case 19: return gameLightCandles(finish);
+        case 19: return gameOzonOrder(finish);
         case 20: return gameFishingTiming(finish);
         case 21: return gameLaptopPin(finish);
         case 22: return gameRunawayGift(finish);
@@ -1081,19 +1081,24 @@ const SCENE_LAYOUT = {
       playSeq();
     }
 
-    function gameLightCandles(onWin) {
-      const lit = [false, false, false, false, false];
-      modalBody.innerHTML = `<p style="font-weight:700;">Зажги все 5 новогодних свечей для уюта:</p><div class="quest-panel"><div class="candles-row" id="cRow"></div></div>`;
-      const row = document.getElementById('cRow');
-      lit.forEach((_, idx) => {
+    function gameOzonOrder(onWin) {
+      const done = [false, false, false, false, false];
+      const icons = ['📦', '🛍️', '🎁', '✨', '💳'];
+      modalBody.innerHTML = `<p style="font-weight:700;">Оформи доставку <b>Ozon</b> — подтверди все 5 пунктов заказа:</p><div class="quest-panel"><div class="candles-row" id="ozRow"></div></div>`;
+      const row = document.getElementById('ozRow');
+      done.forEach((_, idx) => {
         const el = document.createElement('div');
         el.className = 'candle-item';
-        el.innerHTML = '<span>🕯️</span><small style="font-size:11px;font-weight:800;">Выкл</small>';
+        el.style.borderColor = '#005BFF';
+        el.innerHTML = `<span>${icons[idx]}</span><small style="font-size:10px;font-weight:800;color:#005BFF;">Ждёт</small>`;
         el.onclick = () => {
-          if (lit[idx]) return;
-          lit[idx] = true; playTone(500 + idx * 70, 0.07);
-          el.classList.add('lit'); el.innerHTML = '<span>🔥</span><small style="font-size:11px;font-weight:800;">Горит!</small>';
-          if (lit.every(Boolean)) setTimeout(onWin, 280);
+          if (done[idx]) return;
+          done[idx] = true; playTone(500 + idx * 70, 0.07);
+          el.classList.add('lit');
+          el.style.background = '#dbeafe';
+          el.style.borderColor = '#F91155';
+          el.innerHTML = '<span>✅</span><small style="font-size:10px;font-weight:800;color:#005BFF;">Готово!</small>';
+          if (done.every(Boolean)) setTimeout(onWin, 280);
         };
         row.appendChild(el);
       });
@@ -1609,6 +1614,7 @@ const SCENE_LAYOUT = {
         this.load.image('sheet_props', 'assets/props.jpg');
         this.load.image('sheet_fire', 'assets/campfire.jpg');
         this.load.image('sheet_gifts', 'assets/gifts.jpg');
+        this.load.image('gift_ozon', 'assets/ozon_cert.png');
         this.load.image('sheet_pond_gifts', 'assets/pond_gifts.jpg');
         this.load.image('sheet_fish', 'assets/fish.jpg');
         this.load.image('sheet_friends1', 'assets/friends_1.jpg');
@@ -1650,10 +1656,14 @@ const SCENE_LAYOUT = {
 
         if (hasGifts) {
           for (let d = 15; d <= 31; d++) {
+            if (d === 19) continue; // не подставляем старые свечи на 19-е число
             const g = GIFTS[d];
             const tex = this.textures.get(`gift_${g.row}_${g.col}`);
             if (tex && tex.getSourceImage()) giftDataUrls[d] = tex.getSourceImage().toDataURL();
           }
+        }
+        if (this.textures.exists('gift_ozon') && this.textures.get('gift_ozon').key !== '__MISSING') {
+          giftDataUrls[19] = 'assets/ozon_cert.png';
         }
 
         const savePort = (key, name) => {
@@ -1679,8 +1689,8 @@ const SCENE_LAYOUT = {
         savePort('fr3_2_0', 'rahim');
         savePort('fr3_3_0', 'malik');
         savePort('fr4_0_0', 'varya');
-        savePort('fr4_1_0', 'podrugaNastya');
-        savePort('fr4_2_0', 'podrugaDasha');
+        savePort('fr4_1_0', 'podrugaDasha');
+        savePort('fr4_2_0', 'podrugaNastya');
         savePort('fr4_3_0', 'bratMaks');
         savePort('fr5_0_0', 'olyaMaksa');
         savePort('fr5_1_0', 'evgeniya');
@@ -1855,7 +1865,7 @@ const SCENE_LAYOUT = {
           'chyupep', 'sonya', 'mamaOlya', 'papaDamir', 'seva',
           'papaEduard', 'mamaLiliya', 'katya', 'rahim', 'malik',
           'varya', 'nastya', 'vlad', 'grisha', 'danil',
-          'podrugaNastya', 'podrugaDasha', 'bratMaks', 'olyaMaksa', 'evgeniya'
+          'podrugaDasha', 'podrugaNastya', 'bratMaks', 'olyaMaksa', 'evgeniya'
         ];
         const lines = keys.map(k => {
           const def = SCENE_LAYOUT[k];
@@ -2246,29 +2256,31 @@ const SCENE_LAYOUT = {
             });
           }
 
-          const pNastya = this.spawnNpc('podrugaNastya', 'fr4_1_0', 'Настя (подруга)', 'С наступающим! Делаем праздничное селфи на память! 📸✨');
-          if (pNastya) {
+          // Даша (подруга) — fr4_1 (делает селфи)
+          const pDasha = this.spawnNpc('podrugaDasha', 'fr4_1_0', 'Даша (подруга)', 'С наступающим! Делаем праздничное селфи на память! 📸✨');
+          if (pDasha) {
             this.time.addEvent({
               delay: 3400, loop: true,
               callback: () => {
-                if (this.editorMode || !pNastya.active) return;
-                pNastya.setTexture('fr4_1_1');
-                this.spawnSparkleBurst(pNastya.x - 14, pNastya.y - 36, [0xffffff, 0xfef08a], 12);
-                this.time.delayedCall(900, () => { if (pNastya.active) pNastya.setTexture('fr4_1_2'); });
-                this.time.delayedCall(1800, () => { if (pNastya.active) pNastya.setTexture('fr4_1_0'); });
+                if (this.editorMode || !pDasha.active) return;
+                pDasha.setTexture('fr4_1_1');
+                this.spawnSparkleBurst(pDasha.x - 14, pDasha.y - 36, [0xffffff, 0xfef08a], 12);
+                this.time.delayedCall(900, () => { if (pDasha.active) pDasha.setTexture('fr4_1_2'); });
+                this.time.delayedCall(1800, () => { if (pDasha.active) pDasha.setTexture('fr4_1_0'); });
               }
             });
           }
 
-          const pDasha = this.spawnNpc('podrugaDasha', 'fr4_2_0', 'Даша (подруга)', 'Какое уютное какао и настоящая зимняя сказка! ☕❄️');
-          if (pDasha) {
-            let dStep = 0;
+          // Настя (подруга) — fr4_2 (с горячим какао)
+          const pNastya = this.spawnNpc('podrugaNastya', 'fr4_2_0', 'Настя (подруга)', 'Какое уютное какао и настоящая зимняя сказка! ☕❄️');
+          if (pNastya) {
+            let nStep = 0;
             this.time.addEvent({
               delay: 1900, loop: true,
               callback: () => {
-                if (this.editorMode || !pDasha.active) return;
-                dStep = (dStep + 1) % 3;
-                pDasha.setTexture(`fr4_2_${dStep}`);
+                if (this.editorMode || !pNastya.active) return;
+                nStep = (nStep + 1) % 3;
+                pNastya.setTexture(`fr4_2_${nStep}`);
               }
             });
           }
@@ -2460,8 +2472,8 @@ const SCENE_LAYOUT = {
           { sp: this.npcRefs.grisha, front: 'fr1_2_0', side: 'fr1_2_1', back: 'fr1_2_3', ox: -514, oy: 20 },
           { sp: this.npcRefs.danil, front: 'fr1_3_0', side: 'fr1_3_1', back: 'fr1_3_3', ox: -550, oy: 14 },
           { sp: this.npcRefs.varya, front: 'fr4_0_0', side: 'fr4_0_1', back: 'fr4_0_3', ox: -156, oy: 42 },
-          { sp: this.npcRefs.podrugaNastya, front: 'fr4_1_0', side: 'fr4_1_1', back: 'fr4_1_3', ox: -196, oy: 42 },
-          { sp: this.npcRefs.podrugaDasha, front: 'fr4_2_0', side: 'fr4_2_1', back: 'fr4_2_3', ox: -236, oy: 42 },
+          { sp: this.npcRefs.podrugaDasha, front: 'fr4_1_0', side: 'fr4_1_1', back: 'fr4_1_3', ox: -196, oy: 42 },
+          { sp: this.npcRefs.podrugaNastya, front: 'fr4_2_0', side: 'fr4_2_1', back: 'fr4_2_3', ox: -236, oy: 42 },
           { sp: this.npcRefs.bratMaks, front: 'fr4_3_0', side: 'fr4_3_1', back: 'fr4_3_3', ox: -276, oy: 42 },
           { sp: this.npcRefs.olyaMaksa, front: 'fr5_0_0', side: 'fr5_0_1', back: 'fr5_0_3', ox: -316, oy: 42 },
           { sp: this.npcRefs.evgeniya, front: 'fr5_1_0', side: 'fr5_1_1', back: 'fr5_1_3', ox: -356, oy: 42 }
@@ -2917,7 +2929,6 @@ const SCENE_LAYOUT = {
         this.placedGiftSprites.clear();
 
         const hasPondGifts = this.textures.exists('pg_1_1');
-        const hasGifts = this.textures.exists('gift_0_0');
         const boxH = hasPondGifts ? this.textures.get('pg_1_1').getSourceImage().height : 64;
         const boxScale = (this.H * 0.056) / boxH;
 
@@ -2970,23 +2981,27 @@ const SCENE_LAYOUT = {
 
           this.dayMarkers.set(node.day, cont);
 
-          if (isOpen && hasGifts) {
+          if (isOpen) {
             const gInfo = GIFTS[node.day];
-            const gTexKey = `gift_${gInfo.row}_${gInfo.col}`;
-            const gH = this.textures.get(gTexKey).getSourceImage().height;
-            const itemSprite = this.add.sprite(px + 24, py - 18, gTexKey)
-              .setScale((this.H * 0.048) / gH)
-              .setDepth(py - 2)
-              .setInteractive({ useHandCursor: true });
-            this.tweens.add({
-              targets: itemSprite, y: py - 24, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
-            });
-            itemSprite.on('pointerdown', (p, lx, ly, ev) => {
-              ev.stopPropagation();
-              if (isUiBlocked() || this.editorMode) return;
-              showGiftCard(node.day, this);
-            });
-            this.placedGiftSprites.set(node.day, itemSprite);
+            const useOzon = node.day === 19;
+            const gTexKey = useOzon ? 'gift_ozon' : `gift_${gInfo.row}_${gInfo.col}`;
+            if (this.textures.exists(gTexKey) && this.textures.get(gTexKey).key !== '__MISSING') {
+              const gH = this.textures.get(gTexKey).getSourceImage().height;
+              const itemScale = useOzon ? (this.H * 0.072) / gH : (this.H * 0.048) / gH;
+              const itemSprite = this.add.sprite(px + 24, py - 18, gTexKey)
+                .setScale(itemScale)
+                .setDepth(py - 2)
+                .setInteractive({ useHandCursor: true });
+              this.tweens.add({
+                targets: itemSprite, y: py - 24, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+              });
+              itemSprite.on('pointerdown', (p, lx, ly, ev) => {
+                ev.stopPropagation();
+                if (isUiBlocked() || this.editorMode) return;
+                showGiftCard(node.day, this);
+              });
+              this.placedGiftSprites.set(node.day, itemSprite);
+            }
           }
         });
       }
