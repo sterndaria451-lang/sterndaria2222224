@@ -457,6 +457,446 @@
       user-select: text;
       margin: 10px 0;
     }
+
+    /* ===== ШКАЛА РЕПУТАЦИИ В HUD ===== */
+    .rep-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 155px;
+    }
+    .rep-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: #6b2d0e;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .rep-bar-bg {
+      height: 8px;
+      background: rgba(92, 51, 23, 0.25);
+      border: 1.5px solid #6b3e1e;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .rep-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 55%, #22c55e 100%);
+      transition: width 0.35s ease;
+    }
+
+    /* ===== КОМПАКТНОЕ DEV-МЕНЮ ===== */
+    .dev-drawer {
+      position: fixed;
+      top: 70px;
+      right: 16px;
+      width: 245px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 3px solid #38bdf8;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      border-radius: 12px;
+      padding: 12px;
+      z-index: 35;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      color: #f8fafc;
+    }
+    .dev-drawer.open { display: flex; }
+    .dev-drawer-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #7dd3fc;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+      padding-bottom: 6px;
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dev-drawer .rpg-btn {
+      width: 100%;
+      justify-content: flex-start;
+      font-size: 12px;
+      padding: 7px 10px;
+    }
+
+    /* ===== МИНИ-ПЛЕЕР (СНИЗУ СЛЕВА) ===== */
+    .music-widget {
+      position: fixed;
+      left: 16px;
+      bottom: 18px;
+      z-index: 28;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .music-card {
+      width: 270px;
+      background: linear-gradient(180deg, #f7e4bc 0%, #e7c68c 100%);
+      color: #42210b;
+      border: 4px solid #6b3e1e;
+      box-shadow: inset 0 0 0 2px #b87a3d, 0 10px 24px rgba(0, 0, 0, 0.55);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .music-card.open { display: flex; animation: popIn 0.16s ease-out; }
+    .music-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #5a2d0c;
+    }
+    .music-track-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #3f220f;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: rgba(255, 251, 235, 0.65);
+      border: 2px solid #c78b47;
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+    .music-status {
+      font-size: 10px;
+      font-weight: 700;
+      color: #7c4722;
+    }
+    .music-progress {
+      width: 100%;
+      height: 8px;
+      background: rgba(92, 51, 23, 0.25);
+      border: 1.5px solid #6b3e1e;
+      border-radius: 99px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .music-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ea580c, #f59e0b);
+    }
+    .music-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .music-controls .rpg-btn {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    .music-vol {
+      flex: 1;
+      accent-color: #b45309;
+      cursor: pointer;
+      min-width: 60px;
+    }
+    .music-pill.playing {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border-color: #14532d;
+    }
+
+    /* ===== ТОСТ УВЕДОМЛЕНИЙ (АЧИВКИ / XP / ПОГОДА) ===== */
+    .toast-stack {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #451a03;
+      border: 4px solid #92400e;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: toastSlide 0.25s ease-out;
+    }
+    .toast-item.alien {
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      color: #6ee7b7;
+      border-color: #10b981;
+    }
+    @keyframes toastSlide {
+      from { transform: translateY(-14px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    body.ufo-battle .toast-stack,
+    body.ufo-alert-on .toast-stack {
+      top: auto;
+      bottom: 24px;
+      max-width: min(520px, calc(100vw - 32px));
+    }
+    body.ufo-battle.dlg-open .toast-stack,
+    body.ufo-alert-on.dlg-open .toast-stack {
+      bottom: 142px;
+    }
+
+    /* ===== ТРЕВОЖНЫЙ БАННЕР НЛО И ПАНЕЛЬ БОЯ ===== */
+    .ufo-alert-btn {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      color: #ecfdf5;
+      border: 4px solid #022c22;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.85), 0 8px 20px rgba(0,0,0,0.65);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      animation: ufoPulse 1.0s ease-in-out infinite alternate;
+    }
+    .ufo-alert-btn.active { display: inline-flex; }
+    @keyframes ufoPulse {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.06); }
+    }
+
+    .ufo-hud {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, calc(100vw - 28px));
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      border: 4px solid #34d399;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72), 0 0 20px rgba(52, 211, 153, 0.35);
+      border-radius: 12px;
+      padding: 7px 12px;
+      color: #ecfdf5;
+      z-index: 29;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ufo-hud.active { display: flex; }
+    .ufo-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #6ee7b7;
+      gap: 8px;
+    }
+    .ufo-hud-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #d1fae5;
+      line-height: 1.3;
+    }
+    .ufo-bar-bg {
+      height: 14px;
+      background: #02140f;
+      border: 2px solid #10b981;
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+    .ufo-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 45%, #10b981 100%);
+      transition: width 0.14s ease;
+    }
+    .ufo-combo-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #a7f3d0;
+    }
+    .ufo-super-ready {
+      color: #fde047;
+      text-shadow: 0 0 8px rgba(253, 224, 71, 0.8);
+    }
+    .ufo-shield-warn {
+      color: #fca5a5;
+      text-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+    }
+
+    /* ===== ТЕРМИНАЛ КАЛИБРОВКИ НЛО (ЭТАП 2) ===== */
+    .alien-term {
+      background: #022c22;
+      border: 4px solid #34d399;
+      border-radius: 12px;
+      padding: 14px;
+      color: #d1fae5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .alien-canvas {
+      width: 100%;
+      height: 130px;
+      background: #02140f;
+      border: 2px solid #10b981;
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .tuner-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .tuner-row span { width: 84px; flex-shrink: 0; color: #6ee7b7; }
+    .tuner-row input[type=range] { flex: 1; accent-color: #34d399; cursor: pointer; }
+    .lock-bar-bg {
+      height: 12px;
+      background: #02140f;
+      border: 2px solid #10b981;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+    .lock-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.08s linear;
+    }
+    .rune-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .rune-btn {
+      height: 62px;
+      border-radius: 10px;
+      border: 3px solid #34d399;
+      background: #064e3b;
+      color: #ecfdf5;
+      font-size: 26px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.1s, box-shadow 0.1s;
+    }
+    .rune-btn.lit {
+      background: #34d399;
+      color: #022c22;
+      transform: scale(1.04);
+      box-shadow: 0 0 18px #6ee7b7;
+    }
+
+    /* ===== ВКЛАДКИ ИНВЕНТАРЯ И ДОСТИЖЕНИЙ ===== */
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-row .rpg-btn {
+      flex: 1;
+      justify-content: center;
+      padding: 8px 10px;
+    }
+    .ach-summary {
+      background: rgba(255, 251, 235, 0.78);
+      border: 3px solid #b87a3d;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .ach-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .ach-stat-box {
+      background: #fef3c7;
+      border: 2px solid #d97706;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #7c2d12;
+    }
+    .ach-stat-box b { display: block; font-size: 16px; color: #5a2d0c; }
+    .ach-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ach-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #d8b47c;
+      border: 3px solid #6b3e1e;
+      border-radius: 10px;
+      padding: 9px 10px;
+      opacity: 0.78;
+    }
+    .ach-item.done {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef08a 100%);
+      border-color: #d97706;
+      opacity: 1;
+    }
+    .ach-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(92, 51, 23, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .ach-info { flex: 1; }
+    .ach-title { font-size: 13px; font-weight: 900; color: #5a2d0c; }
+    .ach-desc { font-size: 11px; font-weight: 700; color: #7c4722; margin-top: 2px; }
+    .ach-check { font-size: 18px; flex-shrink: 0; }
+
+    @media (max-width: 900px) {
+      body.ufo-battle .toast-stack,
+      body.ufo-alert-on .toast-stack { bottom: 64px; }
+      body.ufo-battle.dlg-open .toast-stack,
+      body.ufo-alert-on.dlg-open .toast-stack { bottom: 155px; }
+    }
+    @media (max-width: 640px) {
+      .hud-top { top: 8px; left: 8px; right: 8px; }
+      .wood-panel { padding: 6px 8px; gap: 6px; }
+      .rep-mini { min-width: 120px; }
+      .music-widget { left: 10px; bottom: 12px; }
+      .music-card { width: min(260px, calc(100vw - 24px)); }
+    }
   </style>
 </head>
 <body>
@@ -499,22 +939,79 @@
     <div class="wood-panel">
       <div class="hud-title">🎄 Зимняя долина Арины <span class="dev-badge">DEV</span></div>
       <div class="hud-sub" id="hudProgress">Открыто: 0 / 17</div>
+      <div class="hud-sub" id="hudWeather" title="Погода и время суток">☀️ День</div>
+      <div class="rep-mini" id="hudRepBox" title="Твоя репутация в долине">
+        <div class="rep-label"><span id="hudRank">⭐ Ур. 1 • Гостья</span><span id="hudXp">0 XP</span></div>
+        <div class="rep-bar-bg"><div class="rep-bar-fill" id="hudRepFill"></div></div>
+      </div>
     </div>
 
     <div class="wood-panel" style="gap: 6px;">
       <button class="rpg-btn" id="btnLetter">✉️ Письмо</button>
       <button class="rpg-btn gold" id="btnInventory">🎒 Инвентарь</button>
-      <button class="rpg-btn green dev-only" id="btnMode">🔓 Все дни</button>
-      <button class="rpg-btn blue dev-only" id="btnEditor">🛠 Редактор</button>
-      <button class="rpg-btn dev-only" id="btnAddPine" style="visibility:hidden;">➕ Ель</button>
-      <button class="rpg-btn gold dev-only" id="btnExportCoords" style="visibility:hidden;">📋 Координаты</button>
-      <button class="rpg-btn rose dev-only" id="btnResetProgress">🧹 Сброс</button>
+      <button class="rpg-btn blue dev-only" id="btnDevMenu">🧰 DEV</button>
       <button class="rpg-btn" id="btnSound">🔊</button>
     </div>
   </div>
 
+  <!-- КОМПАКТНОЕ МЕНЮ РАЗРАБОТЧИКА (ТОЛЬКО ДЛЯ ПРОФИЛЯ DEV) -->
+  <div class="dev-drawer" id="devDrawer">
+    <div class="dev-drawer-title">
+      <span>🛠 Панель разработчика</span>
+      <button class="close-x" style="width:24px;height:24px;font-size:12px;" id="btnDevClose">✕</button>
+    </div>
+    <button class="rpg-btn green" id="btnMode">🔓 Все дни</button>
+    <button class="rpg-btn blue" id="btnEditor">🛠 Редактор карты</button>
+    <button class="rpg-btn" id="btnAddPine" style="display:none;">➕ Добавить ель</button>
+    <button class="rpg-btn gold" id="btnExportCoords" style="display:none;">📋 Экспорт координат</button>
+    <button class="rpg-btn" style="background:linear-gradient(180deg,#10b981 0%,#047857 100%);" id="btnDevStartUfo">👽 Ивент НЛО (20 дек)</button>
+    <button class="rpg-btn" id="btnDevToggleUfoProps">🛸 Показать/скрыть следы НЛО</button>
+    <button class="rpg-btn gold" id="btnDevSpawnEgg">✨ Заспавнить пасхалку</button>
+    <button class="rpg-btn" id="btnDevWeather">🌤 Время/погода: Авто</button>
+    <button class="rpg-btn rose" id="btnDevResetMeta">♻ Сброс ивента НЛО / ачивок</button>
+    <button class="rpg-btn rose" id="btnResetProgress">🧹 Сброс подарков</button>
+  </div>
+
+  <!-- ТОСТ-УВЕДОМЛЕНИЯ -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- ТРЕВОГА НЛО 20 ДЕКАБРЯ И БОЕВАЯ ПАНЕЛЬ -->
+  <button class="ufo-alert-btn" id="ufoAlertBtn">🚨 ТРЕВОГА! НЛО над долиной — спасти котов!</button>
+  <div class="ufo-hud" id="ufoHud">
+    <div class="ufo-hud-top">
+      <span id="ufoStageTitle">👽 ЭТАП 1 / 3 — Разведчики</span>
+      <span id="ufoCounterText">0 / 3</span>
+    </div>
+    <div class="ufo-bar-bg"><div class="ufo-bar-fill" id="ufoBarFill"></div></div>
+    <div class="ufo-hud-sub" id="ufoStageHint">Сбивай дронов снежками (клик по дрону, не стреляй в красный щит!).</div>
+    <div class="ufo-combo-row">
+      <span id="ufoComboText">Комбо: 0 / 3</span>
+      <span id="ufoSuperBadge"></span>
+    </div>
+  </div>
+
+  <!-- МИНИ-ПЛЕЕР В НИЖНЕМ ЛЕВОМ УГЛУ -->
+  <div class="music-widget" id="musicWidget">
+    <div class="music-card" id="musicCard">
+      <div class="music-head">
+        <span>🎵 Плеер долины</span>
+        <button class="rpg-btn" style="padding:2px 7px;font-size:10px;" id="btnMusicMode">🎼 Шкатулка</button>
+      </div>
+      <div class="music-track-name" id="musicTrackName">Уютная зима</div>
+      <div class="music-progress" id="musicProgress"><div class="music-progress-fill" id="musicProgressFill"></div></div>
+      <div class="music-controls">
+        <button class="rpg-btn" id="btnMusicPrev">⏮</button>
+        <button class="rpg-btn green" id="btnMusicPlay">▶</button>
+        <button class="rpg-btn" id="btnMusicNext">⏭</button>
+        <input type="range" class="music-vol" id="musicVol" min="0" max="1" step="0.05" value="0.45" title="Громкость" />
+      </div>
+      <div class="music-status" id="musicStatus">🔁 Треки играют по кругу (assets/music/track1..3.mp3)</div>
+    </div>
+    <button class="rpg-btn music-pill" id="btnMusicToggle">🎵 Музыка</button>
+  </div>
+
   <div class="editor-banner" id="editorBanner">
-    РЕЖИМ РЕДАКТОРА: Перетаскивай мышкой любой объект или персонажа • Колёсико над объектом — изменить размер • Правый клик по ели — удалить
+    РЕЖИМ РЕДАКТОРА: Перетаскивай мышкой любой объект или персонажа • Колёсико над объектом — изменить размер • Правый клик по ели — удалить<span id="editorSizeInfo" style="color:#86efac; margin-left:8px;"></span>
   </div>
 
   <div id="game-container"></div>
@@ -553,11 +1050,105 @@
     let currentProfile = localStorage.getItem(PROFILE_KEY) || '';
     let testAllOpen = false;
     let unlockedDays = new Set();
+    let playerMeta = {
+      eventsCompleted: [],
+      foundEggs: [],
+      talkedNpcs: [],
+      badges: [],
+      ufoDefeated: false
+    };
 
     function getStorageKeyForProfile() {
       return currentProfile === 'dev'
         ? 'arina_valley_unlocked_dev_v1'
         : 'arina_valley_unlocked_prod_v1';
+    }
+    function getMetaKeyForProfile() {
+      return currentProfile === 'dev'
+        ? 'arina_valley_meta_dev_v1'
+        : 'arina_valley_meta_prod_v1';
+    }
+
+    const RANKS = [
+      { min: 0,   lvl: 1, title: 'Гостья долины' },
+      { min: 50,  lvl: 2, title: 'Снежная подружка' },
+      { min: 120, lvl: 3, title: 'Хранительница уюта' },
+      { min: 220, lvl: 4, title: 'Защитница котов' },
+      { min: 350, lvl: 5, title: 'Легенда декабря' },
+      { min: 500, lvl: 6, title: 'Королева долины' }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_gift', ico: '🎁', title: 'Первый сюрприз', desc: 'Открой свой первый подарок декабря', xp: 20 },
+      { id: 'ufo_hero', ico: '🛸', title: 'Спасительница котов', desc: 'Победи вторжение НЛО 20 декабря и спаси Чюпепа с Соней', xp: 40 },
+      { id: 'egg_1', ico: '❄️', title: 'Любопытный нос', desc: 'Найди первую спрятанную золотую снежинку', xp: 15 },
+      { id: 'egg_5', ico: '✨', title: 'Искательница чудес', desc: 'Найди 5 золотых снежинок-пасхалок', xp: 35 },
+      { id: 'social_5', ico: '💬', title: 'Душа компании', desc: 'Поговори с 5 гостями или питомцами долины', xp: 15 },
+      { id: 'social_all', ico: '👑', title: 'Звезда праздника', desc: 'Поговори со всеми 20 персонажами и питомцами', xp: 50 },
+      { id: 'gifts_half', ico: '🎄', title: 'Половина декабря', desc: 'Открой 8 подарков на тропинке', xp: 30 },
+      { id: 'finale_31', ico: '🎆', title: 'Новогоднее чудо', desc: 'Открой финал 31 декабря у Главной Ёлки', xp: 60 }
+    ];
+
+    function calcXp() {
+      const giftsXp = unlockedDays.size * 15;
+      const eventsXp = playerMeta.eventsCompleted.length * 100;
+      const eggsXp = playerMeta.foundEggs.length * 20;
+      const talkXp = playerMeta.talkedNpcs.length * 5;
+      const badgeXp = playerMeta.badges.reduce((acc, id) => {
+        const b = ACHIEVEMENTS.find(a => a.id === id);
+        return acc + (b ? b.xp : 0);
+      }, 0);
+      return giftsXp + eventsXp + eggsXp + talkXp + badgeXp;
+    }
+
+    function showToast(text, style = '') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      while (stack.children.length >= 2) {
+        stack.firstChild.remove();
+      }
+      const el = document.createElement('div');
+      el.className = 'toast-item' + (style ? ' ' + style : '');
+      el.textContent = text;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.35s, transform 0.35s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        setTimeout(() => el.remove(), 380);
+      }, 3600);
+    }
+
+    function saveMeta() {
+      localStorage.setItem(getMetaKeyForProfile(), JSON.stringify(playerMeta));
+      updateHudProgress();
+    }
+
+    function checkAndUnlockBadges() {
+      const tryUnlock = (id, cond) => {
+        if (!cond || playerMeta.badges.includes(id)) return;
+        playerMeta.badges.push(id);
+        const a = ACHIEVEMENTS.find(x => x.id === id);
+        playSfx('badge_unlock');
+        if (a) showToast(`🏆 Достижение: ${a.title} (+${a.xp} XP)`);
+      };
+      tryUnlock('first_gift', unlockedDays.size >= 1);
+      tryUnlock('gifts_half', unlockedDays.size >= 8);
+      tryUnlock('ufo_hero', playerMeta.ufoDefeated || playerMeta.eventsCompleted.includes('ufo_20'));
+      tryUnlock('egg_1', playerMeta.foundEggs.length >= 1);
+      tryUnlock('egg_5', playerMeta.foundEggs.length >= 5);
+      tryUnlock('social_5', playerMeta.talkedNpcs.length >= 5);
+      tryUnlock('social_all', playerMeta.talkedNpcs.length >= 20);
+      tryUnlock('finale_31', unlockedDays.has(31));
+      saveMeta();
+    }
+
+    function recordNpcTalk(npcKey) {
+      if (!npcKey || npcKey === 'arina' || npcKey === 'boy') return;
+      if (!playerMeta.talkedNpcs.includes(npcKey)) {
+        playerMeta.talkedNpcs.push(npcKey);
+        checkAndUnlockBadges();
+      }
     }
 
     function loadProfileState() {
@@ -571,7 +1162,19 @@
         modeBtn.classList.toggle('green', testAllOpen);
       }
 
+      const drawer = document.getElementById('devDrawer');
+      if (!isDev && drawer) drawer.classList.remove('open');
+
       unlockedDays = new Set(JSON.parse(localStorage.getItem(getStorageKeyForProfile()) || '[]'));
+      const savedMeta = JSON.parse(localStorage.getItem(getMetaKeyForProfile()) || 'null');
+      playerMeta = savedMeta ? {
+        eventsCompleted: savedMeta.eventsCompleted || [],
+        foundEggs: savedMeta.foundEggs || [],
+        talkedNpcs: savedMeta.talkedNpcs || [],
+        badges: savedMeta.badges || [],
+        ufoDefeated: Boolean(savedMeta.ufoDefeated)
+      } : { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false };
+
       updateHudProgress();
 
       if (window.activeValleyScene) {
@@ -579,6 +1182,9 @@
           window.activeValleyScene.toggleEditorMode();
         }
         window.activeValleyScene.refreshMilestonesAndGifts();
+        window.activeValleyScene.syncUfoAftermathVisibility();
+        window.activeValleyScene.checkDailyEventTrigger();
+        window.activeValleyScene.spawnDailyEasterEgg();
       }
     }
 
@@ -593,8 +1199,9 @@
     }
 
     ['pointerdown', 'mousedown', 'touchstart', 'click', 'wheel'].forEach(evtName => {
-      modalOverlay.addEventListener(evtName, (e) => e.stopPropagation());
-      welcomeScreen.addEventListener(evtName, (e) => e.stopPropagation());
+      [modalOverlay, welcomeScreen, document.getElementById('devDrawer'), document.getElementById('musicWidget'), document.getElementById('ufoAlertBtn'), document.getElementById('ufoHud')].forEach(el => {
+        if (el) el.addEventListener(evtName, (e) => e.stopPropagation());
+      });
     });
 
     const uiLockObserver = new MutationObserver(syncSceneInputLock);
@@ -634,11 +1241,14 @@
       playFanfare();
       welcomeScreen.classList.add('hidden');
       syncSceneInputLock();
+      if (window.musicPlayer) window.musicPlayer.tryStartOnGesture();
 
       if (currentProfile === 'dev') {
-        showDialogue('🛠️', 'Режим разработчика', 'Открыты все дни, редактор карты и сброс прогресса.');
+        showDialogue('🛠️', 'Режим разработчика', 'Открой кнопку «🧰 DEV» сверху: редактор, ивент НЛО, погода и пасхалки.');
+      } else if (!playerMeta.ufoDefeated && isUfoEventDay()) {
+        showDialogue('chyupep', 'МЯУ-ТРЕВОГА!!', 'Арина! Посмотри на зелёную кнопку сверху — над долиной зависла странная тарелка!!');
       } else {
-        showDialogue('arina', 'Добро пожаловать, Арина!', 'Кликни на подарок 15 декабря на тропинке ниже домика, чтобы начать!');
+        showDialogue('arina', 'Добро пожаловать, Арина!', 'Кликай на подарки вдоль тропинки и ищи спрятанные золотые снежинки!');
       }
     });
 
@@ -693,13 +1303,15 @@ const SCENE_LAYOUT = {
   varya         : { x: 0.824, y: 0.420, size: 0.090 },
   nastya        : { x: 0.655, y: 0.435, size: 0.082 },
   vlad          : { x: 0.705, y: 0.445, size: 0.096 },
-  grisha        : { x: 0.621, y: 0.455, size: 0.062 },
+  grisha        : { x: 0.630, y: 0.455, size: 0.062 },
   danil         : { x: 0.270, y: 0.741, size: 0.090 },
   podrugaDasha  : { x: 0.865, y: 0.345, size: 0.088 },
   podrugaNastya : { x: 0.905, y: 0.345, size: 0.088 },
   bratMaks      : { x: 0.618, y: 0.708, size: 0.095 },
   olyaMaksa     : { x: 0.668, y: 0.705, size: 0.088 },
   evgeniya      : { x: 0.875, y: 0.642, size: 0.095 },
+  cropCircle    : { x: 0.199, y: 0.445, size: 0.084 },
+  crashedUfo    : { x: 0.461, y: 0.904, size: 0.125 },
   pines: [
     { x: 0.077, y: 0.301, size: 0.165 },
     { x: 0.556, y: 0.709, size: 0.165 },
@@ -746,8 +1358,66 @@ const SCENE_LAYOUT = {
       { day: 31, x: 0.868, y: 0.785 }
     ];
 
+
     // =========================================================
-    // 4. ЗВУКИ + STORM II
+    // 3B. ЕЖЕДНЕВНЫЕ ПАСХАЛКИ (ЗОЛОТЫЕ СНЕЖИНКИ 15–31 ДЕКАБРЯ)
+    // =========================================================
+    const DAILY_EASTER_EGGS = {
+      15: { x: 0.115, y: 0.255, title: 'Золотая снежинка #15', text: 'Ты официально самая милая и уютная девушка этой зимы! ❤️' },
+      16: { x: 0.410, y: 0.260, title: 'Золотая снежинка #16', text: 'У тебя самая заразительная улыбка — даже снеговик Семён улыбается шире!' },
+      17: { x: 0.640, y: 0.245, title: 'Золотая снежинка #17', text: 'С тобой каждый обычный вечер превращается в маленький праздник ✨' },
+      18: { x: 0.945, y: 0.300, title: 'Золотая снежинка #18', text: 'Чюпеп и Соня голосуют единогласно: ты лучшая хозяйка во Вселенной 🐾' },
+      19: { x: 0.560, y: 0.410, title: 'Золотая снежинка #19', text: 'Даже если вдруг чего-то нет в наличии — у нас всегда есть Ozon и мы друг у друга 💙' },
+      20: { x: 0.435, y: 0.485, title: 'Золотая снежинка #20', text: 'Секрет пришельцев: они прилетели, потому что услышали, какая ты классная 👽✨' },
+      21: { x: 0.140, y: 0.585, title: 'Золотая снежинка #21', text: 'Твоя внимательность к деталям — настоящая суперсила!' },
+      22: { x: 0.725, y: 0.545, title: 'Золотая снежинка #22', text: 'Пусть эта зима подарит миллион поводов для искреннего смеха!' },
+      23: { x: 0.935, y: 0.545, title: 'Золотая снежинка #23', text: 'Ты заряжаешь всех вокруг энергией лучше любого пауэрбанка ⚡' },
+      24: { x: 0.285, y: 0.875, title: 'Золотая снежинка #24', text: 'Тепло рядом с тобой сильнее любого костра!' },
+      25: { x: 0.705, y: 0.215, title: 'Золотая снежинка #25', text: 'Пора строить планы на самый классный 2027 год вместе!' },
+      26: { x: 0.495, y: 0.610, title: 'Золотая снежинка #26', text: 'Каждое наше фото этого года — маленькое сокровище 📸' },
+      27: { x: 0.105, y: 0.745, title: 'Золотая снежинка #27', text: 'Не мёрзни на улице — обнимаю крепко-крепко 🧣' },
+      28: { x: 0.615, y: 0.895, title: 'Золотая снежинка #28', text: 'Спасибо, что делаешь наш дом таким уютным и живым!' },
+      29: { x: 0.935, y: 0.740, title: 'Золотая снежинка #29', text: 'Ты сияешь ярче всех новогодних гирлянд в этой долине 💎' },
+      30: { x: 0.355, y: 0.895, title: 'Золотая снежинка #30', text: 'Завтра Новый год! Загадай самое смелое желание — оно обязательно сбудется!' },
+      31: { x: 0.800, y: 0.665, title: 'Золотая снежинка #31', text: 'Люблю тебя бесконечно! С наступающим Новым годом, Арина! ❤️🎄' }
+    };
+
+    function getCurrentCalendarDay() {
+      const now = new Date();
+      if (now.getMonth() === 11 && now.getDate() >= 15 && now.getDate() <= 31) return now.getDate();
+      return 20;
+    }
+
+    function isUfoEventDay() {
+      const now = new Date();
+      return (now.getMonth() === 11 && now.getDate() >= 20) || now.getFullYear() > 2026;
+    }
+
+    const UFO_PANIC_LINES = {
+      chyupep:       'МЯУ!! Они светят в мой красный свитер! Арина, спасай!! 🛸',
+      sonya:         'Шшш-мяу! Не отдам Чюпепа зелёным человечкам!!',
+      mamaOlya:      'Ой, мамочки! Кто открыл портал прямо над нашим домом?! 😨',
+      papaDamir:     'Спокойно, все к костру! Щас снежками отобьёмся!',
+      seva:          'ЙОУ, Я ЖЕ ГОВОРИЛ!! Дайте самую большую петарду!! 🧨👽',
+      papaEduard:    'Так, подарки на тропинке под охраной — никому не отдадим!',
+      mamaLiliya:    'Аришенька, держись поближе к нам! Коты, прячьтесь!',
+      katya:         'Ого, вот это спецэффекты! Сбиваем тарелку, погнали! 🔥',
+      rahim:         'Сейчас закидаю их снежками прямо по куполу! ❄️',
+      malik:         'Ничего себе Новый год начался! Срочно спасаем котов!',
+      varya:         'Арина, не бойся — мы в тебя верим! Попади в них! ✨',
+      nastya:        'Влад, держи Гришу, он сейчас в небо прыгнет!',
+      vlad:          'Гриша, тише! Они на лай ещё быстрее летят! 😄',
+      grisha:        'ГАВ-ГАВ-ГАВ!! Летающая миска в небе!! 🐩',
+      danil:         'Перезаряжаю хлопушку в зенитный режим! 🚀',
+      podrugaDasha:  'ДЕВОЧКИ, Я СНИМАЮ ЭТО НА ВИДЕО! Встаньте в кадр! 📸',
+      podrugaNastya: 'Я чуть какао не пролила! Арина, сбивай дронов!! ☕',
+      bratMaks:      'Сестрёнка, я прикрою с земли ракетой! Целься выше!',
+      olyaMaksa:     'Даже мой мини-снеговик в шоке смотрит в небо! ⛄',
+      evgeniya:      'Такой кокошник им даже в галактике не снился! Выгоняем их! 👑'
+    };
+
+    // =========================================================
+    // 4. ЗВУКИ, SFX-МЕНЕДЖЕР И МИНИ-ПЛЕЕР + STORM II
     // =========================================================
     let soundOn = true;
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -779,8 +1449,9 @@ const SCENE_LAYOUT = {
     let stormAudioEl = null;
     let stormSynthTimers = [];
     function startStorm2Music() {
-      stopStorm2Music();
+      stopStorm2Music(false);
       if (!soundOn) return;
+      if (window.musicPlayer) window.musicPlayer.duck();
       stormAudioEl = new Audio('assets/storm2.mp3');
       stormAudioEl.volume = 0.75;
       stormAudioEl.play().catch(() => {
@@ -796,11 +1467,402 @@ const SCENE_LAYOUT = {
         stormSynthTimers.push(iv);
       });
     }
-    function stopStorm2Music() {
+    function stopStorm2Music(resumeBg = true) {
       if (stormAudioEl) { stormAudioEl.pause(); stormAudioEl = null; }
       stormSynthTimers.forEach(t => clearInterval(t));
       stormSynthTimers = [];
+      if (resumeBg && window.musicPlayer) window.musicPlayer.resumeIfDucked();
     }
+
+    const SFX_FILES = {
+      ufo_alarm:     'assets/sfx/ufo_alarm.mp3',
+      ufo_beam:      'assets/sfx/ufo_beam.mp3',
+      snowball_hit:  'assets/sfx/snowball_hit.mp3',
+      shield_bounce: 'assets/sfx/shield_bounce.mp3',
+      shield_break:  'assets/sfx/shield_break.mp3',
+      ufo_crash:     'assets/sfx/ufo_crash.mp3',
+      radio_beep:    'assets/sfx/radio_beep.mp3',
+      easter_egg:    'assets/sfx/easter_egg.mp3',
+      badge_unlock:  'assets/sfx/badge_unlock.mp3'
+    };
+    const sfxMissing = new Set();
+
+    function playSfxFallback(name) {
+      if (!soundOn) return;
+      switch (name) {
+        case 'ufo_alarm':
+          [440, 587, 440, 587, 392].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'sawtooth', 0.045), i * 190));
+          break;
+        case 'ufo_beam':
+          playTone(210, 0.45, 'sine', 0.05);
+          setTimeout(() => playTone(310, 0.35, 'triangle', 0.04), 120);
+          break;
+        case 'snowball_hit':
+          playTone(520, 0.07, 'square', 0.04);
+          setTimeout(() => playTone(760, 0.06, 'triangle', 0.04), 40);
+          break;
+        case 'shield_bounce':
+          playTone(185, 0.14, 'sawtooth', 0.05);
+          break;
+        case 'shield_break':
+          [660, 520, 390, 260, 140].forEach((f, i) => setTimeout(() => playTone(f, 0.12, 'sawtooth', 0.05), i * 65));
+          break;
+        case 'ufo_crash':
+          [160, 120, 90, 65].forEach((f, i) => setTimeout(() => playTone(f, 0.24, 'sawtooth', 0.06), i * 95));
+          setTimeout(() => playFanfare(), 460);
+          break;
+        case 'radio_beep':
+          playTone(880, 0.06, 'sine', 0.04);
+          break;
+        case 'easter_egg':
+          [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => playTone(f, 0.15, 'sine', 0.045), i * 80));
+          break;
+        case 'badge_unlock':
+          [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.05), i * 85));
+          break;
+      }
+    }
+
+    function playSfx(name) {
+      if (!soundOn) return;
+      const src = SFX_FILES[name];
+      if (!src || sfxMissing.has(name)) {
+        playSfxFallback(name);
+        return;
+      }
+      const a = new Audio(src);
+      a.volume = 0.65;
+      a.play().catch(() => {
+        sfxMissing.add(name);
+        playSfxFallback(name);
+      });
+    }
+
+    let ufoBgAudio = null;
+    function startUfoAmbience() {
+      stopUfoAmbience();
+      if (!soundOn) return;
+      if (window.musicPlayer) window.musicPlayer.duck();
+      ufoBgAudio = new Audio('assets/sfx/ufo_hum.mp3');
+      ufoBgAudio.loop = true;
+      ufoBgAudio.volume = 0.35;
+      ufoBgAudio.play().catch(() => {});
+    }
+    function stopUfoAmbience() {
+      if (ufoBgAudio) { ufoBgAudio.pause(); ufoBgAudio = null; }
+      if (window.musicPlayer) window.musicPlayer.resumeIfDucked();
+    }
+
+    // Плейлист мини-плеера: закинь MP3 в assets/music/ и поменяй названия ниже
+    const MUSIC_PLAYLIST = [
+      { title: 'Уютная зима', src: 'assets/music/track1.mp3' },
+      { title: 'Снежный вечер', src: 'assets/music/track2.mp3' },
+      { title: 'Новогодний вайб', src: 'assets/music/track3.mp3' }
+    ];
+
+    class ValleyMusicPlayer {
+      constructor() {
+        this.idx = 0;
+        this.audio = new Audio();
+        this.audio.preload = 'auto';
+        this.playing = true;
+        this.userPaused = false;
+        this.pendingAutoplay = false;
+        this.attemptingPlay = false;
+        this.useSynth = false;
+        this.synthTimer = null;
+        this.synthStep = 0;
+        this.volume = 0.45;
+        this.ducked = false;
+        this.wasPlayingBeforeDuck = false;
+        this.missingTracks = new Set();
+        this.loadToken = 0;
+        this.handledErrorToken = -1;
+        this.loadedIdx = -1;
+
+        this.audio.volume = this.volume;
+        this.audio.addEventListener('playing', () => {
+          this.attemptingPlay = false;
+          this.pendingAutoplay = false;
+          this.loadedIdx = this.idx;
+          this.missingTracks.delete(this.idx);
+          this.updateUi();
+        });
+        this.audio.addEventListener('ended', () => {
+          if (this.useSynth || !this.playing || this.userPaused || this.ducked || !soundOn) return;
+          this.next(true);
+        });
+        this.audio.addEventListener('timeupdate', () => this.updateProgress());
+        this.audio.addEventListener('error', () => {
+          const tok = this.loadToken;
+          if (this.useSynth || !this.playing || this.userPaused || this.ducked) return;
+          if (this.audio.getAttribute('src')) {
+            this.handleTrackError(tok);
+          }
+        });
+
+        this.bindDom();
+        this.bindAutoplayUnlock();
+        this.updateUi();
+
+        // Пытаемся запустить трек сразу при заходе на сайт
+        if (soundOn) {
+          this.playCurrent();
+        }
+      }
+      bindAutoplayUnlock() {
+        const unlock = (e) => {
+          if (!this.pendingAutoplay || !this.playing || this.userPaused || this.ducked || !soundOn || this.useSynth) return;
+          if (this.attemptingPlay) return;
+          const target = e && e.target;
+          if (target && target.closest && (target.closest('#btnMusicPlay') || target.closest('#btnSound'))) return;
+          this.playCurrent();
+        };
+        ['pointerdown', 'click', 'touchend', 'keydown'].forEach(evtName => {
+          window.addEventListener(evtName, unlock, { capture: true, passive: true });
+        });
+      }
+      tryStartOnGesture() {
+        if (!soundOn || this.ducked || this.userPaused || this.useSynth) return;
+        if (this.playing && !this.audio.paused) return;
+        if (this.missingTracks.size >= MUSIC_PLAYLIST.length) return;
+        this.playing = true;
+        this.playCurrent();
+        this.updateUi();
+      }
+      findPlayableIndex(startIdx, dir = 1) {
+        const total = MUSIC_PLAYLIST.length;
+        for (let step = 0; step < total; step++) {
+          const candidate = (startIdx + step * dir + total * 2) % total;
+          if (!this.missingTracks.has(candidate)) return candidate;
+        }
+        return -1;
+      }
+      handleTrackError(token) {
+        if (token !== this.loadToken || this.handledErrorToken === token) return;
+        this.handledErrorToken = token;
+        this.attemptingPlay = false;
+
+        this.missingTracks.add(this.idx);
+        const nextIdx = this.findPlayableIndex((this.idx + 1) % MUSIC_PLAYLIST.length, 1);
+
+        if (nextIdx === -1) {
+          // Ни один MP3 не загрузился — НЕ переключаемся на шкатулку сами
+          this.playing = false;
+          this.pendingAutoplay = false;
+          this.updateUi();
+          this.setStatus('MP3 не найдены в assets/music/ — нажми «🎼 Шкатулка» вручную');
+          return;
+        }
+
+        this.idx = nextIdx;
+        this.playCurrent();
+        this.updateUi();
+      }
+      bindDom() {
+        const card = document.getElementById('musicCard');
+        document.getElementById('btnMusicToggle').onclick = () => {
+          card.classList.toggle('open');
+        };
+        document.getElementById('btnMusicPlay').onclick = () => this.togglePlay();
+        document.getElementById('btnMusicPrev').onclick = () => this.prev();
+        document.getElementById('btnMusicNext').onclick = () => this.next(false);
+        document.getElementById('btnMusicMode').onclick = () => {
+          this.useSynth = !this.useSynth;
+          if (!this.useSynth) this.missingTracks.clear();
+          this.stopAll();
+          if (!this.userPaused) {
+            this.playing = true;
+            this.playCurrent();
+          }
+          this.updateUi();
+        };
+        document.getElementById('musicVol').oninput = (e) => {
+          this.volume = Number(e.target.value);
+          this.audio.volume = this.volume;
+        };
+        document.getElementById('musicProgress').onclick = (e) => {
+          if (this.useSynth || !this.audio.duration) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+          this.audio.currentTime = frac * this.audio.duration;
+        };
+      }
+      setStatus(msg) {
+        const el = document.getElementById('musicStatus');
+        if (el) el.textContent = msg;
+      }
+      togglePlay() {
+        if (!soundOn) {
+          soundOn = true;
+          document.getElementById('btnSound').textContent = '🔊';
+        }
+        if (this.playing && !this.pendingAutoplay && (!this.audio.paused || this.useSynth)) {
+          this.stopAll();
+          this.playing = false;
+          this.userPaused = true;
+          this.pendingAutoplay = false;
+          this.setStatus('Пауза');
+        } else {
+          this.userPaused = false;
+          this.playing = true;
+          this.pendingAutoplay = false;
+          if (!this.useSynth && this.missingTracks.size >= MUSIC_PLAYLIST.length) {
+            this.missingTracks.clear();
+          }
+          this.playCurrent();
+        }
+        this.updateUi();
+      }
+      playCurrent(restartIfSame = false) {
+        this.stopSynth();
+        if (!soundOn || this.ducked || this.userPaused) return;
+
+        if (this.useSynth) {
+          this.pendingAutoplay = false;
+          this.attemptingPlay = false;
+          this.setStatus('Встроенная зимняя шкатулка');
+          this.startSynthLoop();
+          this.updateUi();
+          return;
+        }
+
+        const validIdx = this.findPlayableIndex(this.idx, 1);
+        if (validIdx === -1) {
+          this.playing = false;
+          this.pendingAutoplay = false;
+          this.attemptingPlay = false;
+          this.setStatus('MP3 не найдены в assets/music/ — нажми «🎼 Шкатулка» вручную');
+          this.updateUi();
+          return;
+        }
+        this.idx = validIdx;
+
+        const track = MUSIC_PLAYLIST[this.idx];
+        const sameLoaded = this.loadedIdx === this.idx && this.audio.getAttribute('src') === track.src && this.audio.readyState >= 1;
+        if (sameLoaded) {
+          if (restartIfSame || this.audio.ended) {
+            try { this.audio.currentTime = 0; } catch (_) {}
+          }
+        } else {
+          this.loadToken += 1;
+          this.audio.src = track.src;
+        }
+
+        const token = this.loadToken;
+        this.audio.volume = this.volume;
+        this.attemptingPlay = true;
+        this.setStatus(`🔁 Трек ${this.idx + 1} / ${MUSIC_PLAYLIST.length} • По кругу`);
+        this.updateUi();
+
+        const playPromise = this.audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            if (token !== this.loadToken) return;
+            this.attemptingPlay = false;
+            this.pendingAutoplay = false;
+            this.loadedIdx = this.idx;
+            this.setStatus(`🔁 Трек ${this.idx + 1} / ${MUSIC_PLAYLIST.length} • По кругу`);
+            this.updateUi();
+          }).catch((err) => {
+            if (token !== this.loadToken) return;
+            this.attemptingPlay = false;
+            const errName = err && err.name ? err.name : '';
+            if (errName === 'NotAllowedError') {
+              // Браузер ждёт первого клика/тапа — НЕ переключаемся на шкатулку!
+              this.pendingAutoplay = true;
+              this.setStatus('Кликни в любом месте сайта — музыка сразу заиграет 🎵');
+              this.updateUi();
+            } else if (errName === 'AbortError') {
+              // Прервано переключением трека или паузой — игнорируем
+            } else {
+              this.handleTrackError(token);
+            }
+          });
+        }
+      }
+      startSynthLoop() {
+        this.stopSynth();
+        const melody = [
+          523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+          493.88, 587.33, 739.99, 587.33, 783.99, 659.25, 523.25, 0
+        ];
+        this.synthTimer = setInterval(() => {
+          if (!soundOn || !this.playing || this.ducked || !this.useSynth) return;
+          const note = melody[this.synthStep % melody.length];
+          if (note > 0) playTone(note, 0.42, 'sine', Math.max(0.01, this.volume * 0.08));
+          if (this.synthStep % 4 === 0 && note > 0) playTone(note / 2, 0.72, 'triangle', Math.max(0.01, this.volume * 0.05));
+          this.synthStep++;
+          const fill = document.getElementById('musicProgressFill');
+          if (fill) fill.style.width = `${((this.synthStep % melody.length) / (melody.length - 1)) * 100}%`;
+        }, 480);
+      }
+      stopSynth() {
+        if (this.synthTimer) { clearInterval(this.synthTimer); this.synthTimer = null; }
+      }
+      stopAll() {
+        this.attemptingPlay = false;
+        this.audio.pause();
+        this.stopSynth();
+      }
+      prev() {
+        const nextIdx = this.useSynth
+          ? (this.idx - 1 + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length
+          : this.findPlayableIndex((this.idx - 1 + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length, -1);
+        if (nextIdx === -1) return;
+        this.idx = nextIdx;
+        if (this.playing && !this.userPaused) {
+          this.playCurrent(true);
+        }
+        this.updateUi();
+      }
+      next(auto = false) {
+        const nextIdx = this.useSynth
+          ? (this.idx + 1) % MUSIC_PLAYLIST.length
+          : this.findPlayableIndex((this.idx + 1) % MUSIC_PLAYLIST.length, 1);
+        if (nextIdx === -1) return;
+        this.idx = nextIdx;
+        if ((this.playing && !this.userPaused) || auto) {
+          this.userPaused = false;
+          this.playing = true;
+          this.playCurrent(true);
+        }
+        this.updateUi();
+      }
+      duck() {
+        if (this.ducked) return;
+        this.wasPlayingBeforeDuck = this.playing && !this.userPaused;
+        this.ducked = true;
+        this.stopAll();
+        this.updateUi();
+      }
+      resumeIfDucked() {
+        if (!this.ducked) return;
+        this.ducked = false;
+        if (this.wasPlayingBeforeDuck && soundOn && !this.userPaused) {
+          this.playing = true;
+          this.playCurrent(false);
+        }
+        this.updateUi();
+      }
+      updateProgress() {
+        const fill = document.getElementById('musicProgressFill');
+        if (fill && this.audio.duration) {
+          fill.style.width = `${(this.audio.currentTime / this.audio.duration) * 100}%`;
+        }
+      }
+      updateUi() {
+        const tr = MUSIC_PLAYLIST[this.idx];
+        const isActuallyPlaying = this.playing && !this.userPaused && !this.pendingAutoplay && !this.ducked && soundOn && (this.useSynth || !this.audio.paused || this.attemptingPlay);
+        document.getElementById('musicTrackName').textContent = this.useSynth
+          ? '🎼 Зимняя музыкальная шкатулка'
+          : `${this.idx + 1}. ${tr.title}`;
+        document.getElementById('btnMusicPlay').textContent = (this.playing && !this.userPaused && !this.pendingAutoplay) ? '⏸' : '▶';
+        document.getElementById('btnMusicMode').textContent = this.useSynth ? '📁 MP3' : '🎼 Шкатулка';
+        document.getElementById('btnMusicToggle').classList.toggle('playing', isActuallyPlaying);
+      }
+    }
+    window.musicPlayer = new ValleyMusicPlayer();
 
     // =========================================================
     // 5. ХРАНИЛИЩЕ DATA URL ДЛЯ ПОДАРКОВ И АВАТАРОК
@@ -820,13 +1882,38 @@ const SCENE_LAYOUT = {
     // =========================================================
     let activeCleanup = null;
 
+    function getCurrentRank(xp) {
+      let cur = RANKS[0];
+      let next = RANKS[1] || null;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].min) {
+          cur = RANKS[i];
+          next = RANKS[i + 1] || null;
+        }
+      }
+      return { cur, next };
+    }
+
     function updateHudProgress() {
-      document.getElementById('hudProgress').textContent = `Открыто: ${unlockedDays.size} / 17`;
+      const pEl = document.getElementById('hudProgress');
+      if (pEl) pEl.textContent = `Открыто: ${unlockedDays.size} / 17`;
+      const xp = calcXp();
+      const { cur, next } = getCurrentRank(xp);
+      const rEl = document.getElementById('hudRank');
+      const xEl = document.getElementById('hudXp');
+      const fEl = document.getElementById('hudRepFill');
+      if (rEl) rEl.textContent = `⭐ Ур. ${cur.lvl} • ${cur.title}`;
+      if (xEl) xEl.textContent = `${xp} XP`;
+      if (fEl) {
+        const pct = next ? Math.min(100, Math.max(0, ((xp - cur.min) / (next.min - cur.min)) * 100)) : 100;
+        fEl.style.width = `${pct}%`;
+      }
     }
     updateHudProgress();
 
     function saveUnlocked() {
       localStorage.setItem(getStorageKeyForProfile(), JSON.stringify([...unlockedDays]));
+      checkAndUnlockBadges();
       updateHudProgress();
     }
 
@@ -837,7 +1924,7 @@ const SCENE_LAYOUT = {
     }
 
     let dlgTimer = null;
-    function showDialogue(avatarOrKey, speaker, text) {
+    function showDialogue(avatarOrKey, speaker, text, durationMs = null) {
       const boxAvatar = document.getElementById('dlgAvatar');
       if (portraitUrls[avatarOrKey]) {
         boxAvatar.innerHTML = `<img src="${portraitUrls[avatarOrKey]}" alt="${speaker}" />`;
@@ -847,11 +1934,16 @@ const SCENE_LAYOUT = {
       document.getElementById('dlgSpeaker').textContent = speaker;
       document.getElementById('dlgText').textContent = text;
       document.getElementById('dialogueBox').classList.add('visible');
+      document.body.classList.add('dlg-open');
       clearTimeout(dlgTimer);
-      dlgTimer = setTimeout(hideDialogue, 5400);
+      const autoMs = durationMs !== null
+        ? durationMs
+        : Math.max(5400, Math.min(12500, String(text || '').length * 85));
+      dlgTimer = setTimeout(hideDialogue, autoMs);
     }
     function hideDialogue() {
       document.getElementById('dialogueBox').classList.remove('visible');
+      document.body.classList.remove('dlg-open');
     }
 
     function closeModal() {
@@ -1351,30 +2443,84 @@ const SCENE_LAYOUT = {
       }
     }
 
+    function renderInventoryTab(tab = 'gifts') {
+      const xp = calcXp();
+      const { cur, next } = getCurrentRank(xp);
+      modalTitle.textContent = tab === 'gifts'
+        ? `🎒 Рюкзак подарков (${unlockedDays.size} / 17)`
+        : `🏆 Репутация и достижения (${playerMeta.badges.length} / ${ACHIEVEMENTS.length})`;
+
+      modalBody.innerHTML = `
+        <div class="tab-row">
+          <button class="rpg-btn ${tab === 'gifts' ? 'gold' : ''}" id="tabGiftsBtn">🎁 Подарки (${unlockedDays.size}/17)</button>
+          <button class="rpg-btn ${tab === 'ach' ? 'gold' : ''}" id="tabAchBtn">🏆 Достижения (${playerMeta.badges.length}/${ACHIEVEMENTS.length})</button>
+        </div>
+        <div id="invTabContent"></div>
+      `;
+      document.getElementById('tabGiftsBtn').onclick = () => { playTone(520, 0.04); renderInventoryTab('gifts'); };
+      document.getElementById('tabAchBtn').onclick = () => { playTone(580, 0.04); renderInventoryTab('ach'); };
+
+      const content = document.getElementById('invTabContent');
+      if (tab === 'gifts') {
+        content.innerHTML = `<p style="font-size:13px; color:#7c4722; font-weight:700;">Все открытые подарки хранятся здесь и остаются на карте:</p><div class="inv-grid" id="invGrid"></div>`;
+        const grid = document.getElementById('invGrid');
+        for (let d = 15; d <= 31; d++) {
+          const isOpen = unlockedDays.has(d);
+          const g = GIFTS[d];
+          const slot = document.createElement('div');
+          slot.className = 'inv-slot' + (isOpen ? ' unlocked' : '');
+          slot.innerHTML = `
+            <div class="slot-day">${d} дек</div>
+            ${isOpen ? getGiftImageHtml(d, 56) : `<div style="height:56px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#8c6239;">?</div>`}
+            <div class="slot-name">${isOpen ? g.title : '???'}</div>
+          `;
+          slot.onclick = () => {
+            if (isOpen) showGiftCard(d);
+            else showDialogue('🎁', 'Секретный слот', `Подарок за ${d} декабря ещё спрятан на карте!`);
+          };
+          grid.appendChild(slot);
+        }
+      } else {
+        const pct = next ? Math.min(100, Math.max(0, ((xp - cur.min) / (next.min - cur.min)) * 100)) : 100;
+        content.innerHTML = `
+          <div class="ach-summary">
+            <div style="display:flex;justify-content:space-between;font-weight:900;color:#5a2d0c;font-size:14px;">
+              <span>⭐ Уровень ${cur.lvl}: ${cur.title}</span>
+              <span>${xp}${next ? ' / ' + next.min : ''} XP</span>
+            </div>
+            <div class="rep-bar-bg" style="height:12px;margin-top:6px;"><div class="rep-bar-fill" style="width:${pct}%;"></div></div>
+            <div class="ach-stats">
+              <div class="ach-stat-box"><b>${playerMeta.eventsCompleted.length}</b>Ивенты</div>
+              <div class="ach-stat-box"><b>${playerMeta.foundEggs.length}</b>Снежинки</div>
+              <div class="ach-stat-box"><b>${playerMeta.talkedNpcs.length}/20</b>Знакомства</div>
+            </div>
+          </div>
+          <div class="ach-list" id="achList"></div>
+          <div style="margin-top:10px;font-size:12px;font-weight:700;color:#7c4722;text-align:center;">
+            ✨ С 21 по 30 декабря в долине будут появляться новые глобальные события и медали!
+          </div>
+        `;
+        const list = document.getElementById('achList');
+        ACHIEVEMENTS.forEach(a => {
+          const done = playerMeta.badges.includes(a.id);
+          const item = document.createElement('div');
+          item.className = 'ach-item' + (done ? ' done' : '');
+          item.innerHTML = `
+            <div class="ach-ico">${done ? a.ico : '🔒'}</div>
+            <div class="ach-info">
+              <div class="ach-title">${a.title} (+${a.xp} XP)</div>
+              <div class="ach-desc">${a.desc}</div>
+            </div>
+            <div class="ach-check">${done ? '✅' : '▫️'}</div>
+          `;
+          list.appendChild(item);
+        });
+      }
+    }
+
     document.getElementById('btnInventory').onclick = () => {
       playTone(580, 0.06);
-      modalTitle.textContent = `🎒 Рюкзак подарков (${unlockedDays.size} / 17)`;
-      modalBody.innerHTML = `
-        <p style="font-size:13px; color:#7c4722; font-weight:700;">Все открытые подарки хранятся здесь и отображаются на карте:</p>
-        <div class="inv-grid" id="invGrid"></div>
-      `;
-      const grid = document.getElementById('invGrid');
-      for (let d = 15; d <= 31; d++) {
-        const isOpen = unlockedDays.has(d);
-        const g = GIFTS[d];
-        const slot = document.createElement('div');
-        slot.className = 'inv-slot' + (isOpen ? ' unlocked' : '');
-        slot.innerHTML = `
-          <div class="slot-day">${d} дек</div>
-          ${isOpen ? getGiftImageHtml(d, 56) : `<div style="height:56px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#8c6239;">?</div>`}
-          <div class="slot-name">${isOpen ? g.title : '???'}</div>
-        `;
-        slot.onclick = () => {
-          if (isOpen) showGiftCard(d);
-          else showDialogue('🎁', 'Секретный слот', `Подарок за ${d} декабря ещё спрятан на карте!`);
-        };
-        grid.appendChild(slot);
-      }
+      renderInventoryTab('gifts');
       modalOverlay.classList.add('open');
       syncSceneInputLock();
     };
@@ -1387,6 +2533,59 @@ const SCENE_LAYOUT = {
       if (window.activeValleyScene) window.activeValleyScene.refreshMilestonesAndGifts();
     };
 
+    document.getElementById('btnDevMenu').onclick = () => {
+      if (currentProfile !== 'dev') return;
+      document.getElementById('devDrawer').classList.toggle('open');
+    };
+    document.getElementById('btnDevClose').onclick = () => {
+      document.getElementById('devDrawer').classList.remove('open');
+    };
+
+    document.getElementById('btnDevStartUfo').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      document.getElementById('devDrawer').classList.remove('open');
+      window.activeValleyScene.startUfoInvasionEvent(true);
+    };
+
+    document.getElementById('btnDevToggleUfoProps').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      window.activeValleyScene.devForceShowAftermath = !window.activeValleyScene.devForceShowAftermath;
+      window.activeValleyScene.syncUfoAftermathVisibility();
+      showToast(window.activeValleyScene.devForceShowAftermath ? '🛸 Следы НЛО показаны (можно двигать в редакторе!)' : '🛸 Следы НЛО скрыты по прогрессу');
+    };
+
+    document.getElementById('btnDevSpawnEgg').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      document.getElementById('devDrawer').classList.remove('open');
+      window.activeValleyScene.spawnDailyEasterEgg(true);
+      showToast('✨ Золотая снежинка-пасхалка заспавнена на карте!');
+    };
+
+    const WEATHER_MODES = ['auto', 'morning', 'day', 'evening', 'night'];
+    const WEATHER_LABELS = { auto: 'Авто', morning: 'Утро', day: 'День', evening: 'Вечер', night: 'Ночь' };
+    let weatherOverrideMode = 'auto';
+
+    document.getElementById('btnDevWeather').onclick = (e) => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      const next = WEATHER_MODES[(WEATHER_MODES.indexOf(weatherOverrideMode) + 1) % WEATHER_MODES.length];
+      weatherOverrideMode = next;
+      e.target.textContent = `🌤 Время/погода: ${WEATHER_LABELS[next]}`;
+      window.activeValleyScene.applyDynamicAtmosphere();
+    };
+
+    document.getElementById('btnDevResetMeta').onclick = () => {
+      if (currentProfile !== 'dev') return;
+      playerMeta = { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false };
+      saveMeta();
+      if (window.activeValleyScene) {
+        window.activeValleyScene.devForceShowAftermath = false;
+        window.activeValleyScene.syncUfoAftermathVisibility();
+        window.activeValleyScene.checkDailyEventTrigger();
+        window.activeValleyScene.spawnDailyEasterEgg(true);
+      }
+      showToast('♻ Ивент НЛО, пасхалки и ачивки сброшены');
+    };
+
     document.getElementById('btnResetProgress').onclick = () => {
       if (currentProfile !== 'dev') return;
       unlockedDays.clear();
@@ -1395,9 +2594,23 @@ const SCENE_LAYOUT = {
       showDialogue('🧹', 'Прогресс очищен', 'Все тестовые подарки снова закрыты.');
     };
 
+    document.getElementById('ufoAlertBtn').onclick = () => {
+      if (window.activeValleyScene) window.activeValleyScene.startUfoInvasionEvent(false);
+    };
+
     document.getElementById('btnSound').onclick = (e) => {
       soundOn = !soundOn;
-      if (!soundOn) stopStorm2Music();
+      if (!soundOn) {
+        stopStorm2Music(false);
+        stopUfoAmbience();
+        if (window.musicPlayer) {
+          window.musicPlayer.stopAll();
+          window.musicPlayer.updateUi();
+        }
+      } else if (window.musicPlayer && !window.musicPlayer.userPaused && !window.musicPlayer.ducked) {
+        window.musicPlayer.playing = true;
+        window.musicPlayer.playCurrent();
+      }
       e.target.textContent = soundOn ? '🔊' : '🔇';
     };
 
@@ -1466,7 +2679,7 @@ const SCENE_LAYOUT = {
       });
     }
 
-    function sliceSmartSpriteSheet(scene, sourceKey, cols, rows, prefix) {
+    function sliceSmartSpriteSheet(scene, sourceKey, cols, rows, prefix, align = 'bottom') {
       const tex = scene.textures.get(sourceKey);
       if (!tex || tex.key === '__MISSING') return false;
       const img = tex.getSourceImage();
@@ -1577,12 +2790,259 @@ const SCENE_LAYOUT = {
 
           const localCenter = centerX - bx0;
           const dx = Math.round(outW / 2 - localCenter);
-          const dy = outH - 3 - sh;
+          const dy = align === 'top' ? 3 : (align === 'center' ? Math.round((outH - sh) / 2) : outH - 3 - sh);
           outCtx.drawImage(fullCanvas, bx0, by0, sw, sh, dx, dy, sw, sh);
 
           scene.textures.addCanvas(`${prefix}_${r}_${c}`, outCanvas);
         }
       }
+      return true;
+    }
+
+    // Выравнивает кадры тарелки НЛО строго по центру металлического обода,
+    // чтобы при смене целого/разбитого кадра корпус не прыгал вверх-вниз
+    function sliceAlignedUfoSheet(scene, sourceKey, prefix = 'ufo') {
+      const tex = scene.textures.get(sourceKey);
+      if (!tex || tex.key === '__MISSING') return null;
+      const img = tex.getSourceImage();
+      const W = img.width;
+      const H = img.height;
+
+      const fullCanvas = document.createElement('canvas');
+      fullCanvas.width = W;
+      fullCanvas.height = H;
+      const fullCtx = fullCanvas.getContext('2d');
+      fullCtx.drawImage(img, 0, 0);
+
+      const fullData = fullCtx.getImageData(0, 0, W, H);
+      const px = fullData.data;
+      const rowProj = new Int32Array(H);
+
+      for (let y = 0; y < H; y++) {
+        let count = 0;
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          const r = px[i], g = px[i + 1], b = px[i + 2];
+          const magenta = Math.min(r, b) - g;
+          if ((magenta > 68 && r > 125 && b > 125) || px[i + 3] < 14) {
+            px[i + 3] = 0;
+          } else if (px[i + 3] > 80) {
+            count++;
+          }
+        }
+        rowProj[y] = count;
+      }
+      fullCtx.putImageData(fullData, 0, 0);
+
+      const yCuts = findCutsBetweenFigures(rowProj, H, 2);
+      const frames = [];
+
+      for (let r = 0; r < 2; r++) {
+        const y0 = yCuts[r], y1 = yCuts[r + 1];
+        const colProj = new Int32Array(W);
+        for (let x = 0; x < W; x++) {
+          let count = 0;
+          for (let y = y0; y < y1; y++) {
+            if (px[(y * W + x) * 4 + 3] > 80) count++;
+          }
+          colProj[x] = count;
+        }
+        const xCuts = findCutsBetweenFigures(colProj, W, 4);
+
+        for (let c = 0; c < 4; c++) {
+          const x0 = xCuts[c], x1 = xCuts[c + 1];
+          let bx0 = x1, by0 = y1, bx1 = x0, by1 = y0;
+          let found = false;
+
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              if (px[(y * W + x) * 4 + 3] > 70) {
+                found = true;
+                if (x < bx0) bx0 = x;
+                if (x > bx1) bx1 = x;
+                if (y < by0) by0 = y;
+                if (y > by1) by1 = y;
+              }
+            }
+          }
+          if (!found) { bx0 = x0; by0 = y0; bx1 = x1 - 1; by1 = y1 - 1; }
+
+          const sw = bx1 - bx0 + 1;
+          const sh = by1 - by0 + 1;
+          const rowHullCount = new Int32Array(sh);
+          let sumHullX = 0, hullMass = 0;
+
+          for (let yy = 0; yy < sh; yy++) {
+            for (let xx = 0; xx < sw; xx++) {
+              const i = ((by0 + yy) * W + (bx0 + xx)) * 4;
+              const rr = px[i], gg = px[i + 1], bb = px[i + 2], aa = px[i + 3];
+              const isBeam = (gg > rr + 45) && (gg > 170);
+              if (aa > 200 && !isBeam) {
+                rowHullCount[yy]++;
+                sumHullX += xx;
+                hullMass++;
+              }
+            }
+          }
+
+          let sumRimY = 0, rimCnt = 0;
+          for (let yy = 0; yy < sh; yy++) {
+            if (rowHullCount[yy] > sw * 0.52) {
+              sumRimY += yy;
+              rimCnt++;
+            }
+          }
+          const rimY = rimCnt > 0 ? sumRimY / rimCnt : sh * 0.65;
+          const hullCx = hullMass > 0 ? sumHullX / hullMass : sw / 2;
+          frames.push({ r, c, bx0, by0, sw, sh, rimY, hullCx });
+        }
+      }
+
+      // Кадр ufo_1_1 содержит длинный луч вниз — не учитываем его в габаритах холста
+      const activeFrames = frames.filter(f => !(f.r === 1 && f.c === 1));
+      const maxAbove = Math.max(...activeFrames.map(f => f.rimY));
+      const maxBelow = Math.max(...activeFrames.map(f => f.sh - f.rimY));
+      const maxLeft  = Math.max(...activeFrames.map(f => f.hullCx));
+      const maxRight = Math.max(...activeFrames.map(f => f.sw - f.hullCx));
+
+      const outW = Math.ceil(maxLeft + maxRight) + 16;
+      const outH = Math.ceil(maxAbove + maxBelow) + 12;
+      const anchorX = maxLeft + 8;
+      const anchorY = maxAbove + 6;
+      const bodyH = frames[0] ? frames[0].sh : outH;
+
+      frames.forEach(f => {
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const outCtx = outCanvas.getContext('2d');
+        const dx = Math.round(anchorX - f.hullCx);
+        const dy = Math.round(anchorY - f.rimY);
+        outCtx.drawImage(fullCanvas, f.bx0, f.by0, f.sw, f.sh, dx, dy, f.sw, f.sh);
+        scene.textures.addCanvas(`${prefix}_${f.r}_${f.c}`, outCanvas);
+      });
+
+      const hitX = Math.max(0, Math.round(anchorX - 146));
+      const hitY = Math.max(0, Math.round(anchorY - 126));
+      const hitW = Math.min(outW - hitX, 292);
+      const hitH = Math.min(outH - hitY, 198);
+
+      return {
+        outW,
+        outH,
+        bodyH,
+        anchorX,
+        anchorY,
+        originX: anchorX / outW,
+        originY: anchorY / outH,
+        emitterOffsetY: 50,
+        domeTopOffsetY: 136,
+        hitRect: { x: hitX, y: hitY, w: hitW, h: hitH }
+      };
+    }
+
+    // Центрирует все 4 кадра дрона строго по металлическому корпусу (игнорируя пламя и ореол щита)
+    function sliceAlignedDroneSheet(scene, sourceKey, prefix = 'drone') {
+      const tex = scene.textures.get(sourceKey);
+      if (!tex || tex.key === '__MISSING') return false;
+      const img = tex.getSourceImage();
+      const W = img.width;
+      const H = img.height;
+
+      const fullCanvas = document.createElement('canvas');
+      fullCanvas.width = W;
+      fullCanvas.height = H;
+      const fullCtx = fullCanvas.getContext('2d');
+      fullCtx.drawImage(img, 0, 0);
+
+      const fullData = fullCtx.getImageData(0, 0, W, H);
+      const px = fullData.data;
+      const rowProj = new Int32Array(H);
+
+      for (let y = 0; y < H; y++) {
+        let count = 0;
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          if (px[i + 3] < 14) {
+            px[i + 3] = 0;
+          } else if (px[i + 3] > 80) {
+            count++;
+          }
+        }
+        rowProj[y] = count;
+      }
+      fullCtx.putImageData(fullData, 0, 0);
+
+      const yCuts = findCutsBetweenFigures(rowProj, H, 2);
+      const frames = [];
+
+      for (let r = 0; r < 2; r++) {
+        const y0 = yCuts[r], y1 = yCuts[r + 1];
+        const colProj = new Int32Array(W);
+        for (let x = 0; x < W; x++) {
+          let count = 0;
+          for (let y = y0; y < y1; y++) {
+            if (px[(y * W + x) * 4 + 3] > 80) count++;
+          }
+          colProj[x] = count;
+        }
+        const xCuts = findCutsBetweenFigures(colProj, W, 2);
+
+        for (let c = 0; c < 2; c++) {
+          const x0 = xCuts[c], x1 = xCuts[c + 1];
+          let bx0 = x1, by0 = y1, bx1 = x0, by1 = y0;
+          let found = false;
+
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              if (px[(y * W + x) * 4 + 3] > 70) {
+                found = true;
+                if (x < bx0) bx0 = x;
+                if (x > bx1) bx1 = x;
+                if (y < by0) by0 = y;
+                if (y > by1) by1 = y;
+              }
+            }
+          }
+          if (!found) { bx0 = x0; by0 = y0; bx1 = x1 - 1; by1 = y1 - 1; }
+
+          const sw = bx1 - bx0 + 1;
+          const sh = by1 - by0 + 1;
+          let sumMx = 0, sumMy = 0, mass = 0;
+
+          for (let yy = 0; yy < sh; yy++) {
+            for (let xx = 0; xx < sw; xx++) {
+              const i = ((by0 + yy) * W + (bx0 + xx)) * 4;
+              const rr = px[i], gg = px[i + 1], bb = px[i + 2], aa = px[i + 3];
+              const isMetal = aa > 220 && Math.abs(bb - rr) < 65 && rr < 200 && gg < 200 && bb < 215 && !(rr > 160 && gg < 100);
+              if (isMetal) {
+                sumMx += xx;
+                sumMy += yy;
+                mass++;
+              }
+            }
+          }
+          const cx = mass > 0 ? sumMx / mass : sw / 2;
+          const cy = mass > 0 ? sumMy / mass : sh / 2;
+          frames.push({ r, c, bx0, by0, sw, sh, cx, cy });
+        }
+      }
+
+      const halfW = Math.ceil(Math.max(...frames.map(f => Math.max(f.cx, f.sw - f.cx)))) + 8;
+      const halfH = Math.ceil(Math.max(...frames.map(f => Math.max(f.cy, f.sh - f.cy)))) + 8;
+      const outW = halfW * 2;
+      const outH = halfH * 2;
+
+      frames.forEach(f => {
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const outCtx = outCanvas.getContext('2d');
+        const dx = Math.round(halfW - f.cx);
+        const dy = Math.round(halfH - f.cy);
+        outCtx.drawImage(fullCanvas, f.bx0, f.by0, f.sw, f.sh, dx, dy, f.sw, f.sh);
+        scene.textures.addCanvas(`${prefix}_${f.r}_${f.c}`, outCanvas);
+      });
       return true;
     }
 
@@ -1605,6 +3065,24 @@ const SCENE_LAYOUT = {
         this.boyFacing = { side: false, flipX: false, lockUntil: 0 };
         this.arinaFacing = { side: false, flipX: false, lockUntil: 0 };
         this.npcRefs = {};
+        this.ufoState = null;
+        this.ufoDrones = [];
+        this.ufoMothership = null;
+        this.ufoMetrics = null;
+        this.ufoBaseScale = 1;
+        this.ufoHitResetTimer = null;
+        this.ufoTintResetTimer = null;
+        this.ufoBeamGfx = null;
+        this.ufoHpBarGfx = null;
+        this.ufoRescueLabel = null;
+        this.ufoRescueZone = null;
+        this.ufoAbductTimer = null;
+        this.ufoAftermathSprites = {};
+        this.devForceShowAftermath = false;
+        this.easterEggSprite = null;
+        this.skyOverlay = null;
+        this.campfireGlow = null;
+        this.crashedSmokeEmitter = null;
       }
 
       preload() {
@@ -1622,6 +3100,11 @@ const SCENE_LAYOUT = {
         this.load.image('sheet_friends3', 'assets/friends_3.jpg');
         this.load.image('sheet_friends4', 'assets/friends_4.jpg');
         this.load.image('sheet_friends5', 'assets/friends_5.jpg');
+        this.load.image('sheet_ufo', 'assets/ufo_sheet.png');
+        this.load.image('sheet_drone', 'assets/ufo_drone.png');
+        this.load.image('img_ufo_crashed', 'assets/ufo_crashed.png');
+        this.load.image('img_crop_circle', 'assets/crop_circle.png');
+        this.load.image('img_golden_snowflake', 'assets/golden_snowflake.png');
 
         this.load.on('loaderror', (file) => {
           if (file.src.endsWith('.jpg')) {
@@ -1653,6 +3136,10 @@ const SCENE_LAYOUT = {
         const hasFriends3 = sliceSmartSpriteSheet(this, 'sheet_friends3', 4, 4, 'fr3');
         const hasFriends4 = sliceSmartSpriteSheet(this, 'sheet_friends4', 4, 4, 'fr4');
         const hasFriends5 = sliceSmartSpriteSheet(this, 'sheet_friends5', 4, 2, 'fr5');
+        this.ufoMetrics = sliceAlignedUfoSheet(this, 'sheet_ufo', 'ufo');
+        this.hasUfoSheet = Boolean(this.ufoMetrics);
+        this.hasDroneSheet = sliceAlignedDroneSheet(this, 'sheet_drone', 'drone');
+        this.ensureUfoAndEggFallbackTextures();
 
         if (hasGifts) {
           for (let d = 15; d <= 31; d++) {
@@ -1708,13 +3195,17 @@ const SCENE_LAYOUT = {
         this.createPondFish(hasFish, hasPondGifts);
         this.createSphynxCats(hasCats);
         this.createAllFamilyAndFriends(hasFriends1, hasFriends2, hasFriends3, hasFriends4, hasFriends5);
+        this.createUfoAftermathSprites();
         this.refreshMilestonesAndGifts();
         this.createCharacters(hasChars);
+        this.createDynamicAtmosphereLayers();
+        this.spawnDailyEasterEgg();
+        this.checkDailyEventTrigger();
 
         cam.startFollow(this.boy, true, 0.08, 0.08);
 
         // Двухслойный густой снегопад
-        this.add.particles(0, 0, 'snow_px', {
+        this.snowEmitter1 = this.add.particles(0, 0, 'snow_px', {
           x: { min: 0, max: this.W },
           y: -12,
           lifespan: 10500,
@@ -1726,7 +3217,7 @@ const SCENE_LAYOUT = {
           quantity: 4
         }).setDepth(9998);
 
-        this.add.particles(0, 0, 'snow_big_px', {
+        this.snowEmitter2 = this.add.particles(0, 0, 'snow_big_px', {
           x: { min: 0, max: this.W },
           y: -15,
           lifespan: 12000,
@@ -1751,6 +3242,12 @@ const SCENE_LAYOUT = {
           if (gameObject === this.fireSprite && this.fireSparks) {
             this.fireSparks.setPosition(dragX, dragY - 10);
           }
+          if (gameObject === this.fireSprite && this.campfireGlow) {
+            this.campfireGlow.setPosition(dragX, dragY);
+          }
+          if (gameObject === this.ufoAftermathSprites.crashedUfo) {
+            this.syncCrashedSmokePos();
+          }
           if (gameObject.getData('isCat')) {
             gameObject.setData('homeX', dragX);
           }
@@ -1771,12 +3268,28 @@ const SCENE_LAYOUT = {
 
         this.input.on('wheel', (pointer, currentlyOver, dx, dy) => {
           if (isUiBlocked()) return;
+          if (dy === 0) return;
           if (this.editorMode && currentlyOver.length > 0) {
-            const target = currentlyOver.find(o => o.getData('editable'));
+            const editableOver = currentlyOver
+              .filter(o => o.getData && o.getData('editable'))
+              .sort((a, b) => b.depth - a.depth);
+            const target = editableOver[0];
             if (target) {
-              const factor = dy < 0 ? 1.07 : 0.93;
-              const nextScale = Phaser.Math.Clamp(target.scaleX * factor, 0.2, 6.0);
+              const baseH = target.getData('baseH') || target.height || 100;
+              const curScale = Math.abs(target.scaleY || target.scaleX);
+              const factor = dy < 0 ? 1.07 : (1 / 1.07);
+              const minScale = (this.H * 0.02) / baseH;
+              const maxScale = (this.H * 0.80) / baseH;
+              const nextScale = Phaser.Math.Clamp(curScale * factor, minScale, maxScale);
               target.setScale(nextScale);
+              if (target === this.ufoAftermathSprites.crashedUfo) {
+                this.syncCrashedSmokePos();
+              }
+              const infoEl = document.getElementById('editorSizeInfo');
+              if (infoEl) {
+                const relSize = ((nextScale * baseH) / this.H).toFixed(3);
+                infoEl.textContent = `• ${target.getData('editType') || 'объект'}: размер ${relSize}`;
+              }
               return;
             }
           }
@@ -1805,9 +3318,13 @@ const SCENE_LAYOUT = {
         btn.classList.toggle('green', this.editorMode);
         btn.classList.toggle('blue', !this.editorMode);
 
-        document.getElementById('btnAddPine').style.visibility = this.editorMode ? 'visible' : 'hidden';
-        document.getElementById('btnExportCoords').style.visibility = this.editorMode ? 'visible' : 'hidden';
+        document.getElementById('btnAddPine').style.display = this.editorMode ? 'inline-flex' : 'none';
+        document.getElementById('btnExportCoords').style.display = this.editorMode ? 'inline-flex' : 'none';
         document.getElementById('editorBanner').classList.toggle('active', this.editorMode);
+        if (!this.editorMode) {
+          const infoEl = document.getElementById('editorSizeInfo');
+          if (infoEl) infoEl.textContent = '';
+        }
 
         this.editableItems.forEach(item => {
           if (item.sprite && item.sprite.active) {
@@ -1865,7 +3382,8 @@ const SCENE_LAYOUT = {
           'chyupep', 'sonya', 'mamaOlya', 'papaDamir', 'seva',
           'papaEduard', 'mamaLiliya', 'katya', 'rahim', 'malik',
           'varya', 'nastya', 'vlad', 'grisha', 'danil',
-          'podrugaDasha', 'podrugaNastya', 'bratMaks', 'olyaMaksa', 'evgeniya'
+          'podrugaDasha', 'podrugaNastya', 'bratMaks', 'olyaMaksa', 'evgeniya',
+          'cropCircle', 'crashedUfo'
         ];
         const lines = keys.map(k => {
           const def = SCENE_LAYOUT[k];
@@ -2040,8 +3558,14 @@ const SCENE_LAYOUT = {
         sp.on('pointerdown', (p, lx, ly, ev) => {
           ev.stopPropagation();
           if (isUiBlocked() || this.editorMode) return;
+          if (this.ufoState && this.ufoState.stage === 3 && this.ufoState.abductTarget === key) {
+            this.breakAbductionBeam();
+            return;
+          }
           playTone(540, 0.08);
-          showDialogue(key, speaker, line);
+          recordNpcTalk(key);
+          const panicLine = (this.ufoState && UFO_PANIC_LINES[key]) ? UFO_PANIC_LINES[key] : line;
+          showDialogue(key, speaker, panicLine);
         });
         return sp;
       }
@@ -2714,9 +4238,15 @@ const SCENE_LAYOUT = {
         chyupep.on('pointerdown', (p, lx, ly, ev) => {
           ev.stopPropagation();
           if (isUiBlocked() || this.editorMode) return;
+          if (this.ufoState && this.ufoState.stage === 3 && this.ufoState.abductTarget === 'chyupep') {
+            this.breakAbductionBeam();
+            return;
+          }
           playTone(740, 0.09);
+          recordNpcTalk('chyupep');
           this.spawnHearts(chyupep.x, chyupep.y - 36);
-          showDialogue('chyupep', 'Чюпеп (серый сфинкс)', 'Мррр-мяу! Греюсь у костра в красном свитере и жду вкусняшку!');
+          const msg = this.ufoState ? UFO_PANIC_LINES.chyupep : 'Мррр-мяу! Греюсь у костра в красном свитере и жду вкусняшку!';
+          showDialogue('chyupep', 'Чюпеп (серый сфинкс)', msg);
         });
 
         const sx = SCENE_LAYOUT.sonya.x * this.W, sy = SCENE_LAYOUT.sonya.y * this.H;
@@ -2734,9 +4264,15 @@ const SCENE_LAYOUT = {
         sonya.on('pointerdown', (p, lx, ly, ev) => {
           ev.stopPropagation();
           if (isUiBlocked() || this.editorMode) return;
+          if (this.ufoState && this.ufoState.stage === 3 && this.ufoState.abductTarget === 'sonya') {
+            this.breakAbductionBeam();
+            return;
+          }
           playTone(860, 0.09);
+          recordNpcTalk('sonya');
           this.spawnHearts(sonya.x, sonya.y - 36);
-          showDialogue('sonya', 'Соня (чёрная сфинкс)', 'Мяу! Я в новом зелёном свитере проверила Школу и Шестёрочку — всё готово к празднику!');
+          const msg = this.ufoState ? UFO_PANIC_LINES.sonya : 'Мяу! Я в новом зелёном свитере проверила Школу и Шестёрочку — всё готово к празднику!';
+          showDialogue('sonya', 'Соня (чёрная сфинкс)', msg);
         });
       }
 
@@ -2929,6 +4465,7 @@ const SCENE_LAYOUT = {
         this.placedGiftSprites.clear();
 
         const hasPondGifts = this.textures.exists('pg_1_1');
+        const hasGifts = this.textures.exists('gift_0_0');
         const boxH = hasPondGifts ? this.textures.get('pg_1_1').getSourceImage().height : 64;
         const boxScale = (this.H * 0.056) / boxH;
 
@@ -3028,12 +4565,1280 @@ const SCENE_LAYOUT = {
         this.pendingDay = day;
       }
 
+
+      // =========================================================
+      // 11. ТЕКСТУРЫ-ЗАГЛУШКИ ДЛЯ НЛО И ПАСХАЛОК
+      // =========================================================
+      ensureUfoAndEggFallbackTextures() {
+        if (!this.hasUfoSheet) {
+          const g = this.make.graphics({ add: false });
+          g.fillStyle(0x7dd3fc, 0.9); g.fillEllipse(48, 22, 34, 24);
+          g.fillStyle(0x4ade80, 1); g.fillCircle(48, 20, 8);
+          g.fillStyle(0x0f172a, 1); g.fillCircle(45, 19, 2); g.fillCircle(51, 19, 2);
+          g.fillStyle(0x64748b, 1); g.fillEllipse(48, 36, 76, 22);
+          g.fillStyle(0x94a3b8, 1); g.fillEllipse(48, 33, 72, 16);
+          g.fillStyle(0x38bdf8, 1); g.fillCircle(22, 35, 4);
+          g.fillStyle(0xfbbf24, 1); g.fillCircle(48, 39, 4);
+          g.fillStyle(0xf43f5e, 1); g.fillCircle(74, 35, 4);
+          g.generateTexture('ufo_fallback', 96, 56); g.destroy();
+        }
+        if (!this.hasDroneSheet) {
+          const g = this.make.graphics({ add: false });
+          g.fillStyle(0x64748b, 1); g.fillCircle(24, 24, 14);
+          g.fillStyle(0x94a3b8, 1); g.fillEllipse(24, 26, 38, 10);
+          g.fillStyle(0x4ade80, 1); g.fillCircle(24, 21, 6);
+          g.generateTexture('drone_fallback', 48, 48); g.destroy();
+        }
+        if (!this.textures.exists('img_golden_snowflake') || this.textures.get('img_golden_snowflake').key === '__MISSING') {
+          const g = this.make.graphics({ add: false });
+          g.fillStyle(0xfbbf24, 1);
+          g.fillRect(14, 2, 4, 28); g.fillRect(2, 14, 28, 4);
+          g.fillRect(6, 6, 4, 4); g.fillRect(22, 6, 4, 4); g.fillRect(6, 22, 4, 4); g.fillRect(22, 22, 4, 4);
+          g.fillStyle(0xef4444, 1); g.fillCircle(16, 16, 4);
+          g.generateTexture('egg_fallback', 32, 32); g.destroy();
+        }
+        if (!this.textures.exists('img_crop_circle') || this.textures.get('img_crop_circle').key === '__MISSING') {
+          const g = this.make.graphics({ add: false });
+          g.lineStyle(4, 0xbae6fd, 0.85); g.strokeEllipse(64, 40, 112, 64);
+          g.lineStyle(3, 0x6ee7b7, 0.75); g.strokeEllipse(64, 40, 74, 42);
+          g.strokeCircle(64, 40, 14);
+          g.generateTexture('crop_fallback', 128, 80); g.destroy();
+        }
+        if (!this.textures.exists('img_ufo_crashed') || this.textures.get('img_ufo_crashed').key === '__MISSING') {
+          const g = this.make.graphics({ add: false });
+          g.fillStyle(0xe2e8f0, 1); g.fillEllipse(54, 52, 86, 24);
+          g.fillStyle(0x64748b, 1); g.fillEllipse(50, 40, 74, 20);
+          g.fillStyle(0x93c5fd, 0.8); g.fillEllipse(44, 26, 30, 22);
+          g.fillStyle(0x4ade80, 1); g.fillCircle(82, 40, 7);
+          g.fillStyle(0xffffff, 1); g.fillRect(88, 22, 12, 9);
+          g.generateTexture('ufo_crash_fallback', 108, 68); g.destroy();
+        }
+
+        if (this.hasUfoSheet) {
+          this.anims.create({
+            key: 'ufo_hover',
+            frames: [{ key: 'ufo_0_0' }, { key: 'ufo_0_1' }, { key: 'ufo_0_2' }, { key: 'ufo_0_3' }],
+            frameRate: 6.5, repeat: -1
+          });
+        }
+        if (this.hasDroneSheet) {
+          this.anims.create({
+            key: 'drone_patrol',
+            frames: [{ key: 'drone_0_0' }, { key: 'drone_0_1' }, { key: 'drone_1_0' }, { key: 'drone_0_1' }],
+            frameRate: 6.5, repeat: -1
+          });
+        }
+      }
+
+      // =========================================================
+      // 12. ДИНАМИЧЕСКАЯ ПОГОДА И ВРЕМЯ СУТОК
+      // =========================================================
+      createDynamicAtmosphereLayers() {
+        this.skyOverlay = this.add.rectangle(0, 0, this.W, this.H, 0x0f172a, 0)
+          .setOrigin(0, 0)
+          .setDepth(9985);
+
+        if (this.fireSprite) {
+          this.campfireGlow = this.add.circle(this.fireSprite.x, this.fireSprite.y, 130, 0xff9f43, 0.14)
+            .setBlendMode(Phaser.BlendModes.ADD)
+            .setDepth(this.fireSprite.y - 2);
+          this.tweens.add({
+            targets: this.campfireGlow,
+            scale: { from: 0.92, to: 1.12 },
+            alpha: { from: 0.12, to: 0.24 },
+            duration: 950,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+          });
+        }
+
+        this.applyDynamicAtmosphere();
+        this.time.addEvent({
+          delay: 60000,
+          loop: true,
+          callback: () => { if (!this.ufoState) this.applyDynamicAtmosphere(); }
+        });
+      }
+
+      getActiveTimePeriod() {
+        if (weatherOverrideMode !== 'auto') return weatherOverrideMode;
+        const h = new Date().getHours();
+        if (h >= 6 && h < 11) return 'morning';
+        if (h >= 11 && h < 17) return 'day';
+        if (h >= 17 && h < 21) return 'evening';
+        return 'night';
+      }
+
+      applyDynamicAtmosphere() {
+        if (!this.skyOverlay) return;
+        const period = this.getActiveTimePeriod();
+        const weatherHud = document.getElementById('hudWeather');
+        const map = {
+          morning: { color: 0xffbfa3, alpha: 0.11, glow: 0.12, ts: 0.9,  tint: 0xfff7ed, label: '🌅 Утро • Искристый снег' },
+          day:     { color: 0x93c5fd, alpha: 0.03, glow: 0.08, ts: 1.0,  tint: 0xffffff, label: '☀️ День • Снегопад' },
+          evening: { color: 0x4338ca, alpha: 0.22, glow: 0.26, ts: 1.25, tint: 0xfde68a, label: '🌇 Вечер • Уютный закат' },
+          night:   { color: 0x0b1533, alpha: 0.39, glow: 0.38, ts: 0.85, tint: 0xe0f2fe, label: '🌙 Ночь • Звёздный снег' }
+        };
+        const cfg = map[period] || map.day;
+        this.skyOverlay.setFillStyle(cfg.color, cfg.alpha);
+        if (this.campfireGlow) this.campfireGlow.setAlpha(cfg.glow);
+        if (this.snowEmitter1) {
+          this.snowEmitter1.timeScale = cfg.ts;
+          this.snowEmitter1.particleTint = cfg.tint;
+        }
+        if (this.snowEmitter2) {
+          this.snowEmitter2.timeScale = cfg.ts;
+        }
+        if (weatherHud) weatherHud.textContent = cfg.label;
+      }
+
+      // =========================================================
+      // 13. ЕЖЕДНЕВНАЯ ПАСХАЛКА (ЗОЛОТАЯ СНЕЖИНКА)
+      // =========================================================
+      spawnDailyEasterEgg(forceSpawn = false) {
+        if (this.easterEggSprite) { this.easterEggSprite.destroy(); this.easterEggSprite = null; }
+        const day = getCurrentCalendarDay();
+        const already = playerMeta.foundEggs.includes(day);
+        if (already && !forceSpawn) return;
+
+        let eggDay = day;
+        if (already && forceSpawn) {
+          const unfound = Object.keys(DAILY_EASTER_EGGS).map(Number).find(d => !playerMeta.foundEggs.includes(d));
+          if (unfound) eggDay = unfound;
+        }
+
+        const cfg = DAILY_EASTER_EGGS[eggDay];
+        if (!cfg) return;
+        const texKey = (this.textures.exists('img_golden_snowflake') && this.textures.get('img_golden_snowflake').key !== '__MISSING')
+          ? 'img_golden_snowflake' : 'egg_fallback';
+        const baseH = this.textures.get(texKey).getSourceImage().height;
+        const ex = cfg.x * this.W;
+        const ey = cfg.y * this.H;
+
+        const sp = this.add.sprite(ex, ey, texKey)
+          .setOrigin(0.5, 0.5)
+          .setScale((this.H * 0.048) / baseH)
+          .setDepth(ey + 80)
+          .setInteractive({ useHandCursor: true });
+
+        this.tweens.add({
+          targets: sp,
+          y: ey - 8,
+          angle: { from: -12, to: 12 },
+          duration: 1400,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+
+        sp.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playSfx('easter_egg');
+          this.spawnSparkleBurst(sp.x, sp.y, [0xfde047, 0xf59e0b, 0xffffff, 0xf43f5e], 24);
+          sp.destroy();
+          this.easterEggSprite = null;
+
+          const isNew = !playerMeta.foundEggs.includes(eggDay);
+          if (isNew) {
+            playerMeta.foundEggs.push(eggDay);
+            checkAndUnlockBadges();
+            showToast('❄️ Секретная снежинка найдена! (+20 XP)');
+          }
+          modalTitle.textContent = `✨ Пасхалка — ${cfg.title}`;
+          modalBody.innerHTML = `
+            <div class="gift-showcase" style="background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);">
+              <div style="font-size:48px;margin-bottom:8px;">❄️💛</div>
+              <div class="gift-title">Ты нашла секрет дня!</div>
+              <div class="gift-desc">${cfg.text}</div>
+              <div style="margin-top:12px;font-size:12px;font-weight:800;color:#92400e;">Собрано снежинок: ${playerMeta.foundEggs.length} / 17</div>
+            </div>
+            <div style="text-align:center;margin-top:14px;">
+              <button class="rpg-btn green" onclick="closeModal()">❤️ Забрать в коллекцию</button>
+            </div>
+          `;
+          modalOverlay.classList.add('open');
+          syncSceneInputLock();
+        });
+
+        this.easterEggSprite = sp;
+      }
+
+      // =========================================================
+      // 14. ГЛОБАЛЬНЫЙ ИВЕНТ 20 ДЕКАБРЯ: ВТОРЖЕНИЕ НЛО (3 ЭТАПА)
+      // =========================================================
+      createUfoAftermathSprites() {
+        const cropTex = (this.textures.exists('img_crop_circle') && this.textures.get('img_crop_circle').key !== '__MISSING')
+          ? 'img_crop_circle' : 'crop_fallback';
+        const cropH = this.textures.get(cropTex).getSourceImage().height;
+        const ccCfg = SCENE_LAYOUT.cropCircle;
+        const cc = this.add.sprite(ccCfg.x * this.W, ccCfg.y * this.H, cropTex)
+          .setOrigin(0.5, 0.5)
+          .setScale((this.H * ccCfg.size) / cropH)
+          .setDepth(5)
+          .setAlpha(0.92)
+          .setInteractive({ useHandCursor: true });
+        this.registerEditable(cc, 'cropCircle', cropH);
+        cc.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playTone(620, 0.08, 'sine');
+          showDialogue('🛸', 'Круг на снегу', 'Странный узор в сугробе… в центре отпечаталась кошачья мордочка! Наверное, послание для Чюпепа и Сони 🐾');
+        });
+
+        const crashTex = (this.textures.exists('img_ufo_crashed') && this.textures.get('img_ufo_crashed').key !== '__MISSING')
+          ? 'img_ufo_crashed' : 'ufo_crash_fallback';
+        const crashH = this.textures.get(crashTex).getSourceImage().height;
+        const cuCfg = SCENE_LAYOUT.crashedUfo;
+        const cu = this.add.sprite(cuCfg.x * this.W, cuCfg.y * this.H, crashTex)
+          .setOrigin(0.5, 0.85)
+          .setScale((this.H * cuCfg.size) / crashH)
+          .setDepth(cuCfg.y * this.H)
+          .setInteractive({ useHandCursor: true });
+        this.registerEditable(cu, 'crashedUfo', crashH);
+        cu.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playSfx('radio_beep');
+          modalTitle.textContent = '🏳️ Потерпевший крушение пришелец';
+          modalBody.innerHTML = `
+            <div class="gift-showcase" style="background:linear-gradient(180deg,#ecfdf5 0%,#a7f3d0 100%);border-color:#059669;">
+              <div style="font-size:48px;margin-bottom:6px;">👽🏳️</div>
+              <div class="gift-title" style="color:#065f46;">Пришелец Зип-Зоп</div>
+              <div class="gift-desc" style="color:#064e3b;">
+                «Ой-ой, мы просто приняли вашего Чюпепа за Верховного Императора Сфинксов с планеты Мур-9!<br><br>
+                Прости за вторжение, тарелку мы тут пока оставим чиниться — обещаю вести себя тихо и не воровать котов!»
+              </div>
+            </div>
+            <div style="text-align:center;margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button class="rpg-btn green" id="replayUfoBtn">🔁 Переиграть вторжение НЛО</button>
+              <button class="rpg-btn" onclick="closeModal()">Ладно, сиди тихо</button>
+            </div>
+          `;
+          modalOverlay.classList.add('open');
+          syncSceneInputLock();
+          document.getElementById('replayUfoBtn').onclick = () => {
+            closeModal();
+            this.startUfoInvasionEvent(true);
+          };
+        });
+
+        this.crashedSmokeEmitter = this.add.particles(cuCfg.x * this.W - 18, cuCfg.y * this.H - 34, 'snow_px', {
+          tint: [0x94a3b8, 0xcbd5e1, 0xfbbf24],
+          lifespan: 2400,
+          speedY: { min: -28, max: -12 },
+          speedX: { min: -8, max: 14 },
+          scale: { start: 1.5, end: 2.8 },
+          alpha: { start: 0.6, end: 0 },
+          frequency: 360
+        }).setDepth(cuCfg.y * this.H + 2);
+
+        this.ufoAftermathSprites = { cropCircle: cc, crashedUfo: cu };
+        this.syncUfoAftermathVisibility();
+      }
+
+      syncCrashedSmokePos() {
+        const cu = this.ufoAftermathSprites && this.ufoAftermathSprites.crashedUfo;
+        if (!cu || !this.crashedSmokeEmitter) return;
+        const ratio = cu.displayHeight / (this.H * 0.125);
+        this.crashedSmokeEmitter.setPosition(cu.x - 18 * ratio, cu.y - 34 * ratio);
+      }
+
+      syncUfoAftermathVisibility() {
+        const show = Boolean(playerMeta.ufoDefeated || this.devForceShowAftermath);
+        const { cropCircle, crashedUfo } = this.ufoAftermathSprites;
+        if (cropCircle) cropCircle.setVisible(show);
+        if (crashedUfo) crashedUfo.setVisible(show);
+        if (this.crashedSmokeEmitter) this.crashedSmokeEmitter.setVisible(show);
+      }
+
+      checkDailyEventTrigger() {
+        const alertBtn = document.getElementById('ufoAlertBtn');
+        if (!alertBtn) return;
+        const shouldShow = isUfoEventDay() && !playerMeta.ufoDefeated && !this.ufoState;
+        alertBtn.classList.toggle('active', shouldShow);
+        document.body.classList.toggle('ufo-alert-on', shouldShow);
+      }
+
+      getUfoBaseTexture() {
+        if (!this.hasUfoSheet) return 'ufo_fallback';
+        const pct = this.ufoState && this.ufoState.maxHp > 0
+          ? (this.ufoState.hp / this.ufoState.maxHp) * 100
+          : 100;
+        if (pct <= 25) return 'ufo_1_3';
+        if (pct <= 50) return 'ufo_1_2';
+        return 'ufo_1_0';
+      }
+
+      clearRescueHelpers() {
+        if (this.ufoRescueLabel) { this.ufoRescueLabel.destroy(); this.ufoRescueLabel = null; }
+        if (this.ufoRescueZone) { this.ufoRescueZone.destroy(); this.ufoRescueZone = null; }
+      }
+
+      refreshUfoStage3Hud() {
+        if (!this.ufoState || this.ufoState.stage !== 3) return;
+        const pct = (this.ufoState.hp / this.ufoState.maxHp) * 100;
+        const names = { chyupep: 'ЧЮПЕПА', sonya: 'СОНЮ', grisha: 'ГРИШУ' };
+        let hint = 'Жми по тарелке (интервал выстрела ~0.4с). При красном щите — жди паузу!';
+        let rightBadge = this.ufoState.superReady ? '⚡ СУПЕР-СНЕЖОК ГОТОВ!' : '';
+        if (this.ufoState.abductTarget) {
+          hint = `🚨 Луч держит ${names[this.ufoState.abductTarget]}! Тарелка под щитом — ЖМИ НА ПИТОМЦА!`;
+          rightBadge = '🛡 ЩИТ ОТ ЛУЧА — СПАСИ ПИТОМЦА!';
+        } else if (this.ufoState.shieldOn) {
+          hint = '🛡 Красный энергощит! Не трать комбо — подожди, пока щит погаснет!';
+          rightBadge = '🛡 ЩИТ АКТИВЕН!';
+        }
+        this.updateUfoHud(
+          '⚔️ ЭТАП 3 / 3 — Сбей главную тарелку!',
+          `${this.ufoState.hp} / ${this.ufoState.maxHp} HP`,
+          pct,
+          hint,
+          `Заряд супер-снежка: ${this.ufoState.superReady ? 3 : this.ufoState.combo} / 3`,
+          this.ufoState.superReady && !this.ufoState.abductTarget && !this.ufoState.shieldOn
+        );
+        const sb = document.getElementById('ufoSuperBadge');
+        if (sb && (this.ufoState.abductTarget || this.ufoState.shieldOn)) {
+          sb.textContent = rightBadge;
+          sb.className = 'ufo-shield-warn';
+        }
+      }
+
+      scheduleNextAbduction(delayMs) {
+        if (this.ufoAbductTimer) { this.ufoAbductTimer.remove(); this.ufoAbductTimer = null; }
+        if (!this.ufoState || this.ufoState.stage !== 3) return;
+        this.ufoAbductTimer = this.time.delayedCall(delayMs, () => {
+          this.ufoAbductTimer = null;
+          this.tryStartAbduction();
+        });
+      }
+
+      tryStartAbduction() {
+        if (!this.ufoState || this.ufoState.stage !== 3 || this.ufoState.abductTarget) return;
+        const available = ['chyupep', 'sonya', 'grisha'].filter(k => this.npcRefs[k] && this.npcRefs[k].active);
+        if (!available.length) return;
+
+        if (!this.ufoState.abductQueue || !this.ufoState.abductQueue.length) {
+          const fresh = [...available].sort(() => Math.random() - 0.5);
+          if (fresh.length > 1 && fresh[0] === this.ufoState.lastAbducted) {
+            fresh.push(fresh.shift());
+          }
+          this.ufoState.abductQueue = fresh;
+        }
+        let pick = this.ufoState.abductQueue.shift();
+        if (!available.includes(pick)) pick = available[0];
+
+        const pet = this.npcRefs[pick];
+        this.ufoState.abductTarget = pick;
+        this.ufoState.lastAbducted = pick;
+        this.ufoState.abductProgress = 0;
+        this.ufoState.abductHomeY = pet.y;
+        this.ufoState.shieldOn = false;
+        this.ufoState.shieldUntil = 0;
+        this.ufoState.nextShieldAt = this.time.now + 5200;
+
+        pet.setDepth(9994);
+        this.clearRescueHelpers();
+
+        this.ufoRescueZone = this.add.circle(pet.x, pet.y - 20, 48, 0xef4444, 0.001)
+          .setDepth(9993.5)
+          .setInteractive({ useHandCursor: true });
+        this.ufoRescueZone.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || !this.ufoState || this.ufoState.stage !== 3) return;
+          this.breakAbductionBeam();
+        });
+
+        this.ufoRescueLabel = this.add.text(pet.x, pet.y - 54, '🚨 СПАСИ!', {
+          fontFamily: '"Trebuchet MS", sans-serif',
+          fontSize: '15px',
+          fontStyle: 'bold',
+          color: '#fef08a',
+          backgroundColor: '#7f1d1d',
+          padding: { x: 8, y: 4 }
+        }).setOrigin(0.5).setDepth(9995).setInteractive({ useHandCursor: true });
+        this.ufoRescueLabel.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || !this.ufoState || this.ufoState.stage !== 3) return;
+          this.breakAbductionBeam();
+        });
+
+        playSfx('ufo_beam');
+        const names = { chyupep: 'ЧЮПЕПА', sonya: 'СОНЮ', grisha: 'ГРИШУ' };
+        showToast(`🚨 Луч схватил ${names[pick]}! Тарелка под щитом — ЖМИ НА ПИТОМЦА!`, 'alien');
+        this.refreshUfoStage3Hud();
+      }
+
+      restorePetDepthAndPos(pet, homeY) {
+        if (!pet || !pet.active) return;
+        if (typeof homeY === 'number') {
+          pet.y = homeY;
+          pet.setDepth(homeY);
+        } else {
+          pet.setDepth(pet.y);
+        }
+      }
+
+      updateUfoHud(stageTitle, counter, pct, hint, comboText, superReady) {
+        const hud = document.getElementById('ufoHud');
+        if (!hud) return;
+        hud.classList.add('active');
+        document.getElementById('ufoStageTitle').textContent = stageTitle;
+        document.getElementById('ufoCounterText').textContent = counter;
+        document.getElementById('ufoBarFill').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+        document.getElementById('ufoStageHint').textContent = hint;
+        document.getElementById('ufoComboText').textContent = comboText;
+        const sb = document.getElementById('ufoSuperBadge');
+        sb.textContent = superReady ? '⚡ СУПЕР-СНЕЖОК ГОТОВ!' : '';
+        sb.className = superReady ? 'ufo-super-ready' : '';
+      }
+
+      clearUfoActiveObjects() {
+        if (this.ufoState && this.ufoState.abductTarget) {
+          this.restorePetDepthAndPos(this.npcRefs[this.ufoState.abductTarget], this.ufoState.abductHomeY);
+        }
+        this.ufoDrones.forEach(d => { if (d.sprite) d.sprite.destroy(); if (d.ring) d.ring.destroy(); });
+        this.ufoDrones = [];
+        if (this.ufoMothership) { this.ufoMothership.destroy(); this.ufoMothership = null; }
+        if (this.ufoBeamGfx) { this.ufoBeamGfx.destroy(); this.ufoBeamGfx = null; }
+        if (this.ufoHpBarGfx) { this.ufoHpBarGfx.destroy(); this.ufoHpBarGfx = null; }
+        this.clearRescueHelpers();
+        if (this.ufoAbductTimer) { this.ufoAbductTimer.remove(); this.ufoAbductTimer = null; }
+        if (this.ufoHitResetTimer) { this.ufoHitResetTimer.remove(); this.ufoHitResetTimer = null; }
+        if (this.ufoTintResetTimer) { this.ufoTintResetTimer.remove(); this.ufoTintResetTimer = null; }
+        document.getElementById('ufoHud').classList.remove('active');
+        document.body.classList.remove('ufo-battle');
+      }
+
+      startUfoInvasionEvent(isReplay = false) {
+        if (this.ufoState) return;
+        document.getElementById('ufoAlertBtn').classList.remove('active');
+        document.body.classList.remove('ufo-alert-on');
+        document.body.classList.add('ufo-battle');
+        if (this.editorMode) this.toggleEditorMode();
+
+        this.ufoState = {
+          stage: 0,
+          isReplay,
+          dronesKilled: 0,
+          hp: 220,
+          maxHp: 220,
+          combo: 0,
+          superReady: false,
+          shotCooldownUntil: 0,
+          abductTarget: null,
+          abductProgress: 0,
+          abductHomeY: 0,
+          abductQueue: [],
+          lastAbducted: null,
+          shieldOn: false,
+          shieldUntil: 0,
+          nextShieldAt: 0,
+          shieldBroken: false
+        };
+
+        playSfx('ufo_alarm');
+        startUfoAmbience();
+        showToast('🚨 ВТОРЖЕНИЕ НЛО! Операция «Спаси Чюпепа и Соню»', 'alien');
+
+        if (this.skyOverlay) {
+          this.skyOverlay.setFillStyle(0x065f46, 0.06);
+          this.tweens.add({ targets: this.skyOverlay, fillAlpha: 0.34, duration: 700 });
+        }
+        if (this.snowEmitter1) this.snowEmitter1.timeScale = 0.2;
+        if (this.snowEmitter2) this.snowEmitter2.timeScale = 0.2;
+
+        const cam = this.cameras.main;
+        const fitZoom = Math.max(this.scale.width / this.W, this.scale.height / this.H);
+        cam.stopFollow();
+        cam.pan(this.W * 0.5, this.H * 0.5, 900, 'Sine.easeInOut');
+        cam.zoomTo(fitZoom, 900, 'Sine.easeInOut');
+        cam.shake(450, 0.005);
+
+        const texKey = this.hasUfoSheet ? 'ufo_0_0' : 'ufo_fallback';
+        const baseImg = this.textures.get(texKey).getSourceImage();
+        const ufoScale = this.hasUfoSheet && this.ufoMetrics
+          ? (this.H * 0.145) / this.ufoMetrics.bodyH
+          : (this.H * 0.16) / baseImg.height;
+        this.ufoBaseScale = ufoScale;
+
+        this.ufoMothership = this.add.sprite(this.W * 0.92, -120, texKey)
+          .setOrigin(
+            this.ufoMetrics ? this.ufoMetrics.originX : 0.5,
+            this.ufoMetrics ? this.ufoMetrics.originY : 0.5
+          )
+          .setScale(ufoScale)
+          .setDepth(9992);
+
+        if (this.hasUfoSheet && this.ufoMetrics) {
+          const hr = this.ufoMetrics.hitRect;
+          this.ufoMothership.setInteractive({
+            hitArea: new Phaser.Geom.Rectangle(hr.x, hr.y, hr.w, hr.h),
+            hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+            useHandCursor: true
+          });
+        } else {
+          this.ufoMothership.setInteractive({ useHandCursor: true });
+        }
+
+        if (this.hasUfoSheet) this.ufoMothership.play('ufo_hover');
+
+        this.ufoBeamGfx = this.add.graphics().setDepth(9988);
+        this.ufoHpBarGfx = this.add.graphics().setDepth(9993);
+
+        this.ufoMothership.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || !this.ufoState) return;
+          this.onClickMothership();
+        });
+
+        this.tweens.add({
+          targets: this.ufoMothership,
+          x: this.W * 0.50,
+          y: this.H * 0.34,
+          duration: 1450,
+          ease: 'Back.easeOut',
+          onComplete: () => {
+            showDialogue(
+              '👽',
+              'Пришелец из туманности Мур-9',
+              'Мы засекли редчайших лысых котов-императоров! Активирую щит и выпускаю дронов!',
+              13000
+            );
+            this.beginUfoStage1();
+          }
+        });
+      }
+
+      beginUfoStage1() {
+        if (!this.ufoState) return;
+        this.ufoState.stage = 1;
+        this.ufoState.dronesKilled = 0;
+        this.ufoState.combo = 0;
+        this.updateUfoHud(
+          '👽 ЭТАП 1 / 3 — Сбей дронов-разведчиков',
+          '0 / 3',
+          100,
+          'Попади в каждого дрона 3 раза (не стреляй, когда его глаз краснеет — это щит!).',
+          'Комбо попаданий: 0 / 3',
+          false
+        );
+
+        const dTex = this.hasDroneSheet ? 'drone_0_0' : 'drone_fallback';
+        const dH = this.textures.get(dTex).getSourceImage().height;
+        const dScale = (this.H * (this.hasDroneSheet ? 0.125 : 0.10)) / dH;
+        const anchors = [
+          { cx: 0.26, cy: 0.34, rx: 110, ry: 55, speed: 0.0014, phase: 0 },
+          { cx: 0.74, cy: 0.36, rx: 115, ry: 55, speed: 0.0016, phase: 2.1 },
+          { cx: 0.50, cy: 0.56, rx: 155, ry: 50, speed: 0.0018, phase: 4.2 }
+        ];
+
+        anchors.forEach((a, i) => {
+          const sp = this.add.sprite(a.cx * this.W, a.cy * this.H, dTex)
+            .setOrigin(0.5, 0.5)
+            .setScale(dScale)
+            .setDepth(9991)
+            .setInteractive({ useHandCursor: true });
+          if (this.hasDroneSheet) sp.play('drone_patrol');
+
+          const ring = this.add.graphics().setDepth(9990);
+          const droneObj = {
+            sprite: sp,
+            ring,
+            hp: 3,
+            maxHp: 3,
+            anchor: a,
+            shieldOn: false,
+            shieldTimer: 1600 + i * 700,
+            alive: true
+          };
+
+          sp.on('pointerdown', (p, lx, ly, ev) => {
+            ev.stopPropagation();
+            if (isUiBlocked() || !this.ufoState || this.ufoState.stage !== 1 || !droneObj.alive) return;
+            this.fireSnowballAtDrone(droneObj);
+          });
+
+          this.ufoDrones.push(droneObj);
+        });
+      }
+
+      fireSnowballAtDrone(drone) {
+        const origin = this.arina || this.boy;
+        const sx = origin ? origin.x : this.W * 0.5;
+        const sy = origin ? origin.y - 30 : this.H * 0.85;
+        const tx = drone.sprite.x;
+        const ty = drone.sprite.y;
+
+        const ball = this.add.sprite(sx, sy, 'snowball_px').setScale(2.4).setDepth(9996);
+        this.tweens.add({
+          targets: ball,
+          x: tx, y: ty,
+          duration: 210,
+          ease: 'Quad.easeOut',
+          onUpdate: (tw) => { ball.y -= Math.sin(tw.progress * Math.PI) * 38; },
+          onComplete: () => {
+            ball.destroy();
+            if (!drone.alive || !this.ufoState) return;
+            if (drone.shieldOn) {
+              playSfx('shield_bounce');
+              this.spawnSparkleBurst(tx, ty, [0xef4444, 0xfbbf24], 12);
+              this.ufoState.combo = 0;
+              showToast('🛡 Отскок! Жди, когда глаз дрона снова станет зелёным!');
+              return;
+            }
+            playSfx('snowball_hit');
+            drone.hp -= 1;
+            this.ufoState.combo = Math.min(3, this.ufoState.combo + 1);
+            this.spawnSparkleBurst(tx, ty, [0xffffff, 0x38bdf8, 0x6ee7b7], 16);
+            this.tweens.add({ targets: drone.sprite, scaleX: drone.sprite.scaleX * 1.25, duration: 70, yoyo: true });
+
+            if (drone.hp <= 0) {
+              drone.alive = false;
+              this.spawnSparkleBurst(tx, ty, [0xfbbf24, 0xf43f5e, 0x34d399], 30);
+              drone.sprite.destroy();
+              drone.ring.destroy();
+              this.ufoState.dronesKilled += 1;
+              this.cameras.main.shake(180, 0.004);
+            }
+
+            const totalLeft = this.ufoDrones.reduce((s, d) => s + (d.alive ? d.hp : 0), 0);
+            this.updateUfoHud(
+              '👽 ЭТАП 1 / 3 — Сбей дронов-разведчиков',
+              `${this.ufoState.dronesKilled} / 3`,
+              (totalLeft / 9) * 100,
+              'Попади в каждого дрона 3 раза (не стреляй, когда его глаз краснеет — это щит!).',
+              `Комбо попаданий: ${this.ufoState.combo} / 3`,
+              false
+            );
+
+            if (this.ufoState.dronesKilled >= 3) {
+              this.time.delayedCall(600, () => this.openUfoStage2Terminal());
+            }
+          }
+        });
+      }
+
+      openUfoStage2Terminal() {
+        if (!this.ufoState) return;
+        this.ufoState.stage = 2;
+        this.updateUfoHud(
+          '📡 ЭТАП 2 / 3 — Взлом щита тарелки',
+          'Перехват',
+          100,
+          'Синхронизируй синусоиду на терминале и введи код деактивации!',
+          'Щит активен',
+          false
+        );
+
+        modalTitle.textContent = '📡 ЭТАП 2 / 3 — Перехват сигнала НЛО';
+        modalBody.innerHTML = `
+          <div class="alien-term" id="alienTerm">
+            <div style="font-size:13px;font-weight:800;margin-bottom:8px;color:#6ee7b7;">
+              Шаг 1 из 2: Совмести <b style="color:#38bdf8;">голубую волну</b> с <b style="color:#34d399;">зелёным сигналом НЛО</b>!
+            </div>
+            <canvas class="alien-canvas" id="waveCanvas" width="460" height="130"></canvas>
+            <div class="tuner-row"><span>Частота</span><input type="range" id="waveFreq" min="1" max="5" step="0.1" value="1.4" /></div>
+            <div class="tuner-row"><span>Фаза</span><input type="range" id="wavePhase" min="0" max="6.2" step="0.1" value="0.2" /></div>
+            <div class="lock-bar-bg"><div class="lock-bar-fill" id="waveLockFill"></div></div>
+            <div id="waveStatus" style="font-size:12px;font-weight:800;color:#a7f3d0;text-align:center;">Захват частоты: 0%</div>
+          </div>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+
+        const targetFreq = Number((2.2 + Math.random() * 2.1).toFixed(1));
+        const targetPhase = Number((1.4 + Math.random() * 3.4).toFixed(1));
+        const canvas = document.getElementById('waveCanvas');
+        const ctx = canvas.getContext('2d');
+        const freqInp = document.getElementById('waveFreq');
+        const phaseInp = document.getElementById('wavePhase');
+        const lockFill = document.getElementById('waveLockFill');
+        const statusEl = document.getElementById('waveStatus');
+
+        let lockProgress = 0;
+        let tOffset = 0;
+        let rafId = null;
+
+        const drawWave = () => {
+          const uf = Number(freqInp.value);
+          const up = Number(phaseInp.value);
+          tOffset += 0.06;
+
+          ctx.fillStyle = '#02140f';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.strokeStyle = 'rgba(16,185,129,0.18)';
+          ctx.lineWidth = 1;
+          for (let gx = 0; gx < canvas.width; gx += 46) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke(); }
+          ctx.beginPath(); ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2); ctx.stroke();
+
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          for (let x = 0; x < canvas.width; x++) {
+            const y = canvas.height / 2 + Math.sin((x / canvas.width) * targetFreq * Math.PI * 2 + targetPhase + tOffset) * 42;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let x = 0; x < canvas.width; x++) {
+            const y = canvas.height / 2 + Math.sin((x / canvas.width) * uf * Math.PI * 2 + up + tOffset) * 42;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          let diffSum = 0;
+          for (let x = 0; x < canvas.width; x += 8) {
+            const y1 = Math.sin((x / canvas.width) * targetFreq * Math.PI * 2 + targetPhase);
+            const y2 = Math.sin((x / canvas.width) * uf * Math.PI * 2 + up);
+            diffSum += Math.abs(y1 - y2);
+          }
+          const avgDiff = diffSum / (canvas.width / 8);
+          if (avgDiff < 0.28) {
+            lockProgress = Math.min(100, lockProgress + 1.8);
+            statusEl.textContent = `Удерживай сигнал! Захват: ${Math.round(lockProgress)}%`;
+            statusEl.style.color = '#fde047';
+          } else {
+            lockProgress = Math.max(0, lockProgress - 0.8);
+            statusEl.textContent = `Подкрути Частоту и Фазу (разброс ${avgDiff.toFixed(2)})`;
+            statusEl.style.color = '#a7f3d0';
+          }
+          lockFill.style.width = `${lockProgress}%`;
+
+          if (lockProgress >= 100) {
+            cancelAnimationFrame(rafId);
+            playSfx('radio_beep');
+            this.renderStage2RunePuzzle();
+            return;
+          }
+          rafId = requestAnimationFrame(drawWave);
+        };
+        rafId = requestAnimationFrame(drawWave);
+        activeCleanup = () => cancelAnimationFrame(rafId);
+      }
+
+      renderStage2RunePuzzle() {
+        const term = document.getElementById('alienTerm');
+        if (!term) return;
+        const runes = ['▲', '◉', '✦', '⬟'];
+        const seq = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
+        let userStep = 0;
+        let playing = true;
+
+        term.innerHTML = `
+          <div style="font-size:13px;font-weight:800;margin-bottom:6px;color:#6ee7b7;">
+            Шаг 2 из 2: Запомни и повтори 4 кода отключения щита!
+          </div>
+          <div class="rune-grid" id="runeGrid"></div>
+          <div id="runeMsg" style="font-size:12px;font-weight:800;text-align:center;color:#fde047;">Смотри на экран...</div>
+        `;
+        const grid = document.getElementById('runeGrid');
+        const btns = runes.map((sym, idx) => {
+          const b = document.createElement('button');
+          b.className = 'rune-btn';
+          b.textContent = sym;
+          b.onclick = () => {
+            if (playing) return;
+            playTone(460 + idx * 120, 0.08, 'sine');
+            b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 180);
+            if (idx === seq[userStep]) {
+              userStep++;
+              if (userStep === seq.length) {
+                playSfx('shield_break');
+                document.getElementById('runeMsg').textContent = '💥 ЩИТ ПРОБИТ! Выходим в бой!';
+                setTimeout(() => {
+                  closeModal();
+                  this.beginUfoStage3Boss();
+                }, 700);
+              }
+            } else {
+              userStep = 0;
+              playSfx('shield_bounce');
+              document.getElementById('runeMsg').textContent = 'Ошибка кода! Смотри заново...';
+              playSeq();
+            }
+          };
+          grid.appendChild(b);
+          return b;
+        });
+
+        function playSeq() {
+          playing = true;
+          seq.forEach((sIdx, i) => {
+            setTimeout(() => {
+              playTone(460 + sIdx * 120, 0.14, 'triangle');
+              btns[sIdx].classList.add('lit');
+              setTimeout(() => btns[sIdx].classList.remove('lit'), 320);
+              if (i === seq.length - 1) {
+                setTimeout(() => {
+                  playing = false;
+                  const msg = document.getElementById('runeMsg');
+                  if (msg) msg.textContent = 'Твой ход! Введи комбинацию!';
+                }, 360);
+              }
+            }, 450 + i * 540);
+          });
+        }
+        playSeq();
+      }
+
+      beginUfoStage3Boss() {
+        if (!this.ufoState || !this.ufoMothership) return;
+        this.ufoState.stage = 3;
+        this.ufoState.shieldBroken = true;
+        this.ufoState.hp = 220;
+        this.ufoState.maxHp = 220;
+        this.ufoState.combo = 0;
+        this.ufoState.superReady = false;
+        this.ufoState.shotCooldownUntil = 0;
+        this.ufoState.abductTarget = null;
+        this.ufoState.abductProgress = 0;
+        this.ufoState.abductQueue = [];
+        this.ufoState.lastAbducted = null;
+        this.ufoState.shieldOn = false;
+        this.ufoState.shieldUntil = 0;
+        this.ufoState.nextShieldAt = this.time.now + 7500;
+
+        if (this.hasUfoSheet) {
+          this.ufoMothership.anims.stop();
+          this.ufoMothership.setTexture('ufo_1_0');
+        }
+        this.spawnSparkleBurst(this.ufoMothership.x, this.ufoMothership.y, [0x38bdf8, 0xfbbf24, 0xffffff], 36);
+        this.cameras.main.shake(300, 0.007);
+        showToast('💥 Щит отключён! Бей по тарелке — береги Чюпепа, Соню и Гришу!', 'alien');
+
+        this.refreshUfoStage3Hud();
+        // Первое похищение — уже через 2.4 сек, чтобы его точно нельзя было пропустить!
+        this.scheduleNextAbduction(2400);
+      }
+
+      breakAbductionBeam() {
+        if (!this.ufoState || !this.ufoState.abductTarget) return;
+        const key = this.ufoState.abductTarget;
+        const pet = this.npcRefs[key];
+        this.clearRescueHelpers();
+        if (pet) {
+          const homeY = this.ufoState.abductHomeY;
+          this.tweens.add({
+            targets: pet,
+            y: homeY,
+            duration: 240,
+            ease: 'Bounce.easeOut',
+            onComplete: () => this.restorePetDepthAndPos(pet, homeY)
+          });
+          this.spawnHearts(pet.x, pet.y - 36);
+        }
+        this.ufoState.abductTarget = null;
+        this.ufoState.abductProgress = 0;
+        this.ufoState.nextShieldAt = Math.max(this.ufoState.nextShieldAt, this.time.now + 3800);
+        this.damageMothership(18, true);
+        if (this.ufoState && this.ufoState.stage === 3) {
+          const hpPct = (this.ufoState.hp / this.ufoState.maxHp) * 100;
+          this.scheduleNextAbduction(hpPct <= 50 ? 3300 : 4200);
+          showToast('💚 Питомец спасён! +18 крит по НЛО!', 'alien');
+        }
+      }
+
+      onClickMothership() {
+        if (!this.ufoState) return;
+        if (this.ufoState.stage === 1) {
+          playSfx('shield_bounce');
+          this.spawnSparkleBurst(this.ufoMothership.x, this.ufoMothership.y, [0x34d399, 0x6ee7b7], 12);
+          showToast('🛡 Сначала сбей 3 дронов-разведчиков!');
+          return;
+        }
+        if (this.ufoState.stage !== 3) return;
+
+        const now = this.time.now;
+        if (now < this.ufoState.shotCooldownUntil) return;
+
+        // Пока луч держит питомца — тарелка защищена энергетическим щитом луча!
+        if (this.ufoState.abductTarget) {
+          this.ufoState.shotCooldownUntil = now + 260;
+          playSfx('shield_bounce');
+          this.spawnSparkleBurst(this.ufoMothership.x, this.ufoMothership.y, [0x34d399, 0x6ee7b7], 14);
+          showToast('🛸 Щит питается от луча! ЖМИ НА ПИТОМЦА, чтобы спасти!', 'alien');
+          return;
+        }
+
+        const isSuper = this.ufoState.superReady;
+        const dmg = isSuper ? 20 : 8;
+        this.ufoState.shotCooldownUntil = now + 380;
+
+        const origin = this.arina || this.boy;
+        const sx = origin ? origin.x : this.W * 0.5;
+        const sy = origin ? origin.y - 30 : this.H * 0.85;
+
+        const ball = this.add.sprite(sx, sy, 'snowball_px')
+          .setScale(isSuper ? 3.8 : 2.3)
+          .setTint(isSuper ? 0x38bdf8 : 0xffffff)
+          .setDepth(9997);
+
+        this.tweens.add({
+          targets: ball,
+          x: this.ufoMothership.x,
+          y: this.ufoMothership.y,
+          duration: 210,
+          ease: 'Quad.easeOut',
+          onUpdate: (tw) => { ball.y -= Math.sin(tw.progress * Math.PI) * 50; },
+          onComplete: () => {
+            ball.destroy();
+            if (!this.ufoState || this.ufoState.stage !== 3) return;
+            // Защита от попадания, если щит включился во время полёта снежка
+            if (this.ufoState.abductTarget) {
+              playSfx('shield_bounce');
+              this.spawnSparkleBurst(this.ufoMothership.x, this.ufoMothership.y, [0x34d399, 0x6ee7b7], 12);
+              showToast('🛸 Щит от луча! Кликни по питомцу, чтобы сбить его!', 'alien');
+              return;
+            }
+            if (this.ufoState.shieldOn) {
+              playSfx('shield_bounce');
+              this.ufoState.combo = 0;
+              this.ufoState.superReady = false;
+              this.spawnSparkleBurst(this.ufoMothership.x, this.ufoMothership.y, [0xef4444, 0xfbbf24], 14);
+              showToast('🛡 Отскок! Жди, когда красный щит тарелки погаснет!', 'alien');
+              this.refreshUfoStage3Hud();
+              return;
+            }
+            if (isSuper) this.ufoState.superReady = false;
+            this.damageMothership(dmg, isSuper);
+          }
+        });
+      }
+
+      damageMothership(amount, bigHit = false) {
+        if (!this.ufoState || this.ufoState.stage !== 3 || !this.ufoMothership) return;
+        playSfx('snowball_hit');
+        this.ufoState.hp = Math.max(0, this.ufoState.hp - amount);
+
+        if (!bigHit) {
+          this.ufoState.combo = (this.ufoState.combo + 1) % 4;
+          if (this.ufoState.combo === 3) {
+            this.ufoState.superReady = true;
+            this.ufoState.combo = 0;
+          }
+        }
+
+        if (this.ufoTintResetTimer) { this.ufoTintResetTimer.remove(); this.ufoTintResetTimer = null; }
+        this.ufoMothership.setTintFill(0xffffff);
+        this.ufoTintResetTimer = this.time.delayedCall(75, () => {
+          this.ufoTintResetTimer = null;
+          if (this.ufoMothership) this.ufoMothership.clearTint();
+        });
+
+        this.tweens.killTweensOf(this.ufoMothership);
+        this.ufoMothership.setScale(this.ufoBaseScale * 1.07, this.ufoBaseScale * 0.93);
+        this.tweens.add({
+          targets: this.ufoMothership,
+          scaleX: this.ufoBaseScale,
+          scaleY: this.ufoBaseScale,
+          duration: 120,
+          ease: 'Back.easeOut'
+        });
+
+        this.spawnSparkleBurst(
+          this.ufoMothership.x,
+          this.ufoMothership.y,
+          bigHit ? [0x38bdf8, 0xfbbf24, 0xf43f5e, 0xffffff] : [0xffffff, 0x38bdf8, 0xfbbf24],
+          bigHit ? 28 : 14
+        );
+        if (bigHit) this.cameras.main.shake(220, 0.008);
+
+        const hpPct = (this.ufoState.hp / this.ufoState.maxHp) * 100;
+        if (this.hasUfoSheet && this.ufoState.hp > 0) {
+          this.ufoMothership.anims.stop();
+          if (this.ufoHitResetTimer) { this.ufoHitResetTimer.remove(); this.ufoHitResetTimer = null; }
+          if (hpPct <= 25) {
+            this.ufoMothership.setTexture('ufo_1_3');
+          } else {
+            const flashTex = hpPct <= 50 ? 'ufo_1_3' : 'ufo_1_2';
+            const flashMs = hpPct <= 50 ? 320 : 450;
+            this.ufoMothership.setTexture(flashTex);
+            this.ufoHitResetTimer = this.time.delayedCall(flashMs, () => {
+              this.ufoHitResetTimer = null;
+              if (this.ufoMothership && this.ufoState && this.ufoState.stage === 3) {
+                this.ufoMothership.setTexture(this.getUfoBaseTexture());
+              }
+            });
+          }
+        }
+
+        this.refreshUfoStage3Hud();
+
+        if (this.ufoState.hp <= 0) {
+          this.finishUfoEventVictory();
+        }
+      }
+
+      finishUfoEventVictory() {
+        if (!this.ufoState) return;
+        this.ufoState.stage = 4;
+        if (this.ufoAbductTimer) { this.ufoAbductTimer.remove(); this.ufoAbductTimer = null; }
+        if (this.ufoHitResetTimer) { this.ufoHitResetTimer.remove(); this.ufoHitResetTimer = null; }
+        if (this.ufoTintResetTimer) { this.ufoTintResetTimer.remove(); this.ufoTintResetTimer = null; }
+        if (this.ufoState.abductTarget) {
+          this.restorePetDepthAndPos(this.npcRefs[this.ufoState.abductTarget], this.ufoState.abductHomeY);
+          this.ufoState.abductTarget = null;
+        }
+        this.clearRescueHelpers();
+        if (this.ufoBeamGfx) this.ufoBeamGfx.clear();
+        if (this.ufoHpBarGfx) this.ufoHpBarGfx.clear();
+
+        playSfx('ufo_crash');
+        if (this.hasUfoSheet && this.ufoMothership) {
+          this.ufoMothership.anims.stop();
+          this.ufoMothership.clearTint();
+          this.ufoMothership.setTexture('ufo_1_3');
+        }
+
+        const targetX = SCENE_LAYOUT.crashedUfo.x * this.W;
+        const targetY = SCENE_LAYOUT.crashedUfo.y * this.H;
+        const wasReplay = this.ufoState.isReplay;
+
+        this.tweens.add({
+          targets: this.ufoMothership,
+          x: targetX,
+          y: targetY - 24,
+          angle: 720,
+          scale: this.ufoMothership.scaleX * 0.72,
+          duration: 1400,
+          ease: 'Quad.easeIn',
+          onUpdate: () => {
+            if (Math.random() < 0.45 && this.ufoMothership) {
+              this.spawnSparkleBurst(this.ufoMothership.x, this.ufoMothership.y, [0x94a3b8, 0xfbbf24, 0xf97316], 5);
+            }
+          },
+          onComplete: () => {
+            this.cameras.main.shake(450, 0.012);
+            this.spawnSparkleBurst(targetX, targetY - 12, [0xffffff, 0xfbbf24, 0x38bdf8, 0x34d399], 45);
+            this.clearUfoActiveObjects();
+            stopUfoAmbience();
+            this.ufoState = null;
+
+            playerMeta.ufoDefeated = true;
+            if (!playerMeta.eventsCompleted.includes('ufo_20')) {
+              playerMeta.eventsCompleted.push('ufo_20');
+            }
+            checkAndUnlockBadges();
+            this.syncUfoAftermathVisibility();
+            this.applyDynamicAtmosphere();
+
+            const cam = this.cameras.main;
+            cam.startFollow(this.boy, true, 0.08, 0.08);
+
+            modalTitle.textContent = '🎉 Победа! Коты спасены!';
+            modalBody.innerHTML = `
+              <div class="gift-showcase" style="background:linear-gradient(180deg,#ecfdf5 0%,#fef08a 100%);border-color:#16a34a;">
+                <div style="font-size:48px;margin-bottom:6px;">🛸💥🐾</div>
+                <div class="gift-title">Вторжение НЛО отбито!</div>
+                <div class="gift-desc">
+                  Тарелка рухнула в сугроб, а на снегу остался смешной круг с кошачьей мордочкой!<br><br>
+                  Награды:<br>
+                  • Трофей <b>«🛸 Спасительница котов»</b>${wasReplay ? '' : ' (+100 XP за событие!)'}<br>
+                  • На карте остались разбитое НЛО и инопланетный круг — можешь поболтать с пришельцем!
+                </div>
+              </div>
+              <div style="text-align:center;margin-top:14px;">
+                <button class="rpg-btn green" onclick="closeModal()">✨ Ура! Вернуться в долину</button>
+              </div>
+            `;
+            modalOverlay.classList.add('open');
+            syncSceneInputLock();
+          }
+        });
+      }
+
+      updateUfoBattleFrame(time, dt) {
+        if (!this.ufoState) return;
+
+        if (this.ufoState.stage === 1) {
+          this.ufoDrones.forEach(d => {
+            if (!d.alive) return;
+            const a = d.anchor;
+            d.sprite.x = a.cx * this.W + Math.sin(time * a.speed + a.phase) * a.rx;
+            d.sprite.y = a.cy * this.H + Math.cos(time * a.speed * 1.4 + a.phase) * a.ry;
+            d.sprite.setAngle(Math.sin(time * 0.004 + a.phase) * 9);
+
+            d.shieldTimer -= dt * 1000;
+            if (d.shieldTimer <= 0) {
+              d.shieldOn = !d.shieldOn;
+              d.shieldTimer = d.shieldOn ? 1150 : 2300;
+              if (this.hasDroneSheet) {
+                if (d.shieldOn) { d.sprite.anims.stop(); d.sprite.setTexture('drone_1_1'); }
+                else d.sprite.play('drone_patrol');
+              }
+            }
+
+            d.ring.clear();
+            if (d.shieldOn) {
+              if (!this.hasDroneSheet) {
+                const shieldR = Math.max(28, d.sprite.displayWidth * 0.49);
+                d.ring.lineStyle(3.5, 0xef4444, 0.85);
+                d.ring.strokeCircle(d.sprite.x, d.sprite.y, shieldR + Math.sin(time * 0.02) * 3);
+              } else {
+                const shieldR = Math.max(28, d.sprite.displayWidth * 0.48);
+                d.ring.lineStyle(2.5, 0xef4444, 0.42 + Math.sin(time * 0.02) * 0.16);
+                d.ring.strokeCircle(d.sprite.x, d.sprite.y, shieldR + Math.sin(time * 0.02) * 2);
+              }
+            }
+            const hpY = d.sprite.y - Math.max(32, d.sprite.displayHeight * 0.50);
+            d.ring.fillStyle(0x022c22, 0.85);
+            d.ring.fillRect(d.sprite.x - 18, hpY, 36, 6);
+            d.ring.fillStyle(0x34d399, 1);
+            d.ring.fillRect(d.sprite.x - 17, hpY + 1, 34 * (d.hp / d.maxHp), 4);
+          });
+        }
+
+        if (this.ufoMothership && (this.ufoState.stage === 1 || this.ufoState.stage === 2 || this.ufoState.stage === 3)) {
+          const hpPct = this.ufoState.maxHp > 0 ? (this.ufoState.hp / this.ufoState.maxHp) * 100 : 100;
+
+          if (this.ufoState.stage === 3) {
+            const targetPet = this.ufoState.abductTarget ? this.npcRefs[this.ufoState.abductTarget] : null;
+            if (targetPet) {
+              const isHighPet = this.ufoState.abductHomeY < this.H * 0.38;
+              const goalX = isHighPet
+                ? Phaser.Math.Clamp(targetPet.x - this.W * 0.135, this.W * 0.16, this.W * 0.84)
+                : targetPet.x;
+              const goalY = isHighPet
+                ? this.H * 0.30
+                : Math.max(this.H * 0.32, this.ufoState.abductHomeY - this.H * 0.23);
+              const liftPx = isHighPet ? 14 : 28;
+
+              this.ufoMothership.x = Phaser.Math.Linear(this.ufoMothership.x, goalX, dt * 3.4);
+              this.ufoMothership.y = Phaser.Math.Linear(this.ufoMothership.y, goalY, dt * 2.9);
+              this.ufoState.abductProgress += dt * 0.21;
+              targetPet.y = this.ufoState.abductHomeY - Math.sin(Math.min(1, this.ufoState.abductProgress) * Math.PI * 0.5) * liftPx;
+              targetPet.setDepth(9994);
+
+              const petMidY = targetPet.y - Math.max(18, targetPet.displayHeight * 0.45);
+              if (this.ufoRescueZone) {
+                this.ufoRescueZone.setPosition(targetPet.x, petMidY);
+              }
+              if (this.ufoRescueLabel) {
+                this.ufoRescueLabel.setPosition(
+                  targetPet.x,
+                  targetPet.y - Math.max(50, targetPet.displayHeight + 20) + Math.sin(time * 0.012) * 4
+                );
+              }
+
+              this.ufoMothership.setAngle(isHighPet ? -8 + Math.sin(time * 0.005) * 2 : Math.cos(time * 0.003) * 5);
+
+              if (this.ufoState.abductProgress >= 1.15) {
+                const homeY = this.ufoState.abductHomeY;
+                this.ufoState.abductProgress = 0;
+                this.clearRescueHelpers();
+                this.tweens.add({
+                  targets: targetPet,
+                  y: homeY,
+                  duration: 220,
+                  ease: 'Bounce.easeOut',
+                  onComplete: () => this.restorePetDepthAndPos(targetPet, homeY)
+                });
+                this.ufoState.abductTarget = null;
+                this.ufoState.hp = Math.min(this.ufoState.maxHp, this.ufoState.hp + 20);
+                this.scheduleNextAbduction(hpPct <= 50 ? 3200 : 4000);
+                showToast('💨 Луч чуть не забрал питомца! НЛО восстановило +20 HP!', 'alien');
+                this.refreshUfoStage3Hud();
+              }
+            } else {
+              // Кратковременный красный щит ниже 65% HP, когда тарелка не держит питомца
+              if (hpPct <= 65) {
+                const nowMs = this.time.now;
+                if (this.ufoState.shieldOn && nowMs >= this.ufoState.shieldUntil) {
+                  this.ufoState.shieldOn = false;
+                  this.ufoState.nextShieldAt = nowMs + (hpPct <= 40 ? 4800 : 5800);
+                  this.refreshUfoStage3Hud();
+                } else if (!this.ufoState.shieldOn && nowMs >= this.ufoState.nextShieldAt) {
+                  this.ufoState.shieldOn = true;
+                  this.ufoState.shieldUntil = nowMs + 1500;
+                  playSfx('radio_beep');
+                  this.refreshUfoStage3Hud();
+                }
+              }
+
+              if (hpPct <= 50) {
+                this.ufoMothership.x = this.W * 0.50 + Math.sin(time * 0.0023) * (this.W * 0.27);
+                this.ufoMothership.y = this.H * 0.35 + Math.sin(time * 0.0046) * (this.H * 0.038);
+                this.ufoMothership.setAngle(Math.cos(time * 0.0023) * 8.5);
+              } else {
+                this.ufoMothership.x = this.W * 0.50 + Math.sin(time * 0.0016) * (this.W * 0.23);
+                this.ufoMothership.y = this.H * 0.35 + Math.sin(time * 0.0033) * (this.H * 0.022);
+                this.ufoMothership.setAngle(Math.cos(time * 0.0016) * 6);
+              }
+            }
+
+            if (hpPct <= 25 && Math.random() < 0.16) {
+              this.spawnSparkleBurst(
+                this.ufoMothership.x + Phaser.Math.Between(-28, 22),
+                this.ufoMothership.y - Phaser.Math.Between(8, 28),
+                [0x94a3b8, 0x64748b, 0xf97316],
+                3
+              );
+            }
+          }
+
+          if (this.ufoBeamGfx) {
+            this.ufoBeamGfx.clear();
+            const bx = this.ufoMothership.x;
+            const by = this.ufoMothership.y + (this.ufoMetrics ? this.ufoMetrics.emitterOffsetY * this.ufoMothership.scaleY : 30);
+            const targetPet = this.ufoState.abductTarget ? this.npcRefs[this.ufoState.abductTarget] : null;
+            const sw = this.ufoMetrics ? this.ufoMetrics.outW * this.ufoMothership.scaleX * 0.96 : 180;
+            const sh = this.ufoMetrics ? this.ufoMetrics.bodyH * this.ufoMothership.scaleY * 1.12 : 110;
+            if (targetPet) {
+              // Зелёный защитный ореол на самой тарелке (показывает, что щит питается от луча)
+              this.ufoBeamGfx.lineStyle(3.5, 0x34d399, 0.55 + Math.sin(time * 0.015) * 0.2);
+              this.ufoBeamGfx.strokeEllipse(bx, this.ufoMothership.y - 12 * this.ufoMothership.scaleY, sw, sh);
+
+              const petMidY = targetPet.y - Math.max(18, targetPet.displayHeight * 0.45);
+              const spreadX = Math.max(26, targetPet.displayWidth * 0.72);
+              this.ufoBeamGfx.fillStyle(0x34d399, 0.28 + Math.sin(time * 0.02) * 0.08);
+              this.ufoBeamGfx.beginPath();
+              this.ufoBeamGfx.moveTo(bx - 12, by);
+              this.ufoBeamGfx.lineTo(bx + 12, by);
+              this.ufoBeamGfx.lineTo(targetPet.x + spreadX, targetPet.y + 6);
+              this.ufoBeamGfx.lineTo(targetPet.x - spreadX, targetPet.y + 6);
+              this.ufoBeamGfx.closePath();
+              this.ufoBeamGfx.fillPath();
+
+              this.ufoBeamGfx.lineStyle(3.5, 0xef4444, 0.85 + Math.sin(time * 0.025) * 0.15);
+              this.ufoBeamGfx.strokeCircle(targetPet.x, petMidY, Math.max(28, targetPet.displayHeight * 0.68) + Math.sin(time * 0.02) * 3);
+            } else if (this.ufoState.stage === 1) {
+              this.ufoBeamGfx.lineStyle(3, 0x34d399, 0.45 + Math.sin(time * 0.008) * 0.2);
+              this.ufoBeamGfx.strokeEllipse(bx, this.ufoMothership.y - 12 * this.ufoMothership.scaleY, sw, sh);
+            } else if (this.ufoState.stage === 3 && this.ufoState.shieldOn) {
+              this.ufoBeamGfx.fillStyle(0xef4444, 0.14 + Math.sin(time * 0.025) * 0.05);
+              this.ufoBeamGfx.fillEllipse(bx, this.ufoMothership.y - 12 * this.ufoMothership.scaleY, sw, sh);
+              this.ufoBeamGfx.lineStyle(4, 0xef4444, 0.8 + Math.sin(time * 0.025) * 0.18);
+              this.ufoBeamGfx.strokeEllipse(bx, this.ufoMothership.y - 12 * this.ufoMothership.scaleY, sw, sh);
+            }
+          }
+
+          if (this.ufoHpBarGfx) {
+            this.ufoHpBarGfx.clear();
+            if (this.ufoState.stage === 3) {
+              const bx = this.ufoMothership.x;
+              const domeTop = this.ufoMetrics ? this.ufoMetrics.domeTopOffsetY * this.ufoMothership.scaleY : 78;
+              const by = this.ufoMothership.y - domeTop - 16;
+              this.ufoHpBarGfx.fillStyle(0x022c22, 0.9);
+              this.ufoHpBarGfx.fillRect(bx - 56, by, 112, 12);
+              this.ufoHpBarGfx.fillStyle(hpPct > 40 ? 0x34d399 : 0xf43f5e, 1);
+              this.ufoHpBarGfx.fillRect(bx - 54, by + 2, 108 * (this.ufoState.hp / this.ufoState.maxHp), 8);
+            }
+          }
+        }
+      }
+
       update(time, delta) {
         if (this.boy && this.boy.visible) this.boy.setDepth(this.boy.y);
         if (this.arina && this.arina.visible) this.arina.setDepth(this.arina.y + 0.1);
 
         const dt = Math.min(delta / 1000, 0.05);
         const speed = 240 * dt;
+        this.updateUfoBattleFrame(time, dt);
 
         if (this.walkQueue.length > 0) {
           const nextIdx = this.walkQueue[0];
