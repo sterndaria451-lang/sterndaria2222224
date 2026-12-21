@@ -101,15 +101,15 @@
     /* ===== ВНУТРИИГРОВОЙ ИНТЕРФЕЙС STARDEW STYLE ===== */
     .hud-top {
       position: fixed;
-      top: 14px;
-      left: 16px;
-      right: 16px;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       pointer-events: none;
       z-index: 20;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -120,20 +120,21 @@
       border: 4px solid #6b3e1e;
       box-shadow: inset 0 0 0 3px #b87a3d, 0 6px 18px rgba(0, 0, 0, 0.55);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 6px 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
+      max-width: 100%;
     }
 
     .hud-title {
       font-weight: 900;
-      font-size: 15px;
+      font-size: 14px;
       color: #5a2d0c;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .hud-sub {
@@ -491,8 +492,10 @@
     .dev-drawer {
       position: fixed;
       top: 70px;
-      right: 16px;
-      width: 245px;
+      right: 14px;
+      width: 256px;
+      max-height: calc(100vh - 86px);
+      overflow-y: auto;
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border: 3px solid #38bdf8;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
@@ -747,6 +750,333 @@
       text-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
     }
 
+    /* ===== ЭФФЕКТЫ И ИНТЕРФЕЙС: 21 ДЕКАБРЯ «СБОЙ В МАТРИЦЕ» (v6) ===== */
+    #matrixRainCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    body.matrix-event #matrixRainCanvas { opacity: 0.72; }
+
+    #matrixFlashOverlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 88;
+      opacity: 0;
+      background: transparent;
+      transition: opacity 0.16s ease;
+    }
+    #matrixFlashOverlay.glitch {
+      opacity: 1;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(244, 63, 94, 0.20) 0px,
+          rgba(244, 63, 94, 0.20) 3px,
+          rgba(34, 211, 238, 0.18) 3px,
+          rgba(34, 211, 238, 0.18) 6px,
+          transparent 6px,
+          transparent 14px
+        );
+      animation: matrixStaticJitter 0.24s steps(3) 2;
+    }
+    #matrixFlashOverlay.reboot {
+      opacity: 1;
+      background: radial-gradient(circle at center, #ecfeff 0%, #67e8f9 45%, #10b981 100%);
+      transition: opacity 0.55s ease;
+    }
+    @keyframes matrixStaticJitter {
+      0% { transform: translateX(0); }
+      33% { transform: translateX(-8px); }
+      66% { transform: translateX(8px); }
+      100% { transform: translateX(0); }
+    }
+
+    body.matrix-event .toast-stack,
+    body.matrix-alert-on .toast-stack {
+      top: auto;
+      bottom: 24px;
+      max-width: min(560px, calc(100vw - 32px));
+    }
+    body.matrix-event.dlg-open .toast-stack,
+    body.matrix-alert-on.dlg-open .toast-stack {
+      bottom: 148px;
+    }
+
+    .matrix-alert-btn {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: linear-gradient(180deg, #0891b2 0%, #065f46 100%);
+      color: #ecfeff;
+      border: 4px solid #042f2e;
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.8), 0 8px 20px rgba(0, 0, 0, 0.65);
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      animation: matrixAlertPulse 1.0s ease-in-out infinite alternate;
+    }
+    .matrix-alert-btn.active { display: inline-flex; }
+    @keyframes matrixAlertPulse {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.05); }
+    }
+
+    .matrix-hud {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(540px, calc(100vw - 24px));
+      background: linear-gradient(180deg, rgba(8, 51, 68, 0.96) 0%, rgba(4, 26, 29, 0.96) 100%);
+      border: 4px solid #22d3ee;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), 0 0 22px rgba(34, 211, 238, 0.35);
+      border-radius: 14px;
+      padding: 9px 14px;
+      color: #ecfeff;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      z-index: 29;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .matrix-hud.active { display: flex; }
+    .matrix-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: #67e8f9;
+      gap: 8px;
+    }
+    .matrix-bar-bg {
+      height: 14px;
+      background: #020f12;
+      border: 2.5px solid #06b6d4;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .matrix-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22d3ee 0%, #10b981 100%);
+      transition: width 0.2s ease;
+    }
+    .matrix-hud-sub {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f0fdfa;
+      line-height: 1.35;
+    }
+    .matrix-hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #6ee7b7;
+      gap: 8px;
+    }
+
+    .matrix-term {
+      background: linear-gradient(180deg, #062830 0%, #03171c 100%);
+      border: 4px solid #22d3ee;
+      box-shadow: inset 0 0 26px rgba(6, 182, 212, 0.24);
+      border-radius: 14px;
+      padding: 14px;
+      color: #ecfeff;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+    }
+    .matrix-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(2, 18, 22, 0.78);
+      border: 2px solid #0e7490;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .matrix-legend-grp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .matrix-legend-grp img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .matrix-stream-box {
+      position: relative;
+      height: 270px;
+      background:
+        repeating-linear-gradient(0deg, rgba(34,211,238,0.06) 0px, rgba(34,211,238,0.06) 1px, transparent 1px, transparent 24px),
+        #021318;
+      border: 3px solid #0891b2;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .code-pill {
+      position: absolute;
+      transform: translateX(-50%);
+      padding: 6px 11px 6px 7px;
+      border-radius: 12px;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 3px solid;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.08s;
+    }
+    .code-pill:hover { filter: brightness(1.12); }
+    .code-pill:active { transform: translateX(-50%) scale(0.92); }
+    .code-pill img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+    .code-pill.virus {
+      background: linear-gradient(180deg, #5c0c14 0%, #3b070c 100%);
+      color: #fee2e2;
+      border-color: #f87171;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.58);
+    }
+    .code-pill.safe {
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      color: #d1fae5;
+      border-color: #34d399;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.38);
+    }
+    .matrix-term.term-shake {
+      animation: termShake 0.25s ease;
+    }
+    @keyframes termShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 310px;
+      margin: 14px auto;
+    }
+    .m-switch {
+      aspect-ratio: 1 / 1;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.09s ease, filter 0.12s ease;
+    }
+    .m-switch:hover { transform: scale(1.06); filter: brightness(1.08); }
+    .m-switch:active { transform: scale(0.92); }
+    .m-switch img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+    .m-switch.fb-on {
+      border-radius: 12px;
+      border: 3px solid #6ee7b7;
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      color: #ecfdf5;
+      font-weight: 900;
+      font-size: 16px;
+    }
+    .m-switch.fb-off {
+      border-radius: 12px;
+      border: 3px solid #fca5a5;
+      background: linear-gradient(180deg, #991b1b 0%, #450a0a 100%);
+      color: #fee2e2;
+      font-weight: 900;
+      font-size: 16px;
+    }
+
+    .matrix-reboot-wrap {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 42;
+      pointer-events: none;
+    }
+    .matrix-reboot-wrap.active { display: flex; }
+    .matrix-reboot-btn {
+      pointer-events: auto;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.72));
+      animation: rebootPulse 0.9s ease-in-out infinite alternate;
+      transition: transform 0.08s ease;
+    }
+    .matrix-reboot-btn:hover { transform: scale(1.07); }
+    .matrix-reboot-btn:active { transform: scale(0.95); }
+    .matrix-reboot-btn img {
+      width: min(360px, 82vw);
+      height: auto;
+      image-rendering: pixelated;
+      display: block;
+      pointer-events: none;
+    }
+    .matrix-reboot-btn.fb {
+      background: linear-gradient(180deg, #06b6d4 0%, #059669 100%);
+      color: #ecfeff;
+      border: 5px solid #cffafe;
+      border-radius: 16px;
+      padding: 18px 34px;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+    }
+    @keyframes rebootPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
     /* ===== ТЕРМИНАЛ КАЛИБРОВКИ НЛО (ЭТАП 2) ===== */
     .alien-term {
       background: #022c22;
@@ -886,9 +1216,13 @@
 
     @media (max-width: 900px) {
       body.ufo-battle .toast-stack,
-      body.ufo-alert-on .toast-stack { bottom: 64px; }
+      body.ufo-alert-on .toast-stack,
+      body.matrix-event .toast-stack,
+      body.matrix-alert-on .toast-stack { bottom: 64px; }
       body.ufo-battle.dlg-open .toast-stack,
-      body.ufo-alert-on.dlg-open .toast-stack { bottom: 155px; }
+      body.ufo-alert-on.dlg-open .toast-stack,
+      body.matrix-event.dlg-open .toast-stack,
+      body.matrix-alert-on.dlg-open .toast-stack { bottom: 155px; }
     }
     @media (max-width: 640px) {
       .hud-top { top: 8px; left: 8px; right: 8px; }
@@ -966,9 +1300,12 @@
     <button class="rpg-btn gold" id="btnExportCoords" style="display:none;">📋 Экспорт координат</button>
     <button class="rpg-btn" style="background:linear-gradient(180deg,#10b981 0%,#047857 100%);" id="btnDevStartUfo">👽 Ивент НЛО (20 дек)</button>
     <button class="rpg-btn" id="btnDevToggleUfoProps">🛸 Показать/скрыть следы НЛО</button>
+    <button class="rpg-btn" style="background:linear-gradient(180deg,#0891b2 0%,#065f46 100%);" id="btnDevStartMatrix">🟩 Сбой в Матрице (21 дек)</button>
+    <button class="rpg-btn" id="btnDevToggleMatrixProps">💻 Показать/скрыть следы Матрицы</button>
+    <button class="rpg-btn" id="btnDevToggleGlitchProps">👾 Показать/скрыть глитч-спрайты</button>
     <button class="rpg-btn gold" id="btnDevSpawnEgg">✨ Заспавнить пасхалку</button>
     <button class="rpg-btn" id="btnDevWeather">🌤 Время/погода: Авто</button>
-    <button class="rpg-btn rose" id="btnDevResetMeta">♻ Сброс ивента НЛО / ачивок</button>
+    <button class="rpg-btn rose" id="btnDevResetMeta">♻ Сброс ивентов / ачивок</button>
     <button class="rpg-btn rose" id="btnResetProgress">🧹 Сброс подарков</button>
   </div>
 
@@ -976,7 +1313,25 @@
   <div class="toast-stack" id="toastStack"></div>
 
   <!-- ТРЕВОГА НЛО 20 ДЕКАБРЯ И БОЕВАЯ ПАНЕЛЬ -->
+  <canvas id="matrixRainCanvas"></canvas>
+  <div id="matrixFlashOverlay"></div>
   <button class="ufo-alert-btn" id="ufoAlertBtn">🚨 ТРЕВОГА! НЛО над долиной — спасти котов!</button>
+  <button class="matrix-alert-btn" id="matrixAlertBtn">🟩 Сбой в Матрице! Починить долину!</button>
+  <div class="matrix-hud" id="matrixHud">
+    <div class="matrix-hud-top">
+      <span id="matrixStageTitle">🟩 [1/3] Найди 4 сбоя в долине!</span>
+      <span id="matrixCounterText">0 / 4</span>
+    </div>
+    <div class="matrix-bar-bg"><div class="matrix-bar-fill" id="matrixBarFill"></div></div>
+    <div class="matrix-hud-sub" id="matrixStageHint">Найди и кликни по 4 сбоям в долине, чтобы вернуть всё в норму!</div>
+    <div class="matrix-hud-row">
+      <span id="matrixStatusLeft">Источник: роутер Зип-Зопа</span>
+      <span id="matrixStatusRight"></span>
+    </div>
+  </div>
+  <div class="matrix-reboot-wrap" id="matrixRebootWrap">
+    <button class="matrix-reboot-btn" id="btnMatrixReboot" aria-label="REBOOT">REBOOT</button>
+  </div>
   <div class="ufo-hud" id="ufoHud">
     <div class="ufo-hud-top">
       <span id="ufoStageTitle">👽 ЭТАП 1 / 3 — Разведчики</span>
@@ -1055,7 +1410,8 @@
       foundEggs: [],
       talkedNpcs: [],
       badges: [],
-      ufoDefeated: false
+      ufoDefeated: false,
+      matrixDefeated: false
     };
 
     function getStorageKeyForProfile() {
@@ -1081,6 +1437,7 @@
     const ACHIEVEMENTS = [
       { id: 'first_gift', ico: '🎁', title: 'Первый сюрприз', desc: 'Открой свой первый подарок декабря', xp: 20 },
       { id: 'ufo_hero', ico: '🛸', title: 'Спасительница котов', desc: 'Победи вторжение НЛО 20 декабря и спаси Чюпепа с Соней', xp: 40 },
+      { id: 'matrix_hero', ico: '🛡️', title: 'Системный администратор', desc: 'Устрани сбой в Матрице 21 декабря и перезагрузи долину', xp: 45 },
       { id: 'egg_1', ico: '❄️', title: 'Любопытный нос', desc: 'Найди первую спрятанную золотую снежинку', xp: 15 },
       { id: 'egg_5', ico: '✨', title: 'Искательница чудес', desc: 'Найди 5 золотых снежинок-пасхалок', xp: 35 },
       { id: 'social_5', ico: '💬', title: 'Душа компании', desc: 'Поговори с 5 гостями или питомцами долины', xp: 15 },
@@ -1135,6 +1492,7 @@
       tryUnlock('first_gift', unlockedDays.size >= 1);
       tryUnlock('gifts_half', unlockedDays.size >= 8);
       tryUnlock('ufo_hero', playerMeta.ufoDefeated || playerMeta.eventsCompleted.includes('ufo_20'));
+      tryUnlock('matrix_hero', playerMeta.matrixDefeated || playerMeta.eventsCompleted.includes('matrix_21'));
       tryUnlock('egg_1', playerMeta.foundEggs.length >= 1);
       tryUnlock('egg_5', playerMeta.foundEggs.length >= 5);
       tryUnlock('social_5', playerMeta.talkedNpcs.length >= 5);
@@ -1172,8 +1530,9 @@
         foundEggs: savedMeta.foundEggs || [],
         talkedNpcs: savedMeta.talkedNpcs || [],
         badges: savedMeta.badges || [],
-        ufoDefeated: Boolean(savedMeta.ufoDefeated)
-      } : { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false };
+        ufoDefeated: Boolean(savedMeta.ufoDefeated),
+        matrixDefeated: Boolean(savedMeta.matrixDefeated)
+      } : { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false };
 
       updateHudProgress();
 
@@ -1183,6 +1542,7 @@
         }
         window.activeValleyScene.refreshMilestonesAndGifts();
         window.activeValleyScene.syncUfoAftermathVisibility();
+        window.activeValleyScene.syncMatrixPropsVisibility();
         window.activeValleyScene.checkDailyEventTrigger();
         window.activeValleyScene.spawnDailyEasterEgg();
       }
@@ -1199,7 +1559,7 @@
     }
 
     ['pointerdown', 'mousedown', 'touchstart', 'click', 'wheel'].forEach(evtName => {
-      [modalOverlay, welcomeScreen, document.getElementById('devDrawer'), document.getElementById('musicWidget'), document.getElementById('ufoAlertBtn'), document.getElementById('ufoHud')].forEach(el => {
+      [modalOverlay, welcomeScreen, document.getElementById('devDrawer'), document.getElementById('musicWidget'), document.getElementById('ufoAlertBtn'), document.getElementById('ufoHud'), document.getElementById('matrixAlertBtn'), document.getElementById('matrixHud'), document.getElementById('matrixRebootWrap')].forEach(el => {
         if (el) el.addEventListener(evtName, (e) => e.stopPropagation());
       });
     });
@@ -1289,9 +1649,9 @@ const SCENE_LAYOUT = {
   xmasTree      : { x: 0.806, y: 0.775, size: 0.302 },
   treeGifts     : { x: 0.771, y: 0.815, size: 0.085 },
   pondFish      : { x: 0.552, y: 0.506, size: 0.095 },
-  snowman       : { x: 0.481, y: 0.695, size: 0.125 },
-  chyupep       : { x: 0.235, y: 0.655, size: 0.068 },
-  sonya         : { x: 0.828, y: 0.300, size: 0.068 },
+  snowman       : { x: 0.481, y: 0.694, size: 0.125 },
+  chyupep       : { x: 0.247, y: 0.655, size: 0.068 },
+  sonya         : { x: 0.840, y: 0.300, size: 0.068 },
   mamaOlya      : { x: 0.115, y: 0.375, size: 0.090 },
   papaDamir     : { x: 0.155, y: 0.382, size: 0.098 },
   seva          : { x: 0.360, y: 0.722, size: 0.076 },
@@ -1303,7 +1663,7 @@ const SCENE_LAYOUT = {
   varya         : { x: 0.824, y: 0.420, size: 0.090 },
   nastya        : { x: 0.655, y: 0.435, size: 0.082 },
   vlad          : { x: 0.705, y: 0.445, size: 0.096 },
-  grisha        : { x: 0.630, y: 0.455, size: 0.062 },
+  grisha        : { x: 0.641, y: 0.455, size: 0.062 },
   danil         : { x: 0.270, y: 0.741, size: 0.090 },
   podrugaDasha  : { x: 0.865, y: 0.345, size: 0.088 },
   podrugaNastya : { x: 0.905, y: 0.345, size: 0.088 },
@@ -1311,11 +1671,16 @@ const SCENE_LAYOUT = {
   olyaMaksa     : { x: 0.668, y: 0.705, size: 0.088 },
   evgeniya      : { x: 0.875, y: 0.642, size: 0.095 },
   cropCircle    : { x: 0.199, y: 0.445, size: 0.084 },
-  crashedUfo    : { x: 0.461, y: 0.904, size: 0.125 },
+  crashedUfo    : { x: 0.455, y: 0.915, size: 0.125 },
+  matrixLaptop  : { x: 0.202, y: 0.862, size: 0.086 },
+  matrixRouter  : { x: 0.545, y: 0.875, size: 0.088 },
+  glitchSign    : { x: 0.872, y: 0.173, size: 0.089 },
+  glitchCarp    : { x: 0.549, y: 0.541, size: 0.110 },
+  glitchChyupep : { x: 0.247, y: 0.655, size: 0.105 },
   pines: [
     { x: 0.077, y: 0.301, size: 0.165 },
     { x: 0.556, y: 0.709, size: 0.165 },
-    { x: 0.160, y: 0.868, size: 0.165 }
+    { x: 0.148, y: 0.866, size: 0.165 }
   ]
 };
 
@@ -1391,6 +1756,11 @@ const SCENE_LAYOUT = {
     function isUfoEventDay() {
       const now = new Date();
       return (now.getMonth() === 11 && now.getDate() >= 20) || now.getFullYear() > 2026;
+    }
+
+    function isMatrixEventDay() {
+      const now = new Date();
+      return (now.getMonth() === 11 && now.getDate() >= 21) || now.getFullYear() > 2026;
     }
 
     const UFO_PANIC_LINES = {
@@ -1481,9 +1851,16 @@ const SCENE_LAYOUT = {
       shield_bounce: 'assets/sfx/shield_bounce.mp3',
       shield_break:  'assets/sfx/shield_break.mp3',
       ufo_crash:     'assets/sfx/ufo_crash.mp3',
-      radio_beep:    'assets/sfx/radio_beep.mp3',
-      easter_egg:    'assets/sfx/easter_egg.mp3',
-      badge_unlock:  'assets/sfx/badge_unlock.mp3'
+      radio_beep:      'assets/sfx/radio_beep.mp3',
+      easter_egg:      'assets/sfx/easter_egg.mp3',
+      badge_unlock:    'assets/sfx/badge_unlock.mp3',
+      matrix_start:    'assets/sfx/matrix_start.mp3',
+      matrix_glitch:   'assets/sfx/matrix_glitch.mp3',
+      matrix_fix:      'assets/sfx/matrix_fix.mp3',
+      matrix_hit:      'assets/sfx/matrix_hit.mp3',
+      matrix_shield:   'assets/sfx/matrix_shield.mp3',
+      matrix_teleport: 'assets/sfx/matrix_teleport.mp3',
+      matrix_win:      'assets/sfx/matrix_win.mp3'
     };
     const sfxMissing = new Set();
 
@@ -1520,6 +1897,30 @@ const SCENE_LAYOUT = {
         case 'badge_unlock':
           [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.05), i * 85));
           break;
+        case 'matrix_start':
+          [880, 620, 440, 310, 190].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'square', 0.045), i * 75));
+          break;
+        case 'matrix_glitch':
+          [145, 290, 110, 360].forEach((f, i) => setTimeout(() => playTone(f, 0.06, 'sawtooth', 0.05), i * 38));
+          break;
+        case 'matrix_fix':
+          [523, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.09, 'sine', 0.048), i * 55));
+          break;
+        case 'matrix_hit':
+          playTone(760, 0.06, 'square', 0.045);
+          setTimeout(() => playTone(1120, 0.08, 'triangle', 0.04), 35);
+          break;
+        case 'matrix_shield':
+          playTone(170, 0.13, 'sawtooth', 0.05);
+          setTimeout(() => playTone(135, 0.10, 'square', 0.04), 55);
+          break;
+        case 'matrix_teleport':
+          playTone(980, 0.05, 'sine', 0.035);
+          setTimeout(() => playTone(490, 0.08, 'triangle', 0.035), 40);
+          break;
+        case 'matrix_win':
+          [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.055), i * 95));
+          break;
       }
     }
 
@@ -1540,7 +1941,7 @@ const SCENE_LAYOUT = {
 
     let ufoBgAudio = null;
     function startUfoAmbience() {
-      stopUfoAmbience();
+      stopUfoAmbience(false);
       if (!soundOn) return;
       if (window.musicPlayer) window.musicPlayer.duck();
       ufoBgAudio = new Audio('assets/sfx/ufo_hum.mp3');
@@ -1548,9 +1949,28 @@ const SCENE_LAYOUT = {
       ufoBgAudio.volume = 0.35;
       ufoBgAudio.play().catch(() => {});
     }
-    function stopUfoAmbience() {
+    function stopUfoAmbience(resumeBg = true) {
       if (ufoBgAudio) { ufoBgAudio.pause(); ufoBgAudio = null; }
-      if (window.musicPlayer) window.musicPlayer.resumeIfDucked();
+      if (resumeBg && window.musicPlayer) window.musicPlayer.resumeIfDucked();
+    }
+
+    let matrixBgmAudio = null;
+    function startMatrixBgm() {
+      stopMatrixBgm(false);
+      if (window.musicPlayer) window.musicPlayer.duck();
+      if (!soundOn) return;
+      matrixBgmAudio = new Audio('assets/sfx/matrix_bgm.mp3');
+      matrixBgmAudio.loop = true;
+      matrixBgmAudio.volume = 0.45;
+      matrixBgmAudio.play().catch(() => {});
+    }
+    function stopMatrixBgm(resumeBg = true) {
+      if (matrixBgmAudio) {
+        matrixBgmAudio.pause();
+        try { matrixBgmAudio.currentTime = 0; } catch (_) {}
+        matrixBgmAudio = null;
+      }
+      if (resumeBg && window.musicPlayer) window.musicPlayer.resumeIfDucked();
     }
 
     // Плейлист мини-плеера: закинь MP3 в assets/music/ и поменяй названия ниже
@@ -1863,6 +2283,91 @@ const SCENE_LAYOUT = {
       }
     }
     window.musicPlayer = new ValleyMusicPlayer();
+    // =========================================================
+    // 4B. ПРОЗРАЧНЫЙ ЦИФРОВОЙ ДОЖДЬ (БЕЗ ЗАТЕМНЕНИЯ ДОЛИНЫ!)
+    // =========================================================
+    class MatrixRainController {
+      constructor() {
+        this.canvas = document.getElementById('matrixRainCanvas');
+        this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+        this.running = false;
+        this.rafId = null;
+        this.drops = [];
+        this.lastStep = 0;
+        this.colW = 30;
+        this.chars = '01アイウエオカキ#$%&*+<>={}';
+        window.addEventListener('resize', () => { if (this.running) this.resize(); });
+      }
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+        const cols = Math.max(10, Math.floor(this.canvas.width / this.colW));
+        this.drops = Array.from({ length: cols }, () => -Math.random() * 20);
+      }
+      start() {
+        if (!this.canvas || !this.ctx || this.running) return;
+        this.resize();
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.running = true;
+        this.lastStep = 0;
+        const tick = (now) => {
+          if (!this.running) return;
+          if (now - this.lastStep >= 62) {
+            this.lastStep = now;
+            const ctx = this.ctx;
+            const W = this.canvas.width;
+            const H = this.canvas.height;
+            // Ключевой фикс: стираем старые хвосты в ПОЛНУЮ ПРОЗРАЧНОСТЬ,
+            // чтобы чёрная заливка не накапливалась поверх карты!
+            ctx.save();
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+
+            ctx.font = 'bold 18px ui-monospace, monospace';
+            for (let i = 0; i < this.drops.length; i++) {
+              const y = this.drops[i] * 22;
+              if (y >= -18 && y <= H + 18) {
+                const ch = this.chars[Math.floor(Math.random() * this.chars.length)];
+                const x = i * this.colW + 6;
+                ctx.fillStyle = 'rgba(0, 16, 20, 0.72)';
+                ctx.fillText(ch, x + 1, y + 1);
+                ctx.fillStyle = Math.random() < 0.22 ? '#ecfeff' : (Math.random() < 0.62 ? '#22d3ee' : '#34d399');
+                ctx.fillText(ch, x, y);
+              }
+              if (y > H && Math.random() > 0.93) this.drops[i] = -Math.random() * 8;
+              else this.drops[i] += 0.92;
+            }
+          }
+          this.rafId = requestAnimationFrame(tick);
+        };
+        this.rafId = requestAnimationFrame(tick);
+      }
+      stop() {
+        this.running = false;
+        if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+        if (this.ctx && this.canvas) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      }
+    }
+    window.matrixRain = new MatrixRainController();
+
+    const matrixPillUrls = { bug: '', chip: '', folder: '', paw: '' };
+    const matrixTileUrls = { err0: '', err1: '', ok0: '', ok1: '' };
+    const matrixRebootUrls = [];
+
+    function triggerMatrixFlash(mode = 'glitch', ms = 360) {
+      const el = document.getElementById('matrixFlashOverlay');
+      if (!el) return;
+      el.classList.remove('glitch', 'reboot');
+      void el.offsetWidth;
+      el.classList.add(mode);
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('glitch', 'reboot'), ms);
+    }
+
+
 
     // =========================================================
     // 5. ХРАНИЛИЩЕ DATA URL ДЛЯ ПОДАРКОВ И АВАТАРОК
@@ -1950,6 +2455,11 @@ const SCENE_LAYOUT = {
       if (activeCleanup) { activeCleanup(); activeCleanup = null; }
       modalOverlay.classList.remove('open');
       syncSceneInputLock();
+      const sc = window.activeValleyScene;
+      if (sc && sc.matrixState && sc.matrixState.stage === 2) {
+        sc.showMatrixRouterBeacon('📡 ПРОДОЛЖИТЬ!');
+        showToast('📡 Терминал свёрнут — кликни по роутеру, чтобы продолжить!');
+      }
     }
 
     // =========================================================
@@ -2554,6 +3064,31 @@ const SCENE_LAYOUT = {
       showToast(window.activeValleyScene.devForceShowAftermath ? '🛸 Следы НЛО показаны (можно двигать в редакторе!)' : '🛸 Следы НЛО скрыты по прогрессу');
     };
 
+    document.getElementById('btnDevStartMatrix').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      document.getElementById('devDrawer').classList.remove('open');
+      window.activeValleyScene.startMatrixEvent(true);
+    };
+
+    document.getElementById('btnDevToggleMatrixProps').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      window.activeValleyScene.devForceShowMatrixProps = !window.activeValleyScene.devForceShowMatrixProps;
+      window.activeValleyScene.syncMatrixPropsVisibility();
+      showToast(window.activeValleyScene.devForceShowMatrixProps ? '💻 Ноутбук и роутер показаны (можно двигать в редакторе!)' : '💻 Следы Матрицы скрыты по прогрессу');
+    };
+
+    document.getElementById('btnDevToggleGlitchProps').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      const sc = window.activeValleyScene;
+      sc.devForceShowGlitchProps = !sc.devForceShowGlitchProps;
+      sc.syncMatrixPropsVisibility();
+      showToast(
+        sc.devForceShowGlitchProps
+          ? (sc.editorMode ? '👾 Глитч-спрайты показаны — двигай и крути колёсико!' : '👾 Глитч-спрайты показаны — включи «Редактор карты»!')
+          : '👾 Глитч-спрайты скрыты'
+      );
+    };
+
     document.getElementById('btnDevSpawnEgg').onclick = () => {
       if (currentProfile !== 'dev' || !window.activeValleyScene) return;
       document.getElementById('devDrawer').classList.remove('open');
@@ -2575,15 +3110,27 @@ const SCENE_LAYOUT = {
 
     document.getElementById('btnDevResetMeta').onclick = () => {
       if (currentProfile !== 'dev') return;
-      playerMeta = { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false };
+      playerMeta = { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false };
       saveMeta();
       if (window.activeValleyScene) {
-        window.activeValleyScene.devForceShowAftermath = false;
-        window.activeValleyScene.syncUfoAftermathVisibility();
-        window.activeValleyScene.checkDailyEventTrigger();
-        window.activeValleyScene.spawnDailyEasterEgg(true);
+        const sc = window.activeValleyScene;
+        sc.clearUfoActiveObjects();
+        stopUfoAmbience(false);
+        stopMatrixBgm(true);
+        sc.ufoState = null;
+        sc.clearMatrixActiveObjects();
+        sc.matrixState = null;
+        sc.devForceShowAftermath = false;
+        sc.devForceShowMatrixProps = false;
+        sc.devForceShowGlitchProps = false;
+        sc.syncUfoAftermathVisibility();
+        sc.syncMatrixPropsVisibility();
+        sc.applyDynamicAtmosphere();
+        if (sc.boy) sc.cameras.main.startFollow(sc.boy, true, 0.08, 0.08);
+        sc.checkDailyEventTrigger();
+        sc.spawnDailyEasterEgg(true);
       }
-      showToast('♻ Ивент НЛО, пасхалки и ачивки сброшены');
+      showToast('♻ Ивенты НЛО/Матрицы, пасхалки и ачивки сброшены');
     };
 
     document.getElementById('btnResetProgress').onclick = () => {
@@ -2598,18 +3145,36 @@ const SCENE_LAYOUT = {
       if (window.activeValleyScene) window.activeValleyScene.startUfoInvasionEvent(false);
     };
 
+    document.getElementById('matrixAlertBtn').onclick = () => {
+      if (window.activeValleyScene) window.activeValleyScene.startMatrixEvent(false);
+    };
+
+    document.getElementById('btnMatrixReboot').onclick = () => {
+      if (window.activeValleyScene) window.activeValleyScene.onClickMatrixRebootButton();
+    };
+
     document.getElementById('btnSound').onclick = (e) => {
       soundOn = !soundOn;
+      const sc = window.activeValleyScene;
       if (!soundOn) {
         stopStorm2Music(false);
-        stopUfoAmbience();
+        stopUfoAmbience(false);
+        stopMatrixBgm(false);
         if (window.musicPlayer) {
           window.musicPlayer.stopAll();
           window.musicPlayer.updateUi();
         }
-      } else if (window.musicPlayer && !window.musicPlayer.userPaused && !window.musicPlayer.ducked) {
-        window.musicPlayer.playing = true;
-        window.musicPlayer.playCurrent();
+      } else if (sc && sc.matrixState && sc.matrixState.stage < 5) {
+        startMatrixBgm();
+      } else if (sc && sc.ufoState && sc.ufoState.stage < 4) {
+        startUfoAmbience();
+      } else if (window.musicPlayer) {
+        if (window.musicPlayer.ducked && !(sc && (sc.matrixState || sc.ufoState))) {
+          window.musicPlayer.resumeIfDucked();
+        } else if (!window.musicPlayer.userPaused && !window.musicPlayer.ducked) {
+          window.musicPlayer.playing = true;
+          window.musicPlayer.playCurrent();
+        }
       }
       e.target.textContent = soundOn ? '🔊' : '🔇';
     };
@@ -3046,6 +3611,139 @@ const SCENE_LAYOUT = {
       return true;
     }
 
+
+    // Универсальный нарезчик для листов Матрицы (выравнивание по сплошному корпусу,
+    // чтобы при смене щитов, искр, дыма, очкастого карася и спиннера спрайты не прыгали)
+    function sliceAlignedCoreSheet(scene, sourceKey, cols, rows, prefix, minRunFrac = 0.50, anchorMode = 'center') {
+      const tex = scene.textures.get(sourceKey);
+      if (!tex || tex.key === '__MISSING') return null;
+      const img = tex.getSourceImage();
+      const W = img.width;
+      const H = img.height;
+
+      const fullCanvas = document.createElement('canvas');
+      fullCanvas.width = W;
+      fullCanvas.height = H;
+      const fullCtx = fullCanvas.getContext('2d');
+      fullCtx.drawImage(img, 0, 0);
+
+      const fullData = fullCtx.getImageData(0, 0, W, H);
+      const px = fullData.data;
+      const rowProj = new Int32Array(H);
+
+      for (let y = 0; y < H; y++) {
+        let count = 0;
+        for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          if (px[i + 3] < 14) {
+            px[i + 3] = 0;
+          } else if (px[i + 3] > 80) {
+            count++;
+          }
+        }
+        rowProj[y] = count;
+      }
+      fullCtx.putImageData(fullData, 0, 0);
+
+      const yCuts = findCutsBetweenFigures(rowProj, H, rows);
+      const frames = [];
+
+      for (let r = 0; r < rows; r++) {
+        const y0 = yCuts[r], y1 = yCuts[r + 1];
+        const colProj = new Int32Array(W);
+        for (let x = 0; x < W; x++) {
+          let count = 0;
+          for (let y = y0; y < y1; y++) {
+            if (px[(y * W + x) * 4 + 3] > 80) count++;
+          }
+          colProj[x] = count;
+        }
+        const xCuts = findCutsBetweenFigures(colProj, W, cols);
+
+        for (let c = 0; c < cols; c++) {
+          const x0 = xCuts[c], x1 = xCuts[c + 1];
+          let bx0 = x1, by0 = y1, bx1 = x0, by1 = y0;
+          let found = false;
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              if (px[(y * W + x) * 4 + 3] > 70) {
+                found = true;
+                if (x < bx0) bx0 = x;
+                if (x > bx1) bx1 = x;
+                if (y < by0) by0 = y;
+                if (y > by1) by1 = y;
+              }
+            }
+          }
+          if (!found) { bx0 = x0; by0 = y0; bx1 = x1 - 1; by1 = y1 - 1; }
+
+          const sw = bx1 - bx0 + 1;
+          const sh = by1 - by0 + 1;
+          const minLen = sw * minRunFrac;
+          const goodRows = [];
+          const midXs = [];
+
+          for (let yy = 0; yy < sh; yy++) {
+            let bestLen = 0, bestStart = 0, curLen = 0, curStart = 0;
+            for (let xx = 0; xx < sw; xx++) {
+              const a = px[((by0 + yy) * W + (bx0 + xx)) * 4 + 3];
+              if (a > 240) {
+                if (curLen === 0) curStart = xx;
+                curLen++;
+                if (curLen > bestLen) { bestLen = curLen; bestStart = curStart; }
+              } else {
+                curLen = 0;
+              }
+            }
+            if (bestLen >= minLen) {
+              goodRows.push(yy);
+              midXs.push(bestStart + bestLen / 2);
+            }
+          }
+
+          midXs.sort((a, b) => a - b);
+          const cx = midXs.length > 0 ? midXs[Math.floor(midXs.length / 2)] : sw / 2;
+          const cy = goodRows.length > 0
+            ? (anchorMode === 'bottom' ? goodRows[goodRows.length - 1] : goodRows.reduce((s, v) => s + v, 0) / goodRows.length)
+            : (anchorMode === 'bottom' ? sh - 1 : sh / 2);
+          const bodyH = goodRows.length > 0 ? (goodRows[goodRows.length - 1] - goodRows[0] + 1) : sh;
+          frames.push({ r, c, bx0, by0, sw, sh, cx, cy, bodyH });
+        }
+      }
+
+      const maxL = Math.max(...frames.map(f => f.cx));
+      const maxR = Math.max(...frames.map(f => f.sw - f.cx));
+      const maxT = Math.max(...frames.map(f => f.cy));
+      const maxB = Math.max(...frames.map(f => f.sh - f.cy));
+      const outW = Math.ceil(maxL + maxR) + 12;
+      const outH = Math.ceil(maxT + maxB) + 12;
+      const anchorX = maxL + 6;
+      const anchorY = maxT + 6;
+      const avgBodyH = frames.reduce((s, f) => s + f.bodyH, 0) / frames.length;
+
+      const dataUrls = [];
+      frames.forEach(f => {
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const outCtx = outCanvas.getContext('2d');
+        const dx = Math.round(anchorX - f.cx);
+        const dy = Math.round(anchorY - f.cy);
+        outCtx.drawImage(fullCanvas, f.bx0, f.by0, f.sw, f.sh, dx, dy, f.sw, f.sh);
+        scene.textures.addCanvas(`${prefix}_${f.r}_${f.c}`, outCanvas);
+        dataUrls.push(outCanvas.toDataURL());
+      });
+
+      return {
+        outW,
+        outH,
+        bodyH: avgBodyH,
+        originX: anchorX / outW,
+        originY: anchorY / outH,
+        dataUrls
+      };
+    }
+
     // =========================================================
     // 10. ИГРОВАЯ СЦЕНА PHASER 3
     // =========================================================
@@ -3079,6 +3777,36 @@ const SCENE_LAYOUT = {
         this.ufoAbductTimer = null;
         this.ufoAftermathSprites = {};
         this.devForceShowAftermath = false;
+        this.devForceShowMatrixProps = false;
+        this.devForceShowGlitchProps = false;
+        this.matrixState = null;
+        this.matrixProps = {};
+        this.matrixBoss = null;
+        this.matrixBossMetrics = null;
+        this.matrixBossBaseScale = 1;
+        this.matrixTrojanMetrics = null;
+        this.matrixLaptopMetrics = null;
+        this.matrixRouterMetrics = null;
+        this.matrixGlitchSignMetrics = null;
+        this.matrixGlitchCarpMetrics = null;
+        this.matrixGlitchChyupepMetrics = null;
+        this.matrixGlitchSprites = {};
+        this.matrixPortals = [];
+        this.matrixTrojans = [];
+        this.matrixGfx = null;
+        this.matrixShopZone = null;
+        this.matrixFishSprite = null;
+        this.snowmanTween = null;
+        this.snowmanFlickerTimer = null;
+        this.matrixSavedProps = {};
+        this.matrixBossTimer = null;
+        this.matrixTrojanTimer = null;
+        this.matrixBossHitTimer = null;
+        this.matrixBossTintTimer = null;
+        this.matrixRouterAlertRing = null;
+        this.matrixRouterAlertLabel = null;
+        this.matrixRebootAnimTimer = null;
+        this.matrixTileAnimTimer = null;
         this.easterEggSprite = null;
         this.skyOverlay = null;
         this.campfireGlow = null;
@@ -3105,6 +3833,16 @@ const SCENE_LAYOUT = {
         this.load.image('img_ufo_crashed', 'assets/ufo_crashed.png');
         this.load.image('img_crop_circle', 'assets/crop_circle.png');
         this.load.image('img_golden_snowflake', 'assets/golden_snowflake.png');
+        this.load.image('sheet_mboss', 'assets/matrix_boss_sheet.png');
+        this.load.image('sheet_mtrojan', 'assets/matrix_trojan_sheet.png');
+        this.load.image('sheet_mlaptop', 'assets/matrix_laptop_sheet.png');
+        this.load.image('sheet_mrouter', 'assets/matrix_router_sheet.png');
+        this.load.image('sheet_mgsign', 'assets/matrix_glitch_sign.png');
+        this.load.image('sheet_mgcarp', 'assets/matrix_glitch_carp.png');
+        this.load.image('sheet_mgchyupep', 'assets/matrix_glitch_chyupep.png');
+        this.load.image('sheet_mpills', 'assets/matrix_pills_sheet.png');
+        this.load.image('sheet_mtile', 'assets/matrix_tile_sheet.png');
+        this.load.image('sheet_mreboot', 'assets/matrix_btn_reboot.png');
 
         this.load.on('loaderror', (file) => {
           if (file.src.endsWith('.jpg')) {
@@ -3139,7 +3877,43 @@ const SCENE_LAYOUT = {
         this.ufoMetrics = sliceAlignedUfoSheet(this, 'sheet_ufo', 'ufo');
         this.hasUfoSheet = Boolean(this.ufoMetrics);
         this.hasDroneSheet = sliceAlignedDroneSheet(this, 'sheet_drone', 'drone');
+        this.matrixBossMetrics = sliceAlignedCoreSheet(this, 'sheet_mboss', 4, 2, 'mboss', 0.50, 'center');
+        this.hasMatrixBoss = Boolean(this.matrixBossMetrics);
+        this.matrixTrojanMetrics = sliceAlignedCoreSheet(this, 'sheet_mtrojan', 2, 2, 'mtrojan', 0.42, 'center');
+        this.hasMatrixTrojan = Boolean(this.matrixTrojanMetrics);
+        this.matrixLaptopMetrics = sliceAlignedCoreSheet(this, 'sheet_mlaptop', 2, 2, 'mlaptop', 0.55, 'bottom');
+        this.hasMatrixLaptop = Boolean(this.matrixLaptopMetrics);
+        this.matrixRouterMetrics = sliceAlignedCoreSheet(this, 'sheet_mrouter', 2, 2, 'mrouter', 0.65, 'bottom');
+        this.hasMatrixRouter = Boolean(this.matrixRouterMetrics);
+        this.matrixGlitchSignMetrics = sliceAlignedCoreSheet(this, 'sheet_mgsign', 2, 2, 'mgsign', 0.50, 'center');
+        this.hasMatrixGlitchSign = Boolean(this.matrixGlitchSignMetrics);
+        this.matrixGlitchCarpMetrics = sliceAlignedCoreSheet(this, 'sheet_mgcarp', 2, 2, 'mgcarp', 0.55, 'bottom');
+        this.hasMatrixGlitchCarp = Boolean(this.matrixGlitchCarpMetrics);
+        this.matrixGlitchChyupepMetrics = sliceAlignedCoreSheet(this, 'sheet_mgchyupep', 2, 2, 'mgchyupep', 0.45, 'bottom');
+        this.hasMatrixGlitchChyupep = Boolean(this.matrixGlitchChyupepMetrics);
+
+        const pillsRes = sliceAlignedCoreSheet(this, 'sheet_mpills', 2, 2, 'mpill', 0.35, 'center');
+        if (pillsRes && pillsRes.dataUrls.length === 4) {
+          matrixPillUrls.bug = pillsRes.dataUrls[0];
+          matrixPillUrls.chip = pillsRes.dataUrls[1];
+          matrixPillUrls.folder = pillsRes.dataUrls[2];
+          matrixPillUrls.paw = pillsRes.dataUrls[3];
+        }
+        const tilesRes = sliceAlignedCoreSheet(this, 'sheet_mtile', 2, 2, 'mtile', 0.55, 'center');
+        if (tilesRes && tilesRes.dataUrls.length === 4) {
+          matrixTileUrls.err0 = tilesRes.dataUrls[0];
+          matrixTileUrls.err1 = tilesRes.dataUrls[1];
+          matrixTileUrls.ok0 = tilesRes.dataUrls[2];
+          matrixTileUrls.ok1 = tilesRes.dataUrls[3];
+        }
+        const rebootRes = sliceAlignedCoreSheet(this, 'sheet_mreboot', 2, 2, 'mreboot', 0.70, 'center');
+        if (rebootRes && rebootRes.dataUrls.length === 4) {
+          matrixRebootUrls.length = 0;
+          matrixRebootUrls.push(...rebootRes.dataUrls);
+        }
+
         this.ensureUfoAndEggFallbackTextures();
+        this.ensureMatrixFallbackTexturesAndAnims();
 
         if (hasGifts) {
           for (let d = 15; d <= 31; d++) {
@@ -3196,6 +3970,7 @@ const SCENE_LAYOUT = {
         this.createSphynxCats(hasCats);
         this.createAllFamilyAndFriends(hasFriends1, hasFriends2, hasFriends3, hasFriends4, hasFriends5);
         this.createUfoAftermathSprites();
+        this.createMatrixAftermathProps();
         this.refreshMilestonesAndGifts();
         this.createCharacters(hasChars);
         this.createDynamicAtmosphereLayers();
@@ -3238,7 +4013,10 @@ const SCENE_LAYOUT = {
         this.input.on('drag', (pointer, gameObject, dragX, dragY) => {
           if (isUiBlocked() || !this.editorMode) return;
           gameObject.setPosition(dragX, dragY);
-          gameObject.setDepth(dragY);
+          if (this.matrixProps && gameObject === this.matrixProps.glitchSign) gameObject.setDepth(9989);
+          else if (this.matrixProps && gameObject === this.matrixProps.glitchCarp) gameObject.setDepth(9986);
+          else if (this.matrixProps && gameObject === this.matrixProps.glitchChyupep) gameObject.setDepth(9987);
+          else gameObject.setDepth(dragY);
           if (gameObject === this.fireSprite && this.fireSparks) {
             this.fireSparks.setPosition(dragX, dragY - 10);
           }
@@ -3250,6 +4028,15 @@ const SCENE_LAYOUT = {
           }
           if (gameObject.getData('isCat')) {
             gameObject.setData('homeX', dragX);
+          }
+          if (this.matrixSavedProps) {
+            Object.keys(this.matrixSavedProps).forEach(k => {
+              const sv = this.matrixSavedProps[k];
+              if (sv && sv.sp === gameObject) {
+                sv.x = dragX;
+                sv.y = dragY;
+              }
+            });
           }
         });
 
@@ -3383,7 +4170,8 @@ const SCENE_LAYOUT = {
           'papaEduard', 'mamaLiliya', 'katya', 'rahim', 'malik',
           'varya', 'nastya', 'vlad', 'grisha', 'danil',
           'podrugaDasha', 'podrugaNastya', 'bratMaks', 'olyaMaksa', 'evgeniya',
-          'cropCircle', 'crashedUfo'
+          'cropCircle', 'crashedUfo', 'matrixLaptop', 'matrixRouter',
+          'glitchSign', 'glitchCarp', 'glitchChyupep'
         ];
         const lines = keys.map(k => {
           const def = SCENE_LAYOUT[k];
@@ -4157,10 +4945,12 @@ const SCENE_LAYOUT = {
 
         fishSprite.play(animKey);
         this.registerEditable(fishSprite, 'pondFish', fishH);
+        this.matrixFishSprite = fishSprite;
 
         fishSprite.on('pointerdown', (p, lx, ly, ev) => {
           ev.stopPropagation();
           if (isUiBlocked() || this.editorMode) return;
+          if (this.handleMatrixAnomalyClick('pondFish')) return;
           playTone(580, 0.09, 'sine');
           showDialogue('🐟', 'Зимний карась', 'Буль-буль! Вода подо льдом прохладная, но за вас с Ариной я рад!');
         });
@@ -4204,6 +4994,7 @@ const SCENE_LAYOUT = {
             loop: true,
             callback: () => {
               if (this.editorMode) return;
+              if (this.matrixState && this.matrixState.stage === 1 && sprite === this.npcRefs.chyupep && !this.matrixState.fixedSet.has('chyupep')) return;
               const baseHome = sprite.getData('homeX');
               const targetX = goingRight ? baseHome + 34 : baseHome;
               sprite.setFlipX(!goingRight);
@@ -4242,6 +5033,7 @@ const SCENE_LAYOUT = {
             this.breakAbductionBeam();
             return;
           }
+          if (this.handleMatrixAnomalyClick('chyupep')) return;
           playTone(740, 0.09);
           recordNpcTalk('chyupep');
           this.spawnHearts(chyupep.x, chyupep.y - 36);
@@ -4330,7 +5122,7 @@ const SCENE_LAYOUT = {
           .setScale((this.H * SCENE_LAYOUT.snowman.size) / propH)
           .setDepth(smY)
           .setInteractive({ useHandCursor: true });
-        this.tweens.add({
+        this.snowmanTween = this.tweens.add({
           targets: snowman,
           angle: { from: -3.2, to: 3.2 },
           duration: 1300,
@@ -4344,6 +5136,7 @@ const SCENE_LAYOUT = {
         snowman.on('pointerdown', (p, lx, ly, ev) => {
           ev.stopPropagation();
           if (isUiBlocked() || this.editorMode) return;
+          if (this.handleMatrixAnomalyClick('snowman')) return;
           playTone(620, 0.08);
           this.tweens.add({ targets: snowman, y: snowman.y - 12, duration: 140, yoyo: true });
           showDialogue('⛄', 'Снеговик Семён', 'Привет, Арина! Я стою у забора и приветствую всех на нижней аллее!');
@@ -4432,9 +5225,11 @@ const SCENE_LAYOUT = {
         ];
         zones.forEach(z => {
           const zone = this.add.zone(z.x * this.W, z.y * this.H, z.w, z.h).setInteractive({ useHandCursor: true }).setDepth(10);
+          if (z.name.includes('Шестёрочка')) this.matrixShopZone = { zone, x: z.x * this.W, y: z.y * this.H };
           zone.on('pointerdown', (p, lx, ly, ev) => {
             ev.stopPropagation();
             if (isUiBlocked() || this.editorMode) return;
+            if (z.name.includes('Шестёрочка') && this.handleMatrixAnomalyClick('shop')) return;
             playTone(480, 0.06);
             showDialogue(z.ico, z.name, z.msg);
           });
@@ -4657,7 +5452,7 @@ const SCENE_LAYOUT = {
         this.time.addEvent({
           delay: 60000,
           loop: true,
-          callback: () => { if (!this.ufoState) this.applyDynamicAtmosphere(); }
+          callback: () => { if (!this.ufoState && !this.matrixState) this.applyDynamicAtmosphere(); }
         });
       }
 
@@ -4854,11 +5649,15 @@ const SCENE_LAYOUT = {
       }
 
       checkDailyEventTrigger() {
-        const alertBtn = document.getElementById('ufoAlertBtn');
-        if (!alertBtn) return;
-        const shouldShow = isUfoEventDay() && !playerMeta.ufoDefeated && !this.ufoState;
-        alertBtn.classList.toggle('active', shouldShow);
-        document.body.classList.toggle('ufo-alert-on', shouldShow);
+        const ufoBtn = document.getElementById('ufoAlertBtn');
+        const matBtn = document.getElementById('matrixAlertBtn');
+        const anyRunning = Boolean(this.ufoState || this.matrixState);
+        const showUfo = Boolean(!anyRunning && isUfoEventDay() && !playerMeta.ufoDefeated);
+        const showMatrix = Boolean(!anyRunning && !showUfo && isMatrixEventDay() && !playerMeta.matrixDefeated);
+        if (ufoBtn) ufoBtn.classList.toggle('active', showUfo);
+        if (matBtn) matBtn.classList.toggle('active', showMatrix);
+        document.body.classList.toggle('ufo-alert-on', showUfo);
+        document.body.classList.toggle('matrix-alert-on', showMatrix);
       }
 
       getUfoBaseTexture() {
@@ -5011,7 +5810,12 @@ const SCENE_LAYOUT = {
       }
 
       startUfoInvasionEvent(isReplay = false) {
-        if (this.ufoState) return;
+        if (this.ufoState || this.matrixState) {
+          if (this.matrixState) showToast('🟩 Сначала заверши ивент «Сбой в Матрице»!');
+          return;
+        }
+        document.getElementById('matrixAlertBtn').classList.remove('active');
+        document.body.classList.remove('matrix-alert-on');
         document.getElementById('ufoAlertBtn').classList.remove('active');
         document.body.classList.remove('ufo-alert-on');
         document.body.classList.add('ufo-battle');
@@ -5626,6 +6430,7 @@ const SCENE_LAYOUT = {
             checkAndUnlockBadges();
             this.syncUfoAftermathVisibility();
             this.applyDynamicAtmosphere();
+            this.checkDailyEventTrigger();
 
             const cam = this.cameras.main;
             cam.startFollow(this.boy, true, 0.08, 0.08);
@@ -5832,6 +6637,1225 @@ const SCENE_LAYOUT = {
         }
       }
 
+
+      // =========================================================
+      // 15. ГЛОБАЛЬНЫЙ ИВЕНТ 21 ДЕКАБРЯ: «СБОЙ В МАТРИЦЕ» (v6)
+      // =========================================================
+      ensureMatrixFallbackTexturesAndAnims() {
+        if (!this.hasMatrixBoss) {
+          const g = this.make.graphics({ add: false });
+          g.fillStyle(0x1f2937, 1); g.fillRoundedRect(10, 14, 76, 64, 10);
+          g.lineStyle(4, 0xef4444, 1); g.strokeRoundedRect(10, 14, 76, 64, 10);
+          g.fillStyle(0xef4444, 1); g.fillRect(28, 36, 12, 10); g.fillRect(56, 36, 12, 10);
+          g.generateTexture('mboss_red_fb', 96, 92); g.destroy();
+
+          const g2 = this.make.graphics({ add: false });
+          g2.fillStyle(0x1f2937, 1); g2.fillRoundedRect(10, 14, 76, 64, 10);
+          g2.lineStyle(4, 0x10b981, 1); g2.strokeRoundedRect(10, 14, 76, 64, 10);
+          g2.fillStyle(0x34d399, 1); g2.fillCircle(34, 42, 6); g2.fillCircle(62, 42, 6);
+          g2.generateTexture('mboss_green_fb', 96, 92); g2.destroy();
+        }
+        if (!this.hasMatrixTrojan) {
+          const g = this.make.graphics({ add: false });
+          g.fillStyle(0x334155, 1); g.fillCircle(26, 26, 16);
+          g.fillStyle(0x22d3ee, 1); g.fillRect(16, 20, 20, 12);
+          g.generateTexture('mtrojan_fb', 52, 52); g.destroy();
+        }
+        if (!this.hasMatrixLaptop) {
+          const g = this.make.graphics({ add: false });
+          g.fillStyle(0x78350f, 1); g.fillRoundedRect(8, 36, 48, 22, 6);
+          g.fillStyle(0x1e293b, 1); g.fillRect(14, 10, 36, 26);
+          g.fillStyle(0x10b981, 1); g.fillRect(18, 14, 28, 18);
+          g.generateTexture('mlaptop_fb', 64, 64); g.destroy();
+        }
+        if (!this.hasMatrixRouter) {
+          const g = this.make.graphics({ add: false });
+          g.fillStyle(0x334155, 1); g.fillRoundedRect(8, 28, 48, 24, 6);
+          g.fillStyle(0x22d3ee, 1); g.fillRect(16, 8, 4, 20); g.fillRect(30, 4, 4, 24); g.fillRect(44, 8, 4, 20);
+          g.generateTexture('mrouter_fb', 64, 58); g.destroy();
+        }
+        if (!this.hasMatrixGlitchSign) {
+          const g = this.make.graphics({ add: false });
+          g.fillStyle(0xd946ef, 1); g.fillRect(0, 0, 64, 44);
+          g.fillStyle(0x0f172a, 1); g.fillRect(0, 0, 16, 22); g.fillRect(32, 0, 16, 22); g.fillRect(16, 22, 16, 22); g.fillRect(48, 22, 16, 22);
+          g.lineStyle(4, 0xfbbf24, 1); g.strokeRect(2, 2, 60, 40);
+          g.generateTexture('mgsign_fb', 64, 44); g.destroy();
+        }
+
+        if (this.hasMatrixBoss && !this.anims.exists('mboss_shield')) {
+          this.anims.create({
+            key: 'mboss_shield',
+            frames: [{ key: 'mboss_0_0' }, { key: 'mboss_0_1' }, { key: 'mboss_0_2' }, { key: 'mboss_0_3' }],
+            frameRate: 6.5, repeat: -1
+          });
+        }
+        if (this.hasMatrixTrojan && !this.anims.exists('mtrojan_fly')) {
+          this.anims.create({
+            key: 'mtrojan_fly',
+            frames: [{ key: 'mtrojan_0_0' }, { key: 'mtrojan_0_1' }, { key: 'mtrojan_1_0' }, { key: 'mtrojan_0_1' }],
+            frameRate: 8, repeat: -1
+          });
+        }
+        if (this.hasMatrixLaptop && !this.anims.exists('mlaptop_idle')) {
+          this.anims.create({
+            key: 'mlaptop_idle',
+            frames: [
+              { key: 'mlaptop_0_0', duration: 900 },
+              { key: 'mlaptop_0_1', duration: 420 },
+              { key: 'mlaptop_1_0', duration: 520 },
+              { key: 'mlaptop_1_1', duration: 380 }
+            ],
+            repeat: -1
+          });
+        }
+        if (this.hasMatrixRouter && !this.anims.exists('mrouter_glitch')) {
+          this.anims.create({
+            key: 'mrouter_glitch',
+            frames: [{ key: 'mrouter_0_0' }, { key: 'mrouter_0_1' }, { key: 'mrouter_1_0' }],
+            frameRate: 6, repeat: -1
+          });
+        }
+        if (this.hasMatrixGlitchSign && !this.anims.exists('mgsign_glitch')) {
+          this.anims.create({
+            key: 'mgsign_glitch',
+            frames: [
+              { key: 'mgsign_0_0', duration: 420 },
+              { key: 'mgsign_0_1', duration: 360 },
+              { key: 'mgsign_1_0', duration: 280 },
+              { key: 'mgsign_1_1', duration: 340 }
+            ],
+            repeat: -1
+          });
+        }
+        if (this.hasMatrixGlitchCarp && !this.anims.exists('mgcarp_glitch')) {
+          this.anims.create({
+            key: 'mgcarp_glitch',
+            frames: [
+              { key: 'mgcarp_0_0', duration: 360 },
+              { key: 'mgcarp_0_1', duration: 260 },
+              { key: 'mgcarp_1_0', duration: 340 },
+              { key: 'mgcarp_1_1', duration: 320 }
+            ],
+            repeat: -1
+          });
+        }
+        if (this.hasMatrixGlitchChyupep && !this.anims.exists('mgchyupep_glitch')) {
+          this.anims.create({
+            key: 'mgchyupep_glitch',
+            frames: [
+              { key: 'mgchyupep_0_0', duration: 280 },
+              { key: 'mgchyupep_0_1', duration: 220 },
+              { key: 'mgchyupep_1_0', duration: 260 },
+              { key: 'mgchyupep_1_1', duration: 240 }
+            ],
+            repeat: -1
+          });
+        }
+      }
+
+      createMatrixAftermathProps() {
+        const lapTex = this.hasMatrixLaptop ? 'mlaptop_0_0' : 'mlaptop_fb';
+        const lapH = this.textures.get(lapTex).getSourceImage().height;
+        const lCfg = SCENE_LAYOUT.matrixLaptop;
+        const laptop = this.add.sprite(lCfg.x * this.W, lCfg.y * this.H, lapTex)
+          .setOrigin(
+            this.matrixLaptopMetrics ? this.matrixLaptopMetrics.originX : 0.5,
+            this.matrixLaptopMetrics ? this.matrixLaptopMetrics.originY : 0.92
+          )
+          .setScale((this.H * lCfg.size) / lapH)
+          .setDepth(lCfg.y * this.H)
+          .setInteractive({ useHandCursor: true });
+        if (this.hasMatrixLaptop) laptop.play('mlaptop_idle');
+        this.registerEditable(laptop, 'matrixLaptop', lapH);
+
+        laptop.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          playSfx('matrix_fix');
+          modalTitle.textContent = '🛡️ Ноутбук-антивирус долины';
+          modalBody.innerHTML = `
+            <div class="matrix-term">
+              <div style="font-size:17px;font-weight:900;color:#6ee7b7;margin-bottom:8px;">✅ Система долины защищена</div>
+              <div style="font-size:14.5px;line-height:1.55;color:#ecfeff;">
+                • Глитчи и шахматка на «Шестёрочке»: <b>Починены ✅</b><br>
+                • Чюпеп и кибер-карась: <b>В норме 🐱🐟</b><br>
+                • Роутер Зип-Зопа: <b>Стабильный зелёный сигнал 📡</b>
+              </div>
+              <div style="text-align:center;margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button class="rpg-btn green" id="replayMatrixBtn">🔁 Переиграть «Сбой в Матрице»</button>
+                <button class="rpg-btn" onclick="closeModal()">Закрыть</button>
+              </div>
+            </div>
+          `;
+          modalOverlay.classList.add('open');
+          syncSceneInputLock();
+          document.getElementById('replayMatrixBtn').onclick = () => {
+            closeModal();
+            this.startMatrixEvent(true);
+          };
+        });
+
+        const rTex = this.hasMatrixRouter ? 'mrouter_1_1' : 'mrouter_fb';
+        const rH = this.textures.get(rTex).getSourceImage().height;
+        const rCfg = SCENE_LAYOUT.matrixRouter;
+        const router = this.add.sprite(rCfg.x * this.W, rCfg.y * this.H, rTex)
+          .setOrigin(
+            this.matrixRouterMetrics ? this.matrixRouterMetrics.originX : 0.5,
+            this.matrixRouterMetrics ? this.matrixRouterMetrics.originY : 0.90
+          )
+          .setScale((this.H * rCfg.size) / rH)
+          .setDepth(rCfg.y * this.H)
+          .setInteractive({ useHandCursor: true });
+        this.registerEditable(router, 'matrixRouter', rH);
+
+        router.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          if (this.matrixState && ((this.matrixState.stage === 1 && this.matrixState.fixedCount >= 4) || this.matrixState.stage === 2)) {
+            this.openMatrixStage2Terminal();
+            return;
+          }
+          if (this.matrixState && this.matrixState.stage === 1) {
+            playSfx('matrix_shield');
+            showToast(`📡 Сначала почини все 4 сбоя! Осталось: ${4 - this.matrixState.fixedCount}`);
+            return;
+          }
+          playSfx('radio_beep');
+          showDialogue('📡', 'Роутер Зип-Зопа', 'Бзз-пик! После перезагрузки сигнал ровный и зелёный — больше никаких багов в долине!');
+        });
+
+        // Редактируемые глитч-спрайты фазы 1 (перемещение и масштаб в DEV-редакторе + экспорт)
+        const sTex = this.hasMatrixGlitchSign ? 'mgsign_0_0' : 'mgsign_fb';
+        const sBaseH = this.textures.get(sTex).getSourceImage().height;
+        const sCfg = SCENE_LAYOUT.glitchSign;
+        const smet = this.matrixGlitchSignMetrics;
+        const glitchSign = this.add.sprite(sCfg.x * this.W, sCfg.y * this.H, sTex)
+          .setOrigin(smet ? smet.originX : 0.5, smet ? smet.originY : 0.5)
+          .setScale((this.H * sCfg.size) / sBaseH)
+          .setDepth(9989)
+          .setInteractive({ useHandCursor: true });
+        if (this.hasMatrixGlitchSign) glitchSign.play('mgsign_glitch');
+        this.registerEditable(glitchSign, 'glitchSign', sBaseH);
+        glitchSign.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || this.editorMode) return;
+          if (this.matrixState && this.matrixState.stage === 1) this.handleMatrixAnomalyClick('shop');
+        });
+
+        let glitchCarp = null;
+        if (this.hasMatrixGlitchCarp) {
+          const cBaseH = this.textures.get('mgcarp_0_0').getSourceImage().height;
+          const cCfg = SCENE_LAYOUT.glitchCarp;
+          const cmet = this.matrixGlitchCarpMetrics;
+          glitchCarp = this.add.sprite(cCfg.x * this.W, cCfg.y * this.H, 'mgcarp_0_0')
+            .setOrigin(cmet ? cmet.originX : 0.5, cmet ? cmet.originY : 0.95)
+            .setScale((this.H * cCfg.size) / cBaseH)
+            .setDepth(9986)
+            .setInteractive({ useHandCursor: true });
+          glitchCarp.play('mgcarp_glitch');
+          this.registerEditable(glitchCarp, 'glitchCarp', cBaseH);
+          glitchCarp.on('pointerdown', (p, lx, ly, ev) => {
+            ev.stopPropagation();
+            if (isUiBlocked() || this.editorMode) return;
+            if (this.matrixState && this.matrixState.stage === 1) this.handleMatrixAnomalyClick('pondFish');
+          });
+        }
+
+        let glitchChyupep = null;
+        if (this.hasMatrixGlitchChyupep) {
+          const catBaseH = this.textures.get('mgchyupep_0_0').getSourceImage().height;
+          const catCfg = SCENE_LAYOUT.glitchChyupep;
+          const catMet = this.matrixGlitchChyupepMetrics;
+          glitchChyupep = this.add.sprite(catCfg.x * this.W, catCfg.y * this.H, 'mgchyupep_0_0')
+            .setOrigin(catMet ? catMet.originX : 0.5, catMet ? catMet.originY : 0.94)
+            .setScale((this.H * catCfg.size) / catBaseH)
+            .setDepth(9987)
+            .setInteractive({ useHandCursor: true });
+          glitchChyupep.play('mgchyupep_glitch');
+          this.registerEditable(glitchChyupep, 'glitchChyupep', catBaseH);
+          glitchChyupep.on('pointerdown', (p, lx, ly, ev) => {
+            ev.stopPropagation();
+            if (isUiBlocked() || this.editorMode) return;
+            if (this.matrixState && this.matrixState.stage === 1) this.handleMatrixAnomalyClick('chyupep');
+          });
+        }
+
+        this.matrixProps = { laptop, router, glitchSign, glitchCarp, glitchChyupep };
+        this.syncMatrixPropsVisibility();
+      }
+
+      showMatrixRouterBeacon(text = '📡 ЖМИ НА РОУТЕР!') {
+        if (this.matrixRouterAlertRing) { this.matrixRouterAlertRing.destroy(); this.matrixRouterAlertRing = null; }
+        if (this.matrixRouterAlertLabel) { this.matrixRouterAlertLabel.destroy(); this.matrixRouterAlertLabel = null; }
+        const r = this.matrixProps.router;
+        if (!r) return;
+        r.setVisible(true);
+        this.matrixRouterAlertRing = this.add.circle(r.x, r.y - 24, 52)
+          .setStrokeStyle(5, 0x22d3ee, 0.95)
+          .setDepth(9987);
+        this.tweens.add({ targets: this.matrixRouterAlertRing, scale: { from: 0.9, to: 1.28 }, alpha: { from: 1, to: 0.3 }, duration: 580, yoyo: true, repeat: -1 });
+        this.matrixRouterAlertLabel = this.add.text(r.x, r.y - Math.max(82, r.displayHeight + 28), text, {
+          fontFamily: '"Trebuchet MS", "Segoe UI", sans-serif',
+          fontSize: '19px',
+          fontStyle: 'bold',
+          color: '#fef08a',
+          backgroundColor: '#042f2e',
+          stroke: '#02140f',
+          strokeThickness: 4,
+          padding: { x: 12, y: 6 }
+        }).setOrigin(0.5).setDepth(9995).setInteractive({ useHandCursor: true });
+        this.tweens.add({
+          targets: this.matrixRouterAlertLabel,
+          y: this.matrixRouterAlertLabel.y - 8,
+          duration: 560,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut'
+        });
+        this.matrixRouterAlertLabel.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (this.matrixState && (this.matrixState.stage === 1 || this.matrixState.stage === 2)) {
+            this.openMatrixStage2Terminal();
+          }
+        });
+      }
+
+      syncMatrixPropsVisibility() {
+        const showCompleted = Boolean(playerMeta.matrixDefeated || this.devForceShowMatrixProps);
+        const showRouter = Boolean(showCompleted || (this.matrixState && this.matrixState.stage >= 1));
+        const inStage1 = Boolean(this.matrixState && this.matrixState.stage === 1);
+        const fixedSet = this.matrixState && this.matrixState.fixedSet ? this.matrixState.fixedSet : null;
+
+        if (this.matrixProps.laptop) this.matrixProps.laptop.setVisible(showCompleted);
+        if (this.matrixProps.router) {
+          this.matrixProps.router.setVisible(showRouter);
+          if (this.matrixState && this.matrixState.stage >= 1 && this.matrixState.stage < 4) {
+            if (this.hasMatrixRouter && this.matrixProps.router.anims.currentAnim?.key !== 'mrouter_glitch') {
+              this.matrixProps.router.play('mrouter_glitch');
+            }
+          } else if (this.hasMatrixRouter) {
+            this.matrixProps.router.anims.stop();
+            this.matrixProps.router.setTexture('mrouter_1_1');
+          }
+        }
+
+        const showSign = Boolean(this.devForceShowGlitchProps || (inStage1 && (!fixedSet || !fixedSet.has('shop'))));
+        const showCarp = Boolean(this.devForceShowGlitchProps || (inStage1 && (!fixedSet || !fixedSet.has('pondFish'))));
+        const showCat  = Boolean(this.devForceShowGlitchProps || (inStage1 && (!fixedSet || !fixedSet.has('chyupep'))));
+
+        if (this.matrixProps.glitchSign) {
+          this.matrixProps.glitchSign.setVisible(showSign);
+          if (showSign && this.hasMatrixGlitchSign && this.matrixProps.glitchSign.anims.currentAnim?.key !== 'mgsign_glitch') {
+            this.matrixProps.glitchSign.play('mgsign_glitch');
+          }
+        }
+        if (this.matrixProps.glitchCarp) {
+          this.matrixProps.glitchCarp.setVisible(showCarp);
+          if (showCarp && this.hasMatrixGlitchCarp && this.matrixProps.glitchCarp.anims.currentAnim?.key !== 'mgcarp_glitch') {
+            this.matrixProps.glitchCarp.play('mgcarp_glitch');
+          }
+        }
+        if (this.matrixProps.glitchChyupep) {
+          this.matrixProps.glitchChyupep.setVisible(showCat);
+          if (showCat && this.hasMatrixGlitchChyupep && this.matrixProps.glitchChyupep.anims.currentAnim?.key !== 'mgchyupep_glitch') {
+            this.matrixProps.glitchChyupep.play('mgchyupep_glitch');
+          }
+        }
+
+        // Обычная рыба и Чюпеп: в фазе 1 прячутся под глитч-спрайт; при DEV-превью полупрозрачные для точной подгонки
+        if (this.matrixFishSprite && this.matrixFishSprite.active) {
+          const carpActive = Boolean(inStage1 && (!fixedSet || !fixedSet.has('pondFish')) && this.matrixProps.glitchCarp);
+          this.matrixFishSprite.setVisible(!carpActive);
+          this.matrixFishSprite.setAlpha(this.devForceShowGlitchProps && !inStage1 ? 0.42 : 1);
+        }
+        if (this.npcRefs.chyupep && this.npcRefs.chyupep.active) {
+          const catActive = Boolean(inStage1 && (!fixedSet || !fixedSet.has('chyupep')) && this.matrixProps.glitchChyupep);
+          this.npcRefs.chyupep.setVisible(!catActive);
+          this.npcRefs.chyupep.setAlpha(this.devForceShowGlitchProps && !inStage1 ? 0.42 : 1);
+        }
+      }
+
+      updateMatrixHud(title, counter, pct, hint, leftTxt = '', rightTxt = '') {
+        const hud = document.getElementById('matrixHud');
+        if (!hud) return;
+        hud.classList.add('active');
+        document.getElementById('matrixStageTitle').textContent = title;
+        document.getElementById('matrixCounterText').textContent = counter;
+        document.getElementById('matrixBarFill').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+        document.getElementById('matrixStageHint').textContent = hint;
+        document.getElementById('matrixStatusLeft').textContent = leftTxt;
+        document.getElementById('matrixStatusRight').textContent = rightTxt;
+      }
+
+      clearMatrixGlitchOverlays() {
+        ['glitchSign', 'glitchCarp', 'glitchChyupep'].forEach(k => {
+          const sp = this.matrixProps[k];
+          if (sp && sp.active) sp.setVisible(Boolean(this.devForceShowGlitchProps));
+        });
+        if (this.snowmanFlickerTimer) {
+          this.snowmanFlickerTimer.remove();
+          this.snowmanFlickerTimer = null;
+        }
+      }
+
+      stopMatrixUiTimers() {
+        if (this.matrixRebootAnimTimer) { clearInterval(this.matrixRebootAnimTimer); this.matrixRebootAnimTimer = null; }
+        if (this.matrixTileAnimTimer) { clearInterval(this.matrixTileAnimTimer); this.matrixTileAnimTimer = null; }
+      }
+
+      clearMatrixActiveObjects() {
+        this.stopMatrixUiTimers();
+        this.clearMatrixGlitchOverlays();
+        this.restoreGlitchedWorldProps();
+        this.matrixPortals.forEach(p => { if (p.ring) p.ring.destroy(); if (p.gfx) p.gfx.destroy(); });
+        this.matrixPortals = [];
+        this.matrixTrojans.forEach(t => { if (t.sprite) t.sprite.destroy(); if (t.gfx) t.gfx.destroy(); });
+        this.matrixTrojans = [];
+        if (this.matrixBoss) { this.matrixBoss.destroy(); this.matrixBoss = null; }
+        if (this.matrixGfx) { this.matrixGfx.destroy(); this.matrixGfx = null; }
+        if (this.matrixRouterAlertRing) { this.matrixRouterAlertRing.destroy(); this.matrixRouterAlertRing = null; }
+        if (this.matrixRouterAlertLabel) { this.matrixRouterAlertLabel.destroy(); this.matrixRouterAlertLabel = null; }
+        if (this.matrixBossTimer) { this.matrixBossTimer.remove(); this.matrixBossTimer = null; }
+        if (this.matrixTrojanTimer) { this.matrixTrojanTimer.remove(); this.matrixTrojanTimer = null; }
+        if (this.matrixBossHitTimer) { this.matrixBossHitTimer.remove(); this.matrixBossHitTimer = null; }
+        if (this.matrixBossTintTimer) { this.matrixBossTintTimer.remove(); this.matrixBossTintTimer = null; }
+
+        document.getElementById('matrixHud').classList.remove('active');
+        document.getElementById('matrixRebootWrap').classList.remove('active');
+        document.body.classList.remove('matrix-event');
+        if (window.matrixRain) window.matrixRain.stop();
+      }
+
+      restoreGlitchedWorldProps() {
+        Object.keys(this.matrixSavedProps).forEach(k => {
+          const saved = this.matrixSavedProps[k];
+          if (saved && saved.sp && saved.sp.active) {
+            saved.sp.setScale(saved.sx, saved.sy);
+            saved.sp.setAngle(saved.angle);
+            saved.sp.setFlipY(saved.flipY);
+            saved.sp.setVisible(saved.visible);
+            saved.sp.setAlpha(1);
+            saved.sp.clearTint();
+            saved.sp.x = saved.x;
+            saved.sp.y = saved.y;
+          }
+          if (k === 'snowman' && this.snowmanTween && this.snowmanTween.isPaused()) {
+            this.snowmanTween.resume();
+          }
+        });
+        this.matrixSavedProps = {};
+      }
+
+      startMatrixEvent(isReplay = false) {
+        if (this.matrixState || this.ufoState) {
+          if (this.ufoState) showToast('👽 Сначала заверши ивент вторжения НЛО!');
+          return;
+        }
+        document.getElementById('ufoAlertBtn').classList.remove('active');
+        document.body.classList.remove('ufo-alert-on');
+        document.getElementById('matrixAlertBtn').classList.remove('active');
+        document.body.classList.remove('matrix-alert-on');
+        document.body.classList.add('matrix-event');
+        if (this.editorMode) this.toggleEditorMode();
+        if (this.devForceShowGlitchProps) {
+          this.devForceShowGlitchProps = false;
+          this.syncMatrixPropsVisibility();
+        }
+
+        this.matrixState = {
+          stage: 1,
+          isReplay,
+          fixedSet: new Set(),
+          fixedCount: 0,
+          anomalies: ['snowman', 'pondFish', 'shop', 'chyupep'],
+          bossHp: 10,
+          bossMaxHp: 10,
+          bossPortalIdx: 0,
+          bossShieldOn: false,
+          bossCanClick: false
+        };
+
+        playSfx('matrix_start');
+        startMatrixBgm();
+        triggerMatrixFlash('glitch', 460);
+        if (window.matrixRain) window.matrixRain.start();
+
+        // Умеренное бирюзовое затемнение: вся долина читается, а неон и следы Матрицы чётко выделяются
+        if (this.skyOverlay) {
+          this.skyOverlay.setFillStyle(0x042f2e, 0.08);
+          this.tweens.add({ targets: this.skyOverlay, fillAlpha: 0.28, duration: 500 });
+        }
+        if (this.snowEmitter1) this.snowEmitter1.timeScale = 0.3;
+        if (this.snowEmitter2) this.snowEmitter2.timeScale = 0.3;
+
+        const cam = this.cameras.main;
+        const fitZoom = Math.max(this.scale.width / this.W, this.scale.height / this.H);
+        cam.stopFollow();
+        cam.pan(this.W * 0.5, this.H * 0.5, 850, 'Sine.easeInOut');
+        cam.zoomTo(fitZoom, 850, 'Sine.easeInOut');
+        cam.shake(320, 0.005);
+
+        this.syncMatrixPropsVisibility();
+        this.beginMatrixStage1();
+      }
+
+      beginMatrixStage1() {
+        if (!this.matrixState) return;
+        this.matrixState.stage = 1;
+        this.matrixState.fixedSet = new Set();
+        this.matrixState.fixedCount = 0;
+
+        const saveProp = (key, sp) => {
+          if (!sp || !sp.active || this.matrixSavedProps[key]) return;
+          this.matrixSavedProps[key] = {
+            sp,
+            sx: sp.scaleX,
+            sy: sp.scaleY,
+            angle: sp.angle,
+            flipY: sp.flipY,
+            visible: sp.visible,
+            x: sp.x,
+            y: sp.y
+          };
+        };
+
+        // 1) Снеговик Семён — переворачивается вверх ногами + лёгкое бирюзовое мерцание
+        const sm = this.npcRefs.snowman;
+        if (sm) {
+          saveProp('snowman', sm);
+          if (this.snowmanTween) this.snowmanTween.pause();
+          sm.setAngle(0);
+          sm.setFlipY(true);
+          let alt = false;
+          this.snowmanFlickerTimer = this.time.addEvent({
+            delay: 260,
+            loop: true,
+            callback: () => {
+              if (!sm.active || !this.matrixState || this.matrixState.fixedSet.has('snowman')) return;
+              alt = !alt;
+              if (alt) sm.setTint(0x67e8f9); else sm.clearTint();
+            }
+          });
+        }
+
+        // 2) Рыба в пруду — показываем редактируемого кибер-карася
+        const fish = this.matrixFishSprite;
+        if (fish) {
+          saveProp('pondFish', fish);
+          if (!this.matrixProps.glitchCarp) fish.setTint(0x34d399);
+        }
+
+        // 4) Чюпеп — показываем редактируемого зависшего Чюпепа
+        const ch = this.npcRefs.chyupep;
+        if (ch) {
+          saveProp('chyupep', ch);
+          if (!this.matrixProps.glitchChyupep) ch.setTint(0x22d3ee);
+        }
+
+        this.syncMatrixPropsVisibility();
+
+        this.updateMatrixHud(
+          '🟩 [1/3] Найди 4 сбоя в долине!',
+          '0 / 4',
+          0,
+          'Найди и кликни по 4 сбоям в долине, чтобы вернуть всё в норму!',
+          'Источник: роутер Зип-Зопа',
+          'Осталось: 4'
+        );
+
+        showDialogue(
+          '👽',
+          'Пришелец Зип-Зоп',
+          'Упс… Я воткнул космический роутер в розетку долины — всё пошло наперекосяк! Найди и почини 4 сбоя, а потом жми на роутер!',
+          11000
+        );
+      }
+
+      handleMatrixAnomalyClick(key) {
+        if (!this.matrixState || this.matrixState.stage !== 1) return false;
+        if (!this.matrixState.anomalies.includes(key)) return false;
+        if (this.matrixState.fixedSet.has(key)) return false;
+
+        this.matrixState.fixedSet.add(key);
+        this.matrixState.fixedCount = this.matrixState.fixedSet.size;
+        playSfx('matrix_fix');
+
+        const propMap = { shop: 'glitchSign', pondFish: 'glitchCarp', chyupep: 'glitchChyupep' };
+        const overlaySp = propMap[key] ? this.matrixProps[propMap[key]] : null;
+        if (overlaySp && overlaySp.active) {
+          this.spawnSparkleBurst(overlaySp.x, overlaySp.y - 14, [0x22d3ee, 0x10b981, 0xfbbf24, 0xffffff], 28);
+          overlaySp.setVisible(false);
+        }
+
+        if (key === 'snowman' && this.snowmanFlickerTimer) {
+          this.snowmanFlickerTimer.remove();
+          this.snowmanFlickerTimer = null;
+        }
+
+        const saved = this.matrixSavedProps[key];
+        if (saved && saved.sp && saved.sp.active) {
+          saved.sp.setScale(saved.sx, saved.sy);
+          saved.sp.setAngle(saved.angle);
+          saved.sp.setFlipY(saved.flipY);
+          saved.sp.setVisible(saved.visible);
+          saved.sp.setAlpha(1);
+          saved.sp.clearTint();
+          saved.sp.x = saved.x;
+          saved.sp.y = saved.y;
+          if (!overlaySp) this.spawnSparkleBurst(saved.sp.x, saved.sp.y - 20, [0x22d3ee, 0x10b981, 0xffffff], 26);
+          delete this.matrixSavedProps[key];
+        }
+        if (key === 'snowman' && this.snowmanTween && this.snowmanTween.isPaused()) {
+          this.snowmanTween.resume();
+        }
+        if (key === 'chyupep' && this.npcRefs.chyupep) {
+          this.spawnHearts(this.npcRefs.chyupep.x, this.npcRefs.chyupep.y - 36);
+        }
+        this.syncMatrixPropsVisibility();
+
+        const ruDoneMsg = {
+          snowman: 'Снеговик Семён снова на ногах',
+          pondFish: 'Карась пришёл в себя',
+          shop: 'Вывеска «Шестёрочки» восстановлена',
+          chyupep: 'Чюпеп отвис'
+        };
+        const fixed = this.matrixState.fixedCount;
+        if (fixed < 4) {
+          this.updateMatrixHud(
+            '🟩 [1/3] Найди 4 сбоя в долине!',
+            `${fixed} / 4`,
+            (fixed / 4) * 100,
+            'Отлично! Почини оставшиеся сбои в долине!',
+            `Починено: ${fixed} из 4`,
+            `Осталось: ${4 - fixed}`
+          );
+          showToast(`✅ ${ruDoneMsg[key] || 'Сбой устранён'}! (${fixed} / 4)`);
+        } else {
+          this.clearMatrixGlitchOverlays();
+          this.restoreGlitchedWorldProps();
+          this.showMatrixRouterBeacon('📡 ЖМИ НА РОУТЕР!');
+          this.updateMatrixHud(
+            '📡 [1/3] Перезапусти роутер!',
+            '4 / 4',
+            100,
+            'Все 4 сбоя починены! Кликни по искрящему роутеру возле разбитого НЛО!',
+            'Терминал готов к запуску',
+            '📡 Жми на роутер!'
+          );
+          showToast('📡 Все 4 сбоя починены! Жми на роутер возле НЛО!');
+        }
+        return true;
+      }
+
+      openMatrixStage2Terminal() {
+        if (!this.matrixState) return;
+        this.matrixState.stage = 2;
+        if (this.matrixRouterAlertRing) { this.matrixRouterAlertRing.destroy(); this.matrixRouterAlertRing = null; }
+        if (this.matrixRouterAlertLabel) { this.matrixRouterAlertLabel.destroy(); this.matrixRouterAlertLabel = null; }
+
+        playSfx('matrix_fix');
+        this.updateMatrixHud(
+          '💻 [2/3] Консоль антивируса',
+          'Очистка файлов',
+          50,
+          'Поймай 6 вирусов (красный жук и чип), не трогай папки и щит с лапкой!',
+          'Шаг 1 из 2',
+          ''
+        );
+
+        const bugImg = matrixPillUrls.bug ? `<img src="${matrixPillUrls.bug}" alt="Жук" />` : '🐛';
+        const chipImg = matrixPillUrls.chip ? `<img src="${matrixPillUrls.chip}" alt="Чип" />` : '💀';
+        const folderImg = matrixPillUrls.folder ? `<img src="${matrixPillUrls.folder}" alt="Папка" />` : '📁';
+        const pawImg = matrixPillUrls.paw ? `<img src="${matrixPillUrls.paw}" alt="Щит" />` : '🐾';
+
+        modalTitle.textContent = '🟩 [2/3] Терминал антивируса';
+        modalBody.innerHTML = `
+          <div class="matrix-term" id="matrixTermBox">
+            <div class="matrix-legend">
+              <div class="matrix-legend-grp" style="color:#fca5a5;"><span>Лови:</span>${bugImg}${chipImg}</div>
+              <div class="matrix-legend-grp" style="color:#6ee7b7;"><span>Не трогай:</span>${folderImg}${pawImg}</div>
+            </div>
+            <div class="matrix-stream-box" id="matrixStreamBox"></div>
+            <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;gap:8px;flex-wrap:wrap;">
+              <span id="mVirusCnt" style="color:#6ee7b7;">Удалено вирусов: 0 / 6</span>
+              <span id="mVirusMsg" style="color:#fde047;">Лови жуков и битые чипы!</span>
+            </div>
+          </div>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+
+        const box = document.getElementById('matrixStreamBox');
+        const cntEl = document.getElementById('mVirusCnt');
+        const msgEl = document.getElementById('mVirusMsg');
+        const termEl = document.getElementById('matrixTermBox');
+        const virusPool = [
+          { icon: bugImg,  txt: 'BUG_404' },
+          { icon: chipImg, txt: 'CRACK_CPU' },
+          { icon: bugImg,  txt: 'NULL_CAT' },
+          { icon: chipImg, txt: 'ERR_SNOW' },
+          { icon: bugImg,  txt: 'MEM_LEAK' }
+        ];
+        const safePool = [
+          { icon: folderImg, txt: 'АРИНА ❤️' },
+          { icon: pawImg,    txt: 'ЧЮПЕП_ОК' },
+          { icon: pawImg,    txt: 'СОНЯ_МУР' },
+          { icon: folderImg, txt: 'ПОДАРКИ' }
+        ];
+        let cleared = 0;
+        let stopped = false;
+
+        const spawnCodePill = () => {
+          if (stopped || !box) return;
+          const isVirus = Math.random() < 0.62;
+          const item = isVirus
+            ? virusPool[Math.floor(Math.random() * virusPool.length)]
+            : safePool[Math.floor(Math.random() * safePool.length)];
+          const lane = Math.floor(Math.random() * 3);
+          const leftPct = [20, 50, 80][lane];
+          const el = document.createElement('div');
+          el.className = 'code-pill ' + (isVirus ? 'virus' : 'safe');
+          el.innerHTML = `${item.icon}<span>${item.txt}</span>`;
+          el.style.left = leftPct + '%';
+          el.style.top = '-52px';
+          el.style.transition = 'top 4.6s linear';
+          box.appendChild(el);
+          requestAnimationFrame(() => { el.style.top = '286px'; });
+
+          el.onclick = () => {
+            if (stopped) return;
+            el.remove();
+            if (isVirus) {
+              cleared++;
+              playSfx('matrix_fix');
+              if (cntEl) cntEl.textContent = `Удалено вирусов: ${cleared} / 6`;
+              if (msgEl) { msgEl.textContent = 'Отлично! Вирус удалён!'; msgEl.style.color = '#6ee7b7'; }
+              if (cleared >= 6) {
+                stopped = true;
+                clearInterval(iv);
+                activeCleanup = null;
+                setTimeout(() => this.renderMatrix3x3Puzzle(), 320);
+              }
+            } else {
+              cleared = Math.max(0, cleared - 1);
+              playSfx('matrix_glitch');
+              if (termEl) {
+                termEl.classList.remove('term-shake');
+                void termEl.offsetWidth;
+                termEl.classList.add('term-shake');
+              }
+              if (cntEl) cntEl.textContent = `Удалено вирусов: ${cleared} / 6`;
+              if (msgEl) { msgEl.textContent = 'Ой! Это хороший файл (-1)!'; msgEl.style.color = '#fca5a5'; }
+            }
+          };
+          setTimeout(() => { if (el.parentNode) el.remove(); }, 4800);
+        };
+
+        spawnCodePill();
+        const iv = setInterval(spawnCodePill, 780);
+        activeCleanup = () => { stopped = true; clearInterval(iv); };
+      }
+
+      renderMatrix3x3Puzzle() {
+        const term = document.getElementById('matrixTermBox');
+        if (!term) return;
+        if (this.matrixTileAnimTimer) { clearInterval(this.matrixTileAnimTimer); this.matrixTileAnimTimer = null; }
+
+        const hasTileArt = Boolean(matrixTileUrls.err0 && matrixTileUrls.ok0);
+
+        const applyToggle = (arr, idx) => {
+          const r = Math.floor(idx / 3), c = idx % 3;
+          [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dr, dc]) => {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
+              arr[nr * 3 + nc] = !arr[nr * 3 + nc];
+            }
+          });
+        };
+
+        // Гарантированно решаемая раскладка: стартуем от всех true и делаем 3 случайных клика
+        const initState = Array(9).fill(true);
+        const picks = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5).slice(0, 3);
+        picks.forEach(p => applyToggle(initState, p));
+        if (initState.every(Boolean)) applyToggle(initState, 4);
+
+        let grid = [...initState];
+        let solved = false;
+        let pulsePhase = false;
+
+        this.updateMatrixHud(
+          '🔐 [2/3] Матрица замков 3×3',
+          'Защита',
+          75,
+          'Переключи все 9 плиток в зелёный щит! Клик меняет клетку и соседей по кресту.',
+          'Шаг 2 из 2',
+          ''
+        );
+
+        const paintTile = (btn, on, forceGold = false) => {
+          if (hasTileArt) {
+            if (on) {
+              btn.className = 'm-switch';
+              btn.innerHTML = `<img src="${forceGold ? matrixTileUrls.ok1 : matrixTileUrls.ok0}" alt="OK" />`;
+            } else {
+              btn.className = 'm-switch';
+              btn.innerHTML = `<img src="${pulsePhase ? matrixTileUrls.err1 : matrixTileUrls.err0}" alt="ERR" />`;
+            }
+          } else {
+            btn.className = 'm-switch ' + (on ? 'fb-on' : 'fb-off');
+            btn.textContent = on ? 'OK' : 'ERR';
+          }
+        };
+
+        const draw = (forceGold = false) => {
+          term.innerHTML = `
+            <div style="font-size:15px;font-weight:800;color:#67e8f9;text-align:center;line-height:1.35;">
+              Шаг 2 из 2: Включи ВСЕ 9 плиток в <b style="color:#6ee7b7;">ЗЕЛЁНЫЙ ЩИТ</b>!<br>
+              <span style="font-size:13px;color:#cbd5e1;font-weight:700;">Клик переключает плитку и её соседей по кресту.</span>
+            </div>
+            <div class="matrix-grid" id="mSwitchGrid"></div>
+            <div style="display:flex;justify-content:center;gap:10px;margin-top:8px;">
+              <button class="rpg-btn" id="mResetGridBtn">↺ Сбросить плитки</button>
+            </div>
+          `;
+          const gEl = document.getElementById('mSwitchGrid');
+          grid.forEach((on, idx) => {
+            const b = document.createElement('button');
+            paintTile(b, on, forceGold);
+            b.onclick = () => {
+              if (solved) return;
+              applyToggle(grid, idx);
+              playSfx('matrix_fix');
+              if (grid.every(Boolean)) {
+                solved = true;
+                if (this.matrixTileAnimTimer) { clearInterval(this.matrixTileAnimTimer); this.matrixTileAnimTimer = null; }
+                draw(true);
+                playSfx('matrix_win');
+                this.updateMatrixHud('🟩 [3/3] Запуск патча!', '0 / 10', 100, 'Все плитки восстановлены!', 'Босс на подходе...', '');
+                if (this.matrixState) this.matrixState.stage = 3;
+                setTimeout(() => {
+                  closeModal();
+                  this.beginMatrixStage3Boss();
+                }, 650);
+              } else {
+                draw(false);
+              }
+            };
+            gEl.appendChild(b);
+          });
+          document.getElementById('mResetGridBtn').onclick = () => {
+            if (solved) return;
+            playSfx('radio_beep');
+            grid = [...initState];
+            draw(false);
+          };
+        };
+        draw(false);
+
+        if (hasTileArt) {
+          this.matrixTileAnimTimer = setInterval(() => {
+            if (solved || !document.getElementById('mSwitchGrid')) {
+              clearInterval(this.matrixTileAnimTimer);
+              this.matrixTileAnimTimer = null;
+              return;
+            }
+            pulsePhase = !pulsePhase;
+            const btns = document.querySelectorAll('#mSwitchGrid .m-switch');
+            grid.forEach((on, idx) => {
+              if (!on && btns[idx]) {
+                btns[idx].innerHTML = `<img src="${pulsePhase ? matrixTileUrls.err1 : matrixTileUrls.err0}" alt="ERR" />`;
+              }
+            });
+          }, 560);
+          activeCleanup = () => {
+            if (this.matrixTileAnimTimer) { clearInterval(this.matrixTileAnimTimer); this.matrixTileAnimTimer = null; }
+          };
+        }
+      }
+
+      beginMatrixStage3Boss() {
+        if (!this.matrixState) return;
+        this.matrixState.stage = 3;
+        this.matrixState.bossHp = 10;
+        this.matrixState.bossMaxHp = 10;
+        this.matrixState.bossPortalIdx = 1;
+        this.matrixState.bossShieldOn = false;
+        this.matrixState.bossCanClick = true;
+
+        this.matrixGfx = this.add.graphics().setDepth(9988);
+
+        const pCoords = [
+          { x: 0.17, y: 0.44 },
+          { x: 0.52, y: 0.40 },
+          { x: 0.84, y: 0.42 },
+          { x: 0.27, y: 0.72 },
+          { x: 0.75, y: 0.69 }
+        ];
+        this.matrixPortals = pCoords.map(pt => {
+          const px = pt.x * this.W, py = pt.y * this.H;
+          const ring = this.add.ellipse(px, py + 24, 96, 36, 0x06b6d4, 0.24)
+            .setStrokeStyle(3.5, 0x22d3ee, 0.9)
+            .setDepth(py - 5);
+          this.tweens.add({ targets: ring, scaleX: { from: 0.92, to: 1.08 }, alpha: { from: 0.55, to: 0.95 }, duration: 750, yoyo: true, repeat: -1 });
+          return { x: px, y: py, ring };
+        });
+
+        const texKey = this.hasMatrixBoss ? 'mboss_1_0' : 'mboss_green_fb';
+        const bImg = this.textures.get(texKey).getSourceImage();
+        const bScale = this.hasMatrixBoss && this.matrixBossMetrics
+          ? (this.H * 0.16) / this.matrixBossMetrics.bodyH
+          : (this.H * 0.15) / bImg.height;
+        this.matrixBossBaseScale = bScale;
+
+        const startP = this.matrixPortals[1];
+        this.matrixBoss = this.add.sprite(startP.x, startP.y - 26, texKey)
+          .setOrigin(
+            this.matrixBossMetrics ? this.matrixBossMetrics.originX : 0.5,
+            this.matrixBossMetrics ? this.matrixBossMetrics.originY : 0.5
+          )
+          .setScale(bScale)
+          .setDepth(9992)
+          .setInteractive({ useHandCursor: true });
+
+        this.matrixBoss.on('pointerdown', (p, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (isUiBlocked() || !this.matrixState || this.matrixState.stage !== 3) return;
+          this.onClickMatrixBoss();
+        });
+
+        this.refreshMatrixStage3Hud();
+        this.teleportMatrixBoss(1, true);
+        this.scheduleNextMatrixTrojan(2600);
+        showToast('🟩 Босс-куб прыгает по порталам! Жми по ЗЕЛЁНОМУ экрану!', 'alien');
+      }
+
+      refreshMatrixStage3Hud() {
+        if (!this.matrixState || this.matrixState.stage !== 3) return;
+        const done = this.matrixState.bossMaxHp - this.matrixState.bossHp;
+        const pct = (done / this.matrixState.bossMaxHp) * 100;
+        this.updateMatrixHud(
+          '⚔️ [3/3] Прихлопни Блок Ошибки!',
+          `Патчи: ${done} / ${this.matrixState.bossMaxHp}`,
+          pct,
+          'Куб прыгает по порталам! Бей по ЗЕЛЁНОМУ экрану и дави троянчиков у роутера!',
+          this.matrixState.bossShieldOn ? '🛡 КРАСНЫЙ ФАЕРВОЛ!' : '✅ ОКНО PATCH!',
+          `Троянов: ${this.matrixTrojans.length}`
+        );
+      }
+
+      teleportMatrixBoss(forceIdx = null, first = false) {
+        if (!this.matrixState || this.matrixState.stage !== 3 || !this.matrixBoss) return;
+        if (this.matrixBossTimer) { this.matrixBossTimer.remove(); this.matrixBossTimer = null; }
+
+        let nextIdx = forceIdx;
+        if (nextIdx === null) {
+          const choices = this.matrixPortals.map((_, i) => i).filter(i => i !== this.matrixState.bossPortalIdx);
+          nextIdx = choices[Math.floor(Math.random() * choices.length)];
+        }
+        const oldX = this.matrixBoss.x, oldY = this.matrixBoss.y;
+        if (!first) {
+          this.spawnSparkleBurst(oldX, oldY, [0x22d3ee, 0x10b981], 14);
+          playSfx('matrix_teleport');
+        }
+
+        const p = this.matrixPortals[nextIdx];
+        this.matrixState.bossPortalIdx = nextIdx;
+        this.matrixBoss.setPosition(p.x, p.y - 26);
+        this.matrixBoss.clearTint();
+
+        const isShield = first ? false : (Math.random() < 0.35);
+        this.matrixState.bossShieldOn = isShield;
+        this.matrixState.bossCanClick = true;
+
+        if (this.hasMatrixBoss) {
+          if (isShield) {
+            this.matrixBoss.play('mboss_shield');
+          } else {
+            this.matrixBoss.anims.stop();
+            this.matrixBoss.setTexture(this.matrixState.bossHp <= 4 ? 'mboss_1_2' : 'mboss_1_0');
+          }
+        } else {
+          this.matrixBoss.setTexture(isShield ? 'mboss_red_fb' : 'mboss_green_fb');
+        }
+
+        this.matrixBoss.setScale(this.matrixBossBaseScale * 0.35);
+        this.tweens.killTweensOf(this.matrixBoss);
+        this.tweens.add({ targets: this.matrixBoss, scale: this.matrixBossBaseScale, duration: 150, ease: 'Back.easeOut' });
+        this.spawnSparkleBurst(p.x, p.y - 20, [isShield ? 0xef4444 : 0x22d3ee, 0xffffff], 14);
+        this.refreshMatrixStage3Hud();
+
+        const stayMs = this.matrixState.bossHp <= 4
+          ? (isShield ? 1450 : 1850)
+          : (isShield ? 1650 : 2350);
+        this.matrixBossTimer = this.time.delayedCall(stayMs, () => this.teleportMatrixBoss());
+      }
+
+      onClickMatrixBoss() {
+        if (!this.matrixState || this.matrixState.stage !== 3 || !this.matrixBoss || !this.matrixState.bossCanClick) return;
+        if (this.matrixState.bossShieldOn) {
+          playSfx('matrix_shield');
+          triggerMatrixFlash('glitch', 280);
+          this.cameras.main.shake(180, 0.007);
+          showToast('🛡 Красный фаервол! Жди прыжка в зелёное окно!');
+          return;
+        }
+
+        this.matrixState.bossCanClick = false;
+        this.matrixState.bossHp = Math.max(0, this.matrixState.bossHp - 1);
+        playSfx('matrix_hit');
+
+        if (this.matrixGfx) {
+          const sx = this.matrixProps.router ? this.matrixProps.router.x : this.W * 0.5;
+          const sy = this.matrixProps.router ? this.matrixProps.router.y - 30 : this.H * 0.85;
+          const tx = this.matrixBoss.x, ty = this.matrixBoss.y;
+          this.matrixGfx.clear();
+          this.matrixGfx.lineStyle(5, 0x22d3ee, 0.95);
+          this.matrixGfx.beginPath();
+          this.matrixGfx.moveTo(sx, sy);
+          this.matrixGfx.lineTo((sx + tx) / 2 + Phaser.Math.Between(-35, 35), (sy + ty) / 2 + Phaser.Math.Between(-25, 25));
+          this.matrixGfx.lineTo(tx, ty);
+          this.matrixGfx.strokePath();
+          this.time.delayedCall(120, () => { if (this.matrixGfx) this.matrixGfx.clear(); });
+        }
+
+        if (this.matrixBossTintTimer) { this.matrixBossTintTimer.remove(); this.matrixBossTintTimer = null; }
+        this.matrixBoss.setTintFill(0xffffff);
+        this.matrixBossTintTimer = this.time.delayedCall(75, () => {
+          this.matrixBossTintTimer = null;
+          if (this.matrixBoss) this.matrixBoss.clearTint();
+        });
+
+        this.spawnSparkleBurst(this.matrixBoss.x, this.matrixBoss.y, [0x22d3ee, 0xfbbf24, 0xffffff], 24);
+        this.cameras.main.shake(150, 0.005);
+
+        if (this.hasMatrixBoss) {
+          this.matrixBoss.anims.stop();
+          this.matrixBoss.setTexture(this.matrixState.bossHp <= 0 ? 'mboss_1_3' : 'mboss_1_1');
+        }
+        this.refreshMatrixStage3Hud();
+
+        if (this.matrixBossTimer) { this.matrixBossTimer.remove(); this.matrixBossTimer = null; }
+        if (this.matrixState.bossHp <= 0) {
+          this.enterMatrixRebootReady();
+        } else {
+          this.matrixBossHitTimer = this.time.delayedCall(340, () => this.teleportMatrixBoss());
+        }
+      }
+
+      scheduleNextMatrixTrojan(delayMs) {
+        if (this.matrixTrojanTimer) { this.matrixTrojanTimer.remove(); this.matrixTrojanTimer = null; }
+        if (!this.matrixState || this.matrixState.stage !== 3) return;
+        this.matrixTrojanTimer = this.time.delayedCall(delayMs, () => {
+          this.matrixTrojanTimer = null;
+          this.spawnMatrixTrojan();
+          if (this.matrixState && this.matrixState.stage === 3) {
+            this.scheduleNextMatrixTrojan(this.matrixState.bossHp <= 4 ? 3200 : 4200);
+          }
+        });
+      }
+
+      spawnMatrixTrojan() {
+        if (!this.matrixState || this.matrixState.stage !== 3 || this.matrixTrojans.length >= 2 || !this.matrixProps.router) return;
+        const choices = this.matrixPortals.map((_, i) => i).filter(i => i !== this.matrixState.bossPortalIdx);
+        const p = this.matrixPortals[choices[Math.floor(Math.random() * choices.length)]];
+        const tTex = this.hasMatrixTrojan ? 'mtrojan_0_0' : 'mtrojan_fb';
+        const tH = this.textures.get(tTex).getSourceImage().height;
+        const tScale = (this.H * (this.hasMatrixTrojan ? 0.115 : 0.078)) / tH;
+
+        const sp = this.add.sprite(p.x, p.y, tTex)
+          .setOrigin(
+            this.matrixTrojanMetrics ? this.matrixTrojanMetrics.originX : 0.5,
+            this.matrixTrojanMetrics ? this.matrixTrojanMetrics.originY : 0.5
+          )
+          .setScale(tScale)
+          .setDepth(9993)
+          .setInteractive({ useHandCursor: true });
+        if (this.hasMatrixTrojan) sp.play('mtrojan_fly');
+
+        const gfx = this.add.graphics().setDepth(9991);
+        const obj = {
+          sprite: sp,
+          gfx,
+          sx: p.x,
+          sy: p.y,
+          elapsed: 0,
+          fuse: 4.1,
+          alive: true
+        };
+        sp.on('pointerdown', (pt, lx, ly, ev) => {
+          ev.stopPropagation();
+          if (!obj.alive || isUiBlocked() || !this.matrixState || this.matrixState.stage !== 3) return;
+          obj.alive = false;
+          playSfx('matrix_hit');
+          this.spawnSparkleBurst(sp.x, sp.y, [0x22d3ee, 0x10b981, 0xffffff], 18);
+          sp.destroy();
+          gfx.destroy();
+          this.matrixTrojans = this.matrixTrojans.filter(x => x !== obj);
+          this.refreshMatrixStage3Hud();
+          showToast('🐛 Троян прихлопнут!');
+        });
+
+        this.matrixTrojans.push(obj);
+        this.refreshMatrixStage3Hud();
+      }
+
+      enterMatrixRebootReady() {
+        if (!this.matrixState) return;
+        this.matrixState.stage = 4;
+        if (this.matrixBossTimer) { this.matrixBossTimer.remove(); this.matrixBossTimer = null; }
+        if (this.matrixTrojanTimer) { this.matrixTrojanTimer.remove(); this.matrixTrojanTimer = null; }
+        if (this.matrixBossHitTimer) { this.matrixBossHitTimer.remove(); this.matrixBossHitTimer = null; }
+        this.matrixTrojans.forEach(t => { t.alive = false; if (t.sprite) t.sprite.destroy(); if (t.gfx) t.gfx.destroy(); });
+        this.matrixTrojans = [];
+
+        if (this.matrixBoss) {
+          this.matrixBoss.setPosition(this.W * 0.5, this.H * 0.34);
+          if (this.hasMatrixBoss) {
+            this.matrixBoss.anims.stop();
+            this.matrixBoss.clearTint();
+            this.matrixBoss.setTexture('mboss_1_3');
+          }
+          this.matrixBoss.setScale(this.matrixBossBaseScale * 1.15);
+          this.tweens.add({ targets: this.matrixBoss, angle: { from: -6, to: 6 }, duration: 110, yoyo: true, repeat: -1 });
+        }
+
+        // Подключаем анимированную нарисованную кнопку REBOOT (4 кадра)
+        const btn = document.getElementById('btnMatrixReboot');
+        if (this.matrixRebootAnimTimer) { clearInterval(this.matrixRebootAnimTimer); this.matrixRebootAnimTimer = null; }
+        if (btn) {
+          if (matrixRebootUrls.length === 4) {
+            btn.classList.remove('fb');
+            btn.innerHTML = `<img id="matrixRebootImg" src="${matrixRebootUrls[0]}" alt="REBOOT" />`;
+            const seq = [0, 1, 2, 1];
+            let step = 0;
+            this.matrixRebootAnimTimer = setInterval(() => {
+              const img = document.getElementById('matrixRebootImg');
+              if (!img) return;
+              step = (step + 1) % seq.length;
+              img.src = matrixRebootUrls[seq[step]];
+            }, 280);
+          } else {
+            btn.classList.add('fb');
+            btn.textContent = '🔄 REBOOT';
+          }
+        }
+
+        this.updateMatrixHud(
+          '🔥 [3/3] Блок Ошибки перегрелся!',
+          '10 / 10',
+          100,
+          'Жми кнопку REBOOT, чтобы перезагрузить долину!',
+          'Готово к перезагрузке',
+          '🔥 OVERHEAT'
+        );
+        document.getElementById('matrixRebootWrap').classList.add('active');
+        showToast('🔥 Блок Ошибки побеждён! Жми REBOOT!', 'alien');
+      }
+
+      onClickMatrixRebootButton() {
+        if (!this.matrixState || this.matrixState.stage !== 4) return;
+        this.matrixState.stage = 5;
+        stopMatrixBgm(false);
+        if (this.matrixRebootAnimTimer) { clearInterval(this.matrixRebootAnimTimer); this.matrixRebootAnimTimer = null; }
+        const img = document.getElementById('matrixRebootImg');
+        if (img && matrixRebootUrls[3]) {
+          img.src = matrixRebootUrls[3];
+        }
+        playSfx('matrix_fix');
+        setTimeout(() => this.finishMatrixEventReboot(), 150);
+      }
+
+      finishMatrixEventReboot() {
+        if (!this.matrixState) return;
+        const wasReplay = this.matrixState.isReplay;
+        const bx = this.matrixBoss ? this.matrixBoss.x : this.W * 0.5;
+        const by = this.matrixBoss ? this.matrixBoss.y : this.H * 0.34;
+
+        playSfx('matrix_win');
+        triggerMatrixFlash('reboot', 780);
+        this.spawnSparkleBurst(bx, by, [0x22d3ee, 0x10b981, 0xfbbf24, 0xffffff], 50);
+
+        this.clearMatrixActiveObjects();
+        this.matrixState = null;
+        stopMatrixBgm(true);
+
+        playerMeta.matrixDefeated = true;
+        if (!playerMeta.eventsCompleted.includes('matrix_21')) {
+          playerMeta.eventsCompleted.push('matrix_21');
+        }
+        checkAndUnlockBadges();
+        this.syncMatrixPropsVisibility();
+        this.applyDynamicAtmosphere();
+        this.checkDailyEventTrigger();
+
+        const cam = this.cameras.main;
+        cam.startFollow(this.boy, true, 0.08, 0.08);
+
+        modalTitle.textContent = '✅ Долина перезагружена!';
+        modalBody.innerHTML = `
+          <div class="matrix-term" style="text-align:center;">
+            <div style="font-size:44px;margin-bottom:6px;">💻🛡️✨</div>
+            <div style="font-size:19px;font-weight:900;color:#6ee7b7;margin-bottom:8px;">Сбой в Матрице устранён!</div>
+            <div style="font-size:14.5px;line-height:1.55;color:#ecfeff;">
+              Роутер Зип-Зопа теперь мигает ровным зелёным светом, а возле домика появился твой личный ноутбук-антивирус!<br><br>
+              Награды:<br>
+              • Медаль <b>«🛡️ Системный администратор»</b>${wasReplay ? '' : ' (+100 XP за событие!)'}<br>
+              • Подарок 21 декабря: <b>Накладка на ноутбук</b> — защита 100%!
+            </div>
+            <button class="rpg-btn green" style="margin-top:14px;font-size:14px;padding:10px 18px;" onclick="closeModal()">✨ Вернуться в долину</button>
+          </div>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+      }
+
+      updateMatrixFrame(time, dt) {
+        if (!this.matrixState) return;
+        // Лёгкая глитч-дрожь на перевёрнутом Семёне в фазе 1 (на паузе в редакторе, чтобы свободно двигался по X и Y)
+        if (!this.editorMode && this.matrixState.stage === 1 && !this.matrixState.fixedSet.has('snowman') && this.matrixSavedProps.snowman) {
+          const s = this.matrixSavedProps.snowman;
+          if (s.sp && s.sp.active) s.sp.x = s.x + Math.sin(time * 0.025) * 3.0;
+        }
+        // Дымок при перегреве босса
+        if (this.matrixState.stage === 4 && this.matrixBoss && Math.random() < 0.22) {
+          this.spawnSparkleBurst(this.matrixBoss.x + Phaser.Math.Between(-24, 24), this.matrixBoss.y - 26, [0x94a3b8, 0xf97316, 0x22d3ee], 3);
+        }
+        // Движение троянчиков к роутеру в фазе 3
+        if (this.matrixState.stage === 3 && this.matrixProps.router) {
+          const rx = this.matrixProps.router.x;
+          const ry = this.matrixProps.router.y - 24;
+          const aliveList = [];
+          for (const t of this.matrixTrojans) {
+            if (!t.alive) continue;
+            t.elapsed += dt;
+            const prog = Math.min(1, t.elapsed / t.fuse);
+            t.sprite.x = Phaser.Math.Linear(t.sx, rx, prog);
+            t.sprite.y = Phaser.Math.Linear(t.sy, ry, prog) - Math.sin(prog * Math.PI) * 24;
+
+            t.gfx.clear();
+            t.gfx.lineStyle(3.5, prog > 0.72 ? 0xef4444 : 0x22d3ee, 0.9);
+            t.gfx.beginPath();
+            t.gfx.arc(t.sprite.x, t.sprite.y, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - prog));
+            t.gfx.strokePath();
+
+            if (prog >= 1) {
+              t.alive = false;
+              t.sprite.destroy();
+              t.gfx.destroy();
+              playSfx('matrix_glitch');
+              triggerMatrixFlash('glitch', 360);
+              this.cameras.main.shake(220, 0.008);
+              this.matrixState.bossHp = Math.min(this.matrixState.bossMaxHp, this.matrixState.bossHp + 1);
+              showToast('🐛 Троян прорвался к роутеру! Откат куба +1 HP!');
+              this.refreshMatrixStage3Hud();
+            } else {
+              aliveList.push(t);
+            }
+          }
+          this.matrixTrojans = aliveList;
+        }
+      }
+
       update(time, delta) {
         if (this.boy && this.boy.visible) this.boy.setDepth(this.boy.y);
         if (this.arina && this.arina.visible) this.arina.setDepth(this.arina.y + 0.1);
@@ -5839,6 +7863,7 @@ const SCENE_LAYOUT = {
         const dt = Math.min(delta / 1000, 0.05);
         const speed = 240 * dt;
         this.updateUfoBattleFrame(time, dt);
+        this.updateMatrixFrame(time, dt);
 
         if (this.walkQueue.length > 0) {
           const nextIdx = this.walkQueue[0];
