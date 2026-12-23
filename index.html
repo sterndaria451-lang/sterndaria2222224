@@ -799,14 +799,168 @@
     }
 
     body.matrix-event .toast-stack,
-    body.matrix-alert-on .toast-stack {
+    body.matrix-alert-on .toast-stack,
+    body.aurora-event .toast-stack,
+    body.aurora-alert-on .toast-stack {
       top: auto;
       bottom: 24px;
       max-width: min(560px, calc(100vw - 32px));
     }
     body.matrix-event.dlg-open .toast-stack,
-    body.matrix-alert-on.dlg-open .toast-stack {
+    body.matrix-alert-on.dlg-open .toast-stack,
+    body.aurora-event.dlg-open .toast-stack,
+    body.aurora-alert-on.dlg-open .toast-stack {
       bottom: 148px;
+    }
+
+    /* ===== ИВЕНТ: ЗВЁЗДНЫЙ ДОЖДЬ И СЕВЕРНОЕ СИЯНИЕ ===== */
+    #auroraCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 18;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+    #auroraCanvas.active { display: block; opacity: 1; }
+    #auroraFlashOverlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 38;
+      opacity: 0;
+    }
+    #auroraFlashOverlay.burst {
+      animation: auroraFlash 1.1s ease-out forwards;
+    }
+    @keyframes auroraFlash {
+      0% { opacity: 0.72; background: radial-gradient(circle at 50% 45%, rgba(254,240,138,0.85), rgba(45,212,191,0.55) 45%, rgba(168,85,247,0.28) 80%, transparent 100%); }
+      100% { opacity: 0; background: radial-gradient(circle at 50% 45%, rgba(254,240,138,0), rgba(45,212,191,0) 70%, transparent 100%); }
+    }
+    .aurora-alert-btn {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: linear-gradient(135deg, #0f766e 0%, #3730a3 55%, #7e22ce 100%);
+      color: #fefce8;
+      border: 4px solid #67e8f9;
+      box-shadow: 0 0 26px rgba(94, 234, 212, 0.78), 0 8px 20px rgba(0, 0, 0, 0.65);
+      border-radius: 14px;
+      padding: 11px 22px;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 9px;
+      animation: auroraAlertPulse 1.15s ease-in-out infinite alternate;
+    }
+    .aurora-alert-btn.active { display: inline-flex; }
+    @keyframes auroraAlertPulse {
+      from { transform: translateX(-50%) scale(1); box-shadow: 0 0 20px rgba(94,234,212,0.65), 0 8px 20px rgba(0,0,0,0.6); }
+      to { transform: translateX(-50%) scale(1.045); box-shadow: 0 0 32px rgba(250,204,21,0.75), 0 10px 24px rgba(0,0,0,0.72); }
+    }
+    .aurora-hud {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(540px, calc(100vw - 24px));
+      background: linear-gradient(180deg, rgba(15, 23, 56, 0.96) 0%, rgba(12, 46, 58, 0.96) 100%);
+      border: 4px solid #5eead4;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), 0 0 24px rgba(139, 92, 246, 0.42);
+      border-radius: 14px;
+      padding: 9px 14px;
+      color: #f0fdfa;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      z-index: 29;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .aurora-hud.active { display: flex; }
+    .aurora-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fde68a;
+      gap: 8px;
+    }
+    .aurora-bar-bg {
+      height: 14px;
+      background: #091224;
+      border: 2.5px solid #2dd4bf;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .aurora-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2dd4bf 0%, #a78bfa 55%, #fde047 100%);
+      transition: width 0.22s ease;
+    }
+    .aurora-hud-sub {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ecfeff;
+      line-height: 1.35;
+    }
+    .aurora-hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #99f6e4;
+      gap: 8px;
+    }
+    .aurora-launch-wrap {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 42;
+      pointer-events: none;
+    }
+    .aurora-launch-wrap.active { display: flex; }
+    .aurora-launch-btn {
+      pointer-events: auto;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 26px rgba(94, 234, 212, 0.72));
+      animation: auroraLaunchPulse 1s ease-in-out infinite alternate;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    .aurora-launch-btn:hover {
+      transform: scale(1.08);
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 34px rgba(253, 224, 71, 0.85));
+    }
+    .aurora-launch-btn:active { transform: scale(0.94); }
+    .aurora-launch-btn img {
+      width: min(210px, 52vw);
+      height: auto;
+      image-rendering: pixelated;
+      display: block;
+      pointer-events: none;
+    }
+    @keyframes auroraLaunchPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.045); }
     }
 
     .matrix-alert-btn {
@@ -1218,11 +1372,15 @@
       body.ufo-battle .toast-stack,
       body.ufo-alert-on .toast-stack,
       body.matrix-event .toast-stack,
-      body.matrix-alert-on .toast-stack { bottom: 64px; }
+      body.matrix-alert-on .toast-stack,
+      body.aurora-event .toast-stack,
+      body.aurora-alert-on .toast-stack { bottom: 64px; }
       body.ufo-battle.dlg-open .toast-stack,
       body.ufo-alert-on.dlg-open .toast-stack,
       body.matrix-event.dlg-open .toast-stack,
-      body.matrix-alert-on.dlg-open .toast-stack { bottom: 155px; }
+      body.matrix-alert-on.dlg-open .toast-stack,
+      body.aurora-event.dlg-open .toast-stack,
+      body.aurora-alert-on.dlg-open .toast-stack { bottom: 155px; }
     }
     @media (max-width: 640px) {
       .hud-top { top: 8px; left: 8px; right: 8px; }
@@ -1303,6 +1461,8 @@
     <button class="rpg-btn" style="background:linear-gradient(180deg,#0891b2 0%,#065f46 100%);" id="btnDevStartMatrix">🟩 Сбой в Матрице (21 дек)</button>
     <button class="rpg-btn" id="btnDevToggleMatrixProps">💻 Показать/скрыть следы Матрицы</button>
     <button class="rpg-btn" id="btnDevToggleGlitchProps">👾 Показать/скрыть глитч-спрайты</button>
+    <button class="rpg-btn" style="background:linear-gradient(135deg,#0f766e 0%,#4f46e5 100%);" id="btnDevStartAurora">🌌 Звёздный дождь</button>
+    <button class="rpg-btn" id="btnDevToggleAuroraProps">🏮 Показать/скрыть маяк и телескоп</button>
     <button class="rpg-btn gold" id="btnDevSpawnEgg">✨ Заспавнить пасхалку</button>
     <button class="rpg-btn" id="btnDevWeather">🌤 Время/погода: Авто</button>
     <button class="rpg-btn rose" id="btnDevResetMeta">♻ Сброс ивентов / ачивок</button>
@@ -1331,6 +1491,26 @@
   </div>
   <div class="matrix-reboot-wrap" id="matrixRebootWrap">
     <button class="matrix-reboot-btn" id="btnMatrixReboot" aria-label="REBOOT">REBOOT</button>
+  </div>
+  <canvas id="auroraCanvas"></canvas>
+  <div id="auroraFlashOverlay"></div>
+  <button class="aurora-alert-btn" id="auroraAlertBtn"><img src="assets/aurora_emblem.png" alt="" style="width:26px;height:26px;image-rendering:pixelated;flex-shrink:0;" /><span>Звёздный дождь над долиной — зажечь сияние!</span></button>
+  <div class="aurora-hud" id="auroraHud">
+    <div class="aurora-hud-top">
+      <span id="auroraStageTitle">🌌 [1/3] Собери звёздные осколки</span>
+      <span id="auroraCounterText">0 / 5</span>
+    </div>
+    <div class="aurora-bar-bg"><div class="aurora-bar-fill" id="auroraBarFill"></div></div>
+    <div class="aurora-hud-sub" id="auroraStageHint">Кликни по всем сияющим осколкам в долине, чтобы разбудить Маяк!</div>
+    <div class="aurora-hud-row">
+      <span id="auroraStatusLeft">Над долиной рассыпается звёздный свет</span>
+      <span id="auroraStatusRight"></span>
+    </div>
+  </div>
+  <div class="aurora-launch-wrap" id="auroraLaunchWrap">
+    <button class="aurora-launch-btn" id="btnAuroraLaunch" aria-label="Зажечь сияние" title="Зажечь сияние!">
+      <img src="assets/aurora_emblem.png" alt="Зажечь сияние" />
+    </button>
   </div>
   <div class="ufo-hud" id="ufoHud">
     <div class="ufo-hud-top">
@@ -1411,7 +1591,8 @@
       talkedNpcs: [],
       badges: [],
       ufoDefeated: false,
-      matrixDefeated: false
+      matrixDefeated: false,
+      auroraDefeated: false
     };
 
     function getStorageKeyForProfile() {
@@ -1438,6 +1619,7 @@
       { id: 'first_gift', ico: '🎁', title: 'Первый сюрприз', desc: 'Открой свой первый подарок декабря', xp: 20 },
       { id: 'ufo_hero', ico: '🛸', title: 'Спасительница котов', desc: 'Победи вторжение НЛО 20 декабря и спаси Чюпепа с Соней', xp: 40 },
       { id: 'matrix_hero', ico: '🛡️', title: 'Системный администратор', desc: 'Устрани сбой в Матрице 21 декабря и перезагрузи долину', xp: 45 },
+      { id: 'aurora_hero', ico: '🌌', title: 'Ловец сияния', desc: 'Собери звёздные осколки и зажги северное сияние над долиной', xp: 45 },
       { id: 'egg_1', ico: '❄️', title: 'Любопытный нос', desc: 'Найди первую спрятанную золотую снежинку', xp: 15 },
       { id: 'egg_5', ico: '✨', title: 'Искательница чудес', desc: 'Найди 5 золотых снежинок-пасхалок', xp: 35 },
       { id: 'social_5', ico: '💬', title: 'Душа компании', desc: 'Поговори с 5 гостями или питомцами долины', xp: 15 },
@@ -1493,6 +1675,7 @@
       tryUnlock('gifts_half', unlockedDays.size >= 8);
       tryUnlock('ufo_hero', playerMeta.ufoDefeated || playerMeta.eventsCompleted.includes('ufo_20'));
       tryUnlock('matrix_hero', playerMeta.matrixDefeated || playerMeta.eventsCompleted.includes('matrix_21'));
+      tryUnlock('aurora_hero', playerMeta.auroraDefeated || playerMeta.eventsCompleted.includes('aurora'));
       tryUnlock('egg_1', playerMeta.foundEggs.length >= 1);
       tryUnlock('egg_5', playerMeta.foundEggs.length >= 5);
       tryUnlock('social_5', playerMeta.talkedNpcs.length >= 5);
@@ -1531,8 +1714,9 @@
         talkedNpcs: savedMeta.talkedNpcs || [],
         badges: savedMeta.badges || [],
         ufoDefeated: Boolean(savedMeta.ufoDefeated),
-        matrixDefeated: Boolean(savedMeta.matrixDefeated)
-      } : { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false };
+        matrixDefeated: Boolean(savedMeta.matrixDefeated),
+        auroraDefeated: Boolean(savedMeta.auroraDefeated)
+      } : { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false, auroraDefeated: false };
 
       updateHudProgress();
 
@@ -1543,6 +1727,7 @@
         window.activeValleyScene.refreshMilestonesAndGifts();
         window.activeValleyScene.syncUfoAftermathVisibility();
         window.activeValleyScene.syncMatrixPropsVisibility();
+        window.activeValleyScene.syncAuroraPropsVisibility();
         window.activeValleyScene.checkDailyEventTrigger();
         window.activeValleyScene.spawnDailyEasterEgg();
       }
@@ -1559,7 +1744,7 @@
     }
 
     ['pointerdown', 'mousedown', 'touchstart', 'click', 'wheel'].forEach(evtName => {
-      [modalOverlay, welcomeScreen, document.getElementById('devDrawer'), document.getElementById('musicWidget'), document.getElementById('ufoAlertBtn'), document.getElementById('ufoHud'), document.getElementById('matrixAlertBtn'), document.getElementById('matrixHud'), document.getElementById('matrixRebootWrap')].forEach(el => {
+      [modalOverlay, welcomeScreen, document.getElementById('devDrawer'), document.getElementById('musicWidget'), document.getElementById('ufoAlertBtn'), document.getElementById('ufoHud'), document.getElementById('matrixAlertBtn'), document.getElementById('matrixHud'), document.getElementById('matrixRebootWrap'), document.getElementById('auroraAlertBtn'), document.getElementById('auroraHud'), document.getElementById('auroraLaunchWrap')].forEach(el => {
         if (el) el.addEventListener(evtName, (e) => e.stopPropagation());
       });
     });
@@ -1646,7 +1831,7 @@
     // =========================================================
 const SCENE_LAYOUT = {
   campfire      : { x: 0.313, y: 0.621, size: 0.142 },
-  xmasTree      : { x: 0.806, y: 0.775, size: 0.302 },
+  xmasTree      : { x: 0.802, y: 0.770, size: 0.302 },
   treeGifts     : { x: 0.771, y: 0.815, size: 0.085 },
   pondFish      : { x: 0.552, y: 0.506, size: 0.095 },
   snowman       : { x: 0.481, y: 0.694, size: 0.125 },
@@ -1655,15 +1840,15 @@ const SCENE_LAYOUT = {
   mamaOlya      : { x: 0.115, y: 0.375, size: 0.090 },
   papaDamir     : { x: 0.155, y: 0.382, size: 0.098 },
   seva          : { x: 0.360, y: 0.722, size: 0.076 },
-  papaEduard    : { x: 0.237, y: 0.291, size: 0.096 },
+  papaEduard    : { x: 0.246, y: 0.291, size: 0.096 },
   mamaLiliya    : { x: 0.263, y: 0.323, size: 0.090 },
   katya         : { x: 0.341, y: 0.563, size: 0.088 },
   rahim         : { x: 0.377, y: 0.582, size: 0.098 },
-  malik         : { x: 0.777, y: 0.411, size: 0.094 },
+  malik         : { x: 0.791, y: 0.435, size: 0.094 },
   varya         : { x: 0.824, y: 0.420, size: 0.090 },
   nastya        : { x: 0.655, y: 0.435, size: 0.082 },
   vlad          : { x: 0.705, y: 0.445, size: 0.096 },
-  grisha        : { x: 0.641, y: 0.455, size: 0.062 },
+  grisha        : { x: 0.643, y: 0.455, size: 0.062 },
   danil         : { x: 0.270, y: 0.741, size: 0.090 },
   podrugaDasha  : { x: 0.865, y: 0.345, size: 0.088 },
   podrugaNastya : { x: 0.905, y: 0.345, size: 0.088 },
@@ -1677,6 +1862,8 @@ const SCENE_LAYOUT = {
   glitchSign    : { x: 0.872, y: 0.173, size: 0.089 },
   glitchCarp    : { x: 0.549, y: 0.541, size: 0.110 },
   glitchChyupep : { x: 0.247, y: 0.655, size: 0.105 },
+  auroraBeacon  : { x: 0.679, y: 0.378, size: 0.110 },
+  auroraTelescope: { x: 0.211, y: 0.309, size: 0.105 },
   pines: [
     { x: 0.077, y: 0.301, size: 0.165 },
     { x: 0.556, y: 0.709, size: 0.165 },
@@ -1860,7 +2047,16 @@ const SCENE_LAYOUT = {
       matrix_hit:      'assets/sfx/matrix_hit.mp3',
       matrix_shield:   'assets/sfx/matrix_shield.mp3',
       matrix_teleport: 'assets/sfx/matrix_teleport.mp3',
-      matrix_win:      'assets/sfx/matrix_win.mp3'
+      matrix_win:             'assets/sfx/matrix_win.mp3',
+      aurora_start:           'assets/sfx/aurora_start.mp3',
+      aurora_shard_collect:   'assets/sfx/aurora_shard_collect.mp3',
+      aurora_comet_catch:     'assets/sfx/aurora_comet_catch.mp3',
+      aurora_comet_gold:      'assets/sfx/aurora_comet_gold.mp3',
+      aurora_stage_up:        'assets/sfx/aurora_stage_up.mp3',
+      aurora_launch:          'assets/sfx/aurora_launch.mp3',
+      aurora_win:             'assets/sfx/aurora_win.mp3',
+      aurora_beacon_click:    'assets/sfx/aurora_beacon_click.mp3',
+      aurora_telescope_click: 'assets/sfx/aurora_telescope_click.mp3'
     };
     const sfxMissing = new Set();
 
@@ -1942,8 +2138,8 @@ const SCENE_LAYOUT = {
     let ufoBgAudio = null;
     function startUfoAmbience() {
       stopUfoAmbience(false);
-      if (!soundOn) return;
       if (window.musicPlayer) window.musicPlayer.duck();
+      if (!soundOn) return;
       ufoBgAudio = new Audio('assets/sfx/ufo_hum.mp3');
       ufoBgAudio.loop = true;
       ufoBgAudio.volume = 0.35;
@@ -1970,6 +2166,39 @@ const SCENE_LAYOUT = {
         try { matrixBgmAudio.currentTime = 0; } catch (_) {}
         matrixBgmAudio = null;
       }
+      if (resumeBg && window.musicPlayer) window.musicPlayer.resumeIfDucked();
+    }
+
+    let auroraBgmAudio = null;
+    let auroraAmbTimer = null;
+    let auroraAmbStep = 0;
+    function startAuroraAmbience() {
+      stopAuroraAmbience(false);
+      if (window.musicPlayer) window.musicPlayer.duck();
+      if (!soundOn) return;
+      auroraBgmAudio = new Audio('assets/sfx/aurora_bgm.mp3');
+      auroraBgmAudio.loop = true;
+      auroraBgmAudio.volume = 0.44;
+      auroraBgmAudio.play().catch(() => {
+        if (!soundOn || auroraAmbTimer) return;
+        const notes = [523.25, 659.25, 783.99, 987.77, 1046.50, 783.99, 880.00, 659.25, 587.33, 739.99, 987.77, 1174.66];
+        auroraAmbStep = 0;
+        auroraAmbTimer = setInterval(() => {
+          if (!soundOn) return;
+          const freq = notes[auroraAmbStep % notes.length];
+          playTone(freq, 0.72, 'sine', 0.032);
+          if (auroraAmbStep % 3 === 0) playTone(freq / 2, 1.15, 'triangle', 0.022);
+          auroraAmbStep++;
+        }, 640);
+      });
+    }
+    function stopAuroraAmbience(resumeBg = true) {
+      if (auroraBgmAudio) {
+        auroraBgmAudio.pause();
+        try { auroraBgmAudio.currentTime = 0; } catch (_) {}
+        auroraBgmAudio = null;
+      }
+      if (auroraAmbTimer) { clearInterval(auroraAmbTimer); auroraAmbTimer = null; }
       if (resumeBg && window.musicPlayer) window.musicPlayer.resumeIfDucked();
     }
 
@@ -2116,6 +2345,10 @@ const SCENE_LAYOUT = {
         if (!soundOn) {
           soundOn = true;
           document.getElementById('btnSound').textContent = '🔊';
+          const sc = window.activeValleyScene;
+          if (sc && sc.auroraState && sc.auroraState.stage < 4) { startAuroraAmbience(); this.updateUi(); return; }
+          if (sc && sc.matrixState && sc.matrixState.stage < 5) { startMatrixBgm(); this.updateUi(); return; }
+          if (sc && sc.ufoState && sc.ufoState.stage < 4) { startUfoAmbience(); this.updateUi(); return; }
         }
         if (this.playing && !this.pendingAutoplay && (!this.audio.paused || this.useSynth)) {
           this.stopAll();
@@ -2365,6 +2598,184 @@ const SCENE_LAYOUT = {
       el.classList.add(mode);
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.remove('glitch', 'reboot'), ms);
+    }
+
+    // ===== КОНТРОЛЛЕР СЕВЕРНОГО СИЯНИЯ (ПРОЗРАЧНЫЕ ЛЕНТЫ И ЗВЁЗДЫ) =====
+    class AuroraSkyController {
+      constructor() {
+        this.canvas = document.getElementById('auroraCanvas');
+        this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+        this.running = false;
+        this.mode = 'soft'; // ambient | soft | full
+        this.ambientEnabled = true; // Чтобы убрать фоновое сияние после ивента — поставь false
+        this.intensity = 0;
+        this.targetIntensity = 0;
+        this.rafId = null;
+        this.autoStopTimer = null;
+        this.stars = [];
+        this.t = 0;
+        window.addEventListener('resize', () => { if (this.running) this.resize(); });
+      }
+      levelFor(mode) {
+        if (mode === 'full') return 1.0;
+        if (mode === 'soft') return 0.52;
+        if (mode === 'ambient') return 0.34;
+        return 0;
+      }
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+        this.stars = Array.from({ length: 42 }, () => ({
+          x: Math.random() * this.canvas.width,
+          y: Math.random() * (this.canvas.height * 0.42),
+          r: Math.random() < 0.75 ? 2 : 3,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.022
+        }));
+      }
+      start(mode = 'soft', durationMs = 0, returnTo = null) {
+        if (!this.canvas || !this.ctx) return;
+        clearTimeout(this.autoStopTimer);
+        this.mode = mode;
+        this.targetIntensity = this.levelFor(mode);
+        if (!this.running) {
+          this.running = true;
+          this.resize();
+          this.canvas.classList.add('active');
+          const tick = () => {
+            if (!this.running) return;
+            this.t += 0.011;
+            this.intensity += (this.targetIntensity - this.intensity) * 0.04;
+            this.draw();
+            if (this.targetIntensity === 0 && this.intensity < 0.015) {
+              this.running = false;
+              this.canvas.classList.remove('active');
+              this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+              return;
+            }
+            this.rafId = requestAnimationFrame(tick);
+          };
+          this.rafId = requestAnimationFrame(tick);
+        }
+        if (durationMs > 0) {
+          this.autoStopTimer = setTimeout(() => {
+            if (returnTo && this.ambientEnabled) this.setMode(returnTo);
+            else this.stop();
+          }, durationMs);
+        }
+      }
+      setMode(mode) {
+        if (!this.running) { this.start(mode); return; }
+        this.mode = mode;
+        this.targetIntensity = this.levelFor(mode);
+      }
+      stop(immediate = false) {
+        clearTimeout(this.autoStopTimer);
+        if (immediate) {
+          this.running = false;
+          this.intensity = 0;
+          this.targetIntensity = 0;
+          if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+          if (this.canvas) this.canvas.classList.remove('active');
+          if (this.ctx && this.canvas) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        } else {
+          this.targetIntensity = 0;
+        }
+      }
+      drawSmoothVeil(ctx, W, H, cfg, k) {
+        const segs = 40;
+        const ptsTop = [];
+        const ptsBot = [];
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs;
+          const x = -40 + (W + 80) * u;
+          const wave1 = Math.sin(u * Math.PI * cfg.freq + this.t * cfg.spd + cfg.phase) * cfg.amp;
+          const wave2 = Math.cos(u * Math.PI * (cfg.freq * 0.55) - this.t * (cfg.spd * 0.7) + cfg.phase) * (cfg.amp * 0.45);
+          const yTop = H * cfg.yTop + wave1 * 0.45;
+          const thickness = H * cfg.thick * (0.86 + 0.28 * Math.sin(u * Math.PI * 2.0 + this.t * 0.8 + cfg.phase));
+          ptsTop.push([x, yTop + wave2 * 0.35]);
+          ptsBot.push([x, yTop + wave1 + thickness]);
+        }
+        ctx.beginPath();
+        ctx.moveTo(ptsTop[0][0], ptsTop[0][1]);
+        for (let i = 1; i < ptsTop.length - 1; i++) {
+          const mx = (ptsTop[i][0] + ptsTop[i + 1][0]) * 0.5;
+          const my = (ptsTop[i][1] + ptsTop[i + 1][1]) * 0.5;
+          ctx.quadraticCurveTo(ptsTop[i][0], ptsTop[i][1], mx, my);
+        }
+        ctx.lineTo(ptsTop[segs][0], ptsTop[segs][1]);
+        for (let i = ptsBot.length - 1; i > 0; i--) {
+          const mx = (ptsBot[i][0] + ptsBot[i - 1][0]) * 0.5;
+          const my = (ptsBot[i][1] + ptsBot[i - 1][1]) * 0.5;
+          ctx.quadraticCurveTo(ptsBot[i][0], ptsBot[i][1], mx, my);
+        }
+        ctx.lineTo(ptsBot[0][0], ptsBot[0][1]);
+        ctx.closePath();
+
+        // Плавный бесшовный градиент без вертикальных полосок
+        const grad = ctx.createLinearGradient(0, 0, W, H * (cfg.yTop + cfg.thick));
+        const a = cfg.alpha * k;
+        grad.addColorStop(0.0, `rgba(${cfg.c1}, 0)`);
+        grad.addColorStop(0.2, `rgba(${cfg.c1}, ${(a * 0.85).toFixed(3)})`);
+        grad.addColorStop(0.5, `rgba(${cfg.c2}, ${a.toFixed(3)})`);
+        grad.addColorStop(0.8, `rgba(${cfg.c3}, ${(a * 0.82).toFixed(3)})`);
+        grad.addColorStop(1.0, `rgba(${cfg.c3}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+      draw() {
+        const ctx = this.ctx;
+        const W = this.canvas.width;
+        const H = this.canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const k = this.intensity;
+        if (k <= 0.01) return;
+
+        // Верхняя мягкая дымка северного свечения
+        const skyWash = ctx.createLinearGradient(0, 0, 0, H * 0.44);
+        skyWash.addColorStop(0, `rgba(20, 184, 166, ${(0.18 * k).toFixed(3)})`);
+        skyWash.addColorStop(0.45, `rgba(129, 140, 248, ${(0.10 * k).toFixed(3)})`);
+        skyWash.addColorStop(1, 'rgba(129, 140, 248, 0)');
+        ctx.fillStyle = skyWash;
+        ctx.fillRect(0, 0, W, H * 0.45);
+
+        // Плавные бесшовные волны северного сияния
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.filter = 'blur(22px)';
+        const veils = [
+          { yTop: -0.04, thick: 0.24, amp: 24, freq: 1.8, spd: 0.65, phase: 0.0, c1: '45,212,191', c2: '52,211,153', c3: '56,189,248', alpha: 0.42 },
+          { yTop:  0.02, thick: 0.21, amp: 28, freq: 1.4, spd: -0.52, phase: 2.1, c1: '56,189,248', c2: '167,139,250', c3: '244,114,182', alpha: 0.30 },
+          { yTop: -0.02, thick: 0.16, amp: 18, freq: 2.3, spd: 0.90, phase: 4.2, c1: '110,231,183', c2: '253,224,71', c3: '94,234,212', alpha: 0.20 }
+        ];
+        for (const v of veils) this.drawSmoothVeil(ctx, W, H, v, k);
+        ctx.restore();
+
+        // Мягко мерцающие звёздочки в верхней части неба
+        for (const s of this.stars) {
+          const a = (0.25 + 0.7 * Math.abs(Math.sin(this.t * 38 * s.speed + s.phase))) * k;
+          ctx.fillStyle = `rgba(254, 249, 195, ${a.toFixed(3)})`;
+          const x = Math.round(s.x), y = Math.round(s.y);
+          ctx.fillRect(x, y, s.r, s.r);
+          if (s.r >= 3 && a > 0.55) {
+            ctx.fillStyle = `rgba(224, 242, 254, ${(a * 0.65).toFixed(3)})`;
+            ctx.fillRect(x - 2, y + 1, 7, 1);
+            ctx.fillRect(x + 1, y - 2, 1, 7);
+          }
+        }
+      }
+    }
+    window.auroraSky = new AuroraSkyController();
+
+    function triggerAuroraFlash() {
+      const el = document.getElementById('auroraFlashOverlay');
+      if (!el) return;
+      el.classList.remove('burst');
+      void el.offsetWidth;
+      el.classList.add('burst');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('burst'), 1150);
     }
 
 
@@ -3108,29 +3519,48 @@ const SCENE_LAYOUT = {
       window.activeValleyScene.applyDynamicAtmosphere();
     };
 
+    document.getElementById('btnDevStartAurora').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      document.getElementById('devDrawer').classList.remove('open');
+      window.activeValleyScene.startAuroraEvent(true);
+    };
+
+    document.getElementById('btnDevToggleAuroraProps').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      const sc = window.activeValleyScene;
+      sc.devForceShowAuroraProps = !sc.devForceShowAuroraProps;
+      sc.syncAuroraPropsVisibility();
+      showToast(sc.devForceShowAuroraProps ? '🏮 Маяк и телескоп показаны (можно двигать в редакторе!)' : '🏮 Маяк и телескоп скрыты по прогрессу');
+    };
+
     document.getElementById('btnDevResetMeta').onclick = () => {
       if (currentProfile !== 'dev') return;
-      playerMeta = { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false };
+      playerMeta = { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false, auroraDefeated: false };
       saveMeta();
       if (window.activeValleyScene) {
         const sc = window.activeValleyScene;
         sc.clearUfoActiveObjects();
         stopUfoAmbience(false);
-        stopMatrixBgm(true);
+        stopMatrixBgm(false);
+        stopAuroraAmbience(true);
         sc.ufoState = null;
         sc.clearMatrixActiveObjects();
         sc.matrixState = null;
+        sc.clearAuroraActiveObjects();
+        sc.auroraState = null;
         sc.devForceShowAftermath = false;
         sc.devForceShowMatrixProps = false;
         sc.devForceShowGlitchProps = false;
+        sc.devForceShowAuroraProps = false;
         sc.syncUfoAftermathVisibility();
         sc.syncMatrixPropsVisibility();
+        sc.syncAuroraPropsVisibility();
         sc.applyDynamicAtmosphere();
         if (sc.boy) sc.cameras.main.startFollow(sc.boy, true, 0.08, 0.08);
         sc.checkDailyEventTrigger();
         sc.spawnDailyEasterEgg(true);
       }
-      showToast('♻ Ивенты НЛО/Матрицы, пасхалки и ачивки сброшены');
+      showToast('♻ Ивенты, пасхалки и ачивки сброшены');
     };
 
     document.getElementById('btnResetProgress').onclick = () => {
@@ -3153,6 +3583,14 @@ const SCENE_LAYOUT = {
       if (window.activeValleyScene) window.activeValleyScene.onClickMatrixRebootButton();
     };
 
+    document.getElementById('auroraAlertBtn').onclick = () => {
+      if (window.activeValleyScene) window.activeValleyScene.startAuroraEvent(false);
+    };
+
+    document.getElementById('btnAuroraLaunch').onclick = () => {
+      if (window.activeValleyScene) window.activeValleyScene.onClickAuroraLaunch();
+    };
+
     document.getElementById('btnSound').onclick = (e) => {
       soundOn = !soundOn;
       const sc = window.activeValleyScene;
@@ -3160,16 +3598,19 @@ const SCENE_LAYOUT = {
         stopStorm2Music(false);
         stopUfoAmbience(false);
         stopMatrixBgm(false);
+        stopAuroraAmbience(false);
         if (window.musicPlayer) {
           window.musicPlayer.stopAll();
           window.musicPlayer.updateUi();
         }
+      } else if (sc && sc.auroraState && sc.auroraState.stage < 4) {
+        startAuroraAmbience();
       } else if (sc && sc.matrixState && sc.matrixState.stage < 5) {
         startMatrixBgm();
       } else if (sc && sc.ufoState && sc.ufoState.stage < 4) {
         startUfoAmbience();
       } else if (window.musicPlayer) {
-        if (window.musicPlayer.ducked && !(sc && (sc.matrixState || sc.ufoState))) {
+        if (window.musicPlayer.ducked && !(sc && (sc.matrixState || sc.ufoState || sc.auroraState))) {
           window.musicPlayer.resumeIfDucked();
         } else if (!window.musicPlayer.userPaused && !window.musicPlayer.ducked) {
           window.musicPlayer.playing = true;
@@ -3811,6 +4252,15 @@ const SCENE_LAYOUT = {
         this.skyOverlay = null;
         this.campfireGlow = null;
         this.crashedSmokeEmitter = null;
+        this.auroraState = null;
+        this.auroraBeaconSprite = null;
+        this.auroraBeaconGlow = null;
+        this.auroraTelescopeSprite = null;
+        this.auroraShards = [];
+        this.auroraComets = [];
+        this.auroraCometTimer = null;
+        this.auroraGfx = null;
+        this.devForceShowAuroraProps = false;
       }
 
       preload() {
@@ -3843,6 +4293,14 @@ const SCENE_LAYOUT = {
         this.load.image('sheet_mpills', 'assets/matrix_pills_sheet.png');
         this.load.image('sheet_mtile', 'assets/matrix_tile_sheet.png');
         this.load.image('sheet_mreboot', 'assets/matrix_btn_reboot.png');
+        this.load.image('img_aurora_shard', 'assets/aurora_shard.png');
+        this.load.image('img_aurora_comet', 'assets/aurora_comet.png');
+        this.load.image('img_aurora_beacon', 'assets/aurora_beacon.png');
+        this.load.spritesheet('sheet_aurora_beacon', 'assets/aurora_beacon_sheet.png', { frameWidth: 105, frameHeight: 248 });
+        this.load.spritesheet('sheet_aurora_comet', 'assets/aurora_comet_sheet.png', { frameWidth: 191, frameHeight: 156 });
+        this.load.spritesheet('sheet_aurora_shard', 'assets/aurora_shard_sheet.png', { frameWidth: 159, frameHeight: 168 });
+        this.load.image('img_aurora_telescope', 'assets/aurora_telescope.png');
+        this.load.image('img_aurora_emblem', 'assets/aurora_emblem.png');
 
         this.load.on('loaderror', (file) => {
           if (file.src.endsWith('.jpg')) {
@@ -3971,6 +4429,7 @@ const SCENE_LAYOUT = {
         this.createAllFamilyAndFriends(hasFriends1, hasFriends2, hasFriends3, hasFriends4, hasFriends5);
         this.createUfoAftermathSprites();
         this.createMatrixAftermathProps();
+        this.createAuroraBeaconProp();
         this.refreshMilestonesAndGifts();
         this.createCharacters(hasChars);
         this.createDynamicAtmosphereLayers();
@@ -4025,6 +4484,9 @@ const SCENE_LAYOUT = {
           }
           if (gameObject === this.ufoAftermathSprites.crashedUfo) {
             this.syncCrashedSmokePos();
+          }
+          if (gameObject === this.auroraBeaconSprite && this.auroraBeaconGlow) {
+            this.auroraBeaconGlow.setPosition(dragX, dragY - gameObject.displayHeight * 0.58);
           }
           if (gameObject.getData('isCat')) {
             gameObject.setData('homeX', dragX);
@@ -4171,7 +4633,7 @@ const SCENE_LAYOUT = {
           'varya', 'nastya', 'vlad', 'grisha', 'danil',
           'podrugaDasha', 'podrugaNastya', 'bratMaks', 'olyaMaksa', 'evgeniya',
           'cropCircle', 'crashedUfo', 'matrixLaptop', 'matrixRouter',
-          'glitchSign', 'glitchCarp', 'glitchChyupep'
+          'glitchSign', 'glitchCarp', 'glitchChyupep', 'auroraBeacon', 'auroraTelescope'
         ];
         const lines = keys.map(k => {
           const def = SCENE_LAYOUT[k];
@@ -5452,7 +5914,7 @@ const SCENE_LAYOUT = {
         this.time.addEvent({
           delay: 60000,
           loop: true,
-          callback: () => { if (!this.ufoState && !this.matrixState) this.applyDynamicAtmosphere(); }
+          callback: () => { if (!this.ufoState && !this.matrixState && !this.auroraState) this.applyDynamicAtmosphere(); }
         });
       }
 
@@ -5651,13 +6113,17 @@ const SCENE_LAYOUT = {
       checkDailyEventTrigger() {
         const ufoBtn = document.getElementById('ufoAlertBtn');
         const matBtn = document.getElementById('matrixAlertBtn');
-        const anyRunning = Boolean(this.ufoState || this.matrixState);
+        const aurBtn = document.getElementById('auroraAlertBtn');
+        const anyRunning = Boolean(this.ufoState || this.matrixState || this.auroraState);
         const showUfo = Boolean(!anyRunning && isUfoEventDay() && !playerMeta.ufoDefeated);
         const showMatrix = Boolean(!anyRunning && !showUfo && isMatrixEventDay() && !playerMeta.matrixDefeated);
+        const showAurora = Boolean(!anyRunning && !showUfo && !showMatrix && !playerMeta.auroraDefeated);
         if (ufoBtn) ufoBtn.classList.toggle('active', showUfo);
         if (matBtn) matBtn.classList.toggle('active', showMatrix);
+        if (aurBtn) aurBtn.classList.toggle('active', showAurora);
         document.body.classList.toggle('ufo-alert-on', showUfo);
         document.body.classList.toggle('matrix-alert-on', showMatrix);
+        document.body.classList.toggle('aurora-alert-on', showAurora);
       }
 
       getUfoBaseTexture() {
@@ -5810,12 +6276,16 @@ const SCENE_LAYOUT = {
       }
 
       startUfoInvasionEvent(isReplay = false) {
-        if (this.ufoState || this.matrixState) {
+        if (this.ufoState || this.matrixState || this.auroraState) {
           if (this.matrixState) showToast('🟩 Сначала заверши ивент «Сбой в Матрице»!');
+          else if (this.auroraState) showToast('🌌 Сначала заверши ивент «Звёздный дождь»!');
           return;
         }
         document.getElementById('matrixAlertBtn').classList.remove('active');
         document.body.classList.remove('matrix-alert-on');
+        document.getElementById('auroraAlertBtn').classList.remove('active');
+        document.body.classList.remove('aurora-alert-on');
+        if (window.auroraSky) window.auroraSky.stop(true);
         document.getElementById('ufoAlertBtn').classList.remove('active');
         document.body.classList.remove('ufo-alert-on');
         document.body.classList.add('ufo-battle');
@@ -7047,12 +7517,16 @@ const SCENE_LAYOUT = {
       }
 
       startMatrixEvent(isReplay = false) {
-        if (this.matrixState || this.ufoState) {
+        if (this.matrixState || this.ufoState || this.auroraState) {
           if (this.ufoState) showToast('👽 Сначала заверши ивент вторжения НЛО!');
+          else if (this.auroraState) showToast('🌌 Сначала заверши ивент «Звёздный дождь»!');
           return;
         }
         document.getElementById('ufoAlertBtn').classList.remove('active');
         document.body.classList.remove('ufo-alert-on');
+        document.getElementById('auroraAlertBtn').classList.remove('active');
+        document.body.classList.remove('aurora-alert-on');
+        if (window.auroraSky) window.auroraSky.stop(true);
         document.getElementById('matrixAlertBtn').classList.remove('active');
         document.body.classList.remove('matrix-alert-on');
         document.body.classList.add('matrix-event');
@@ -7856,6 +8330,618 @@ const SCENE_LAYOUT = {
         }
       }
 
+
+      // =========================================================
+      // 16. ГЛОБАЛЬНЫЙ ИВЕНТ: «ЗВЁЗДНЫЙ ДОЖДЬ И СЕВЕРНОЕ СИЯНИЕ»
+      // =========================================================
+      createAuroraBeaconProp() {
+        const hasSheet = this.textures.exists('sheet_aurora_beacon') && this.textures.get('sheet_aurora_beacon').key !== '__MISSING';
+        const hasStatic = this.textures.exists('img_aurora_beacon') && this.textures.get('img_aurora_beacon').key !== '__MISSING';
+        if (!hasSheet && !hasStatic) return;
+        const cfg = SCENE_LAYOUT.auroraBeacon;
+        const texKey = hasSheet ? 'sheet_aurora_beacon' : 'img_aurora_beacon';
+        const frameH = hasSheet ? 248 : this.textures.get('img_aurora_beacon').getSourceImage().height;
+        const beacon = this.add.sprite(cfg.x * this.W, cfg.y * this.H, texKey, 0)
+          .setOrigin(0.5, 0.92)
+          .setScale((this.H * cfg.size) / frameH)
+          .setDepth(cfg.y * this.H)
+          .setInteractive({ useHandCursor: true })
+          .setVisible(false);
+
+        if (hasSheet) {
+          if (!this.anims.exists('aurora_beacon_idle')) {
+            this.anims.create({
+              key: 'aurora_beacon_idle',
+              frames: this.anims.generateFrameNumbers('sheet_aurora_beacon', { start: 0, end: 3 }),
+              frameRate: 3,
+              repeat: -1
+            });
+          }
+          if (!this.anims.exists('aurora_beacon_bright')) {
+            this.anims.create({
+              key: 'aurora_beacon_bright',
+              frames: [
+                { key: 'sheet_aurora_beacon', frame: 1, duration: 140 },
+                { key: 'sheet_aurora_beacon', frame: 2, duration: 240 },
+                { key: 'sheet_aurora_beacon', frame: 3, duration: 140 },
+                { key: 'sheet_aurora_beacon', frame: 2, duration: 200 }
+              ],
+              repeat: -1
+            });
+          }
+          beacon.play('aurora_beacon_idle');
+        }
+
+        const glow = null; // Статичный ореол убран — вместо него подключим покадровую анимацию маяка
+
+        beacon.on('pointerdown', () => {
+          if (isUiBlocked() || this.editorMode) return;
+          if (this.auroraState && this.auroraState.stage === 3) {
+            this.onClickAuroraLaunch();
+            return;
+          }
+          if (this.auroraState) {
+            playSfx('aurora_beacon_click');
+            this.spawnSparkleBurst(beacon.x, beacon.y - this.H * 0.075, [0x5eead4, 0xfde047, 0xc4b5fd], 10);
+            showToast('✨ Маяк ждёт звёздного света!');
+            return;
+          }
+          // Памятный интерактив после прохождения: вспышка сияния и желание
+          playSfx('aurora_beacon_click');
+          triggerAuroraFlash();
+          if (window.auroraSky) window.auroraSky.start('full', 7500, 'ambient');
+          if (this.anims.exists('aurora_beacon_bright')) {
+            beacon.play('aurora_beacon_bright');
+            this.time.delayedCall(7500, () => {
+              if (beacon.active && !this.auroraState && this.anims.exists('aurora_beacon_idle')) beacon.play('aurora_beacon_idle');
+            });
+          }
+          this.spawnSparkleBurst(beacon.x, beacon.y - this.H * 0.075, [0x2dd4bf, 0xa78bfa, 0xfde047, 0xffffff], 28);
+          this.spawnSparkleBurst(this.W * 0.55, this.H * 0.22, [0x5eead4, 0xfde047, 0xf472b6], 24);
+          showDialogue('arina', 'Маяк сияния', 'Над долиной снова переливается северное сияние. Закрой глаза и загадай самое тёплое желание! 🌌✨');
+        });
+
+        this.auroraBeaconSprite = beacon;
+        this.auroraBeaconGlow = glow;
+        this.registerEditable(beacon, 'auroraBeacon', frameH);
+
+        if (this.textures.exists('img_aurora_telescope') && this.textures.get('img_aurora_telescope').key !== '__MISSING') {
+          const tCfg = SCENE_LAYOUT.auroraTelescope;
+          const tImg = this.textures.get('img_aurora_telescope').getSourceImage();
+          const tele = this.add.sprite(tCfg.x * this.W, tCfg.y * this.H, 'img_aurora_telescope')
+            .setOrigin(0.5, 0.94)
+            .setScale((this.H * tCfg.size) / tImg.height)
+            .setDepth(tCfg.y * this.H)
+            .setInteractive({ useHandCursor: true })
+            .setVisible(false);
+          tele.on('pointerdown', () => {
+            if (isUiBlocked() || this.editorMode) return;
+            playSfx('aurora_telescope_click');
+            this.spawnSparkleBurst(tele.x + 12, tele.y - tele.displayHeight * 0.72, [0xfde047, 0x5eead4, 0xffffff], 14);
+            if (!this.auroraState && window.auroraSky) {
+              window.auroraSky.start('full', 6500, 'ambient');
+            }
+            showDialogue('boy', 'Телескоп у пруда', 'Если посмотреть в окуляр прямо сейчас, видны самые яркие зимние созвездия и мягкое свечение сияния! 🔭✨');
+          });
+          this.auroraTelescopeSprite = tele;
+          this.registerEditable(tele, 'auroraTelescope', tImg.height);
+        }
+
+        this.syncAuroraPropsVisibility();
+      }
+
+      syncAuroraPropsVisibility() {
+        const show = Boolean(playerMeta.auroraDefeated || this.devForceShowAuroraProps || this.auroraState);
+        if (this.auroraBeaconSprite) {
+          this.auroraBeaconSprite.setVisible(show);
+          if (this.auroraBeaconGlow) {
+            this.auroraBeaconGlow.setPosition(
+              this.auroraBeaconSprite.x,
+              this.auroraBeaconSprite.y - this.auroraBeaconSprite.displayHeight * 0.58
+            );
+            this.auroraBeaconGlow.setVisible(show);
+          }
+        }
+        if (this.auroraTelescopeSprite) {
+          this.auroraTelescopeSprite.setVisible(show);
+        }
+        if (playerMeta.auroraDefeated && !this.auroraState && !this.ufoState && !this.matrixState && window.auroraSky && window.auroraSky.ambientEnabled && !window.auroraSky.running) {
+          window.auroraSky.start('ambient');
+        }
+        if (this.auroraBeaconSprite && !this.auroraState) {
+          this.setAuroraBeaconPower('idle');
+        }
+      }
+
+      setAuroraBeaconPower(mode, shardCount = 0) {
+        const b = this.auroraBeaconSprite;
+        if (!b) return;
+        const hasSheet = this.textures.exists('sheet_aurora_beacon') && this.textures.get('sheet_aurora_beacon').key !== '__MISSING';
+        if (mode === 'off') {
+          b.stop();
+          if (hasSheet) b.setFrame(0);
+          b.setTint(0x64748b);
+        } else if (mode === 'warming') {
+          const tints = [0x64748b, 0x7e94ab, 0x9ab0c7, 0xbcd0e3, 0xdcebf7, 0xffffff];
+          const t = tints[Math.max(0, Math.min(tints.length - 1, shardCount))];
+          b.stop();
+          if (hasSheet) b.setFrame(shardCount >= 3 ? 1 : 0);
+          b.setTint(t);
+          // Короткая вспышка при прилёте осколка
+          if (hasSheet && shardCount > 0 && shardCount < 5) {
+            this.time.delayedCall(260, () => {
+              if (this.auroraState && this.auroraState.stage === 1 && b.active) {
+                b.setFrame(0);
+              }
+            });
+          }
+        } else if (mode === 'idle') {
+          b.clearTint();
+          if (hasSheet && this.anims.exists('aurora_beacon_idle')) b.play('aurora_beacon_idle');
+        } else if (mode === 'bright') {
+          b.clearTint();
+          if (hasSheet && this.anims.exists('aurora_beacon_bright')) b.play('aurora_beacon_bright');
+        }
+      }
+
+      setAuroraHud(title, counter, pct, hint, left, right = '') {
+        const t = document.getElementById('auroraStageTitle');
+        const c = document.getElementById('auroraCounterText');
+        const b = document.getElementById('auroraBarFill');
+        const h = document.getElementById('auroraStageHint');
+        const l = document.getElementById('auroraStatusLeft');
+        const r = document.getElementById('auroraStatusRight');
+        if (t) t.textContent = title;
+        if (c) c.textContent = counter;
+        if (b) b.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        if (h) h.textContent = hint;
+        if (l) l.textContent = left;
+        if (r) r.textContent = right;
+      }
+
+      clearAuroraActiveObjects() {
+        if (this.auroraCometTimer) { this.auroraCometTimer.remove(false); this.auroraCometTimer = null; }
+        this.auroraShards.forEach(s => {
+          if (s.ring) s.ring.destroy();
+          if (s.sprite) s.sprite.destroy();
+        });
+        this.auroraShards = [];
+        this.auroraComets.forEach(c => {
+          if (c.glow) c.glow.destroy();
+          if (c.sprite) c.sprite.destroy();
+        });
+        this.auroraComets = [];
+        if (this.auroraGfx) { this.auroraGfx.destroy(); this.auroraGfx = null; }
+        document.getElementById('auroraHud').classList.remove('active');
+        document.getElementById('auroraLaunchWrap').classList.remove('active');
+        document.body.classList.remove('aurora-event');
+        if (window.auroraSky) window.auroraSky.stop();
+        if (this.skyOverlay) this.tweens.killTweensOf(this.skyOverlay);
+      }
+
+      startAuroraEvent(isReplay = false) {
+        if (this.auroraState || this.ufoState || this.matrixState) {
+          if (this.ufoState) showToast('👽 Сначала заверши ивент вторжения НЛО!');
+          else if (this.matrixState) showToast('🟩 Сначала заверши ивент «Сбой в Матрице»!');
+          return;
+        }
+        document.getElementById('ufoAlertBtn').classList.remove('active');
+        document.body.classList.remove('ufo-alert-on');
+        document.getElementById('matrixAlertBtn').classList.remove('active');
+        document.body.classList.remove('matrix-alert-on');
+        document.getElementById('auroraAlertBtn').classList.remove('active');
+        document.body.classList.remove('aurora-alert-on');
+        document.body.classList.add('aurora-event');
+        if (this.editorMode) this.toggleEditorMode();
+
+        this.auroraState = {
+          stage: 1,
+          isReplay,
+          shardsCollected: 0,
+          shardsTotal: 5,
+          cometsScore: 0,
+          cometsTarget: 7,
+          cometSpawnIdx: 0
+        };
+
+        playSfx('aurora_start');
+        startAuroraAmbience();
+        triggerAuroraFlash();
+        if (window.auroraSky) window.auroraSky.start('ambient');
+
+        if (this.skyOverlay) {
+          this.skyOverlay.setFillStyle(0x164e63, 0.08);
+          this.tweens.add({ targets: this.skyOverlay, fillAlpha: 0.16, duration: 700 });
+        }
+        if (this.snowEmitter1) this.snowEmitter1.timeScale = 0.42;
+        if (this.snowEmitter2) this.snowEmitter2.timeScale = 0.42;
+
+        this.syncAuroraPropsVisibility();
+        this.setAuroraBeaconPower('off');
+
+        const cam = this.cameras.main;
+        const fitZoom = Math.max(this.scale.width / this.W, this.scale.height / this.H);
+        cam.stopFollow();
+        cam.pan(this.W * 0.5, this.H * 0.5, 900, 'Sine.easeInOut');
+        cam.zoomTo(fitZoom, 900, 'Sine.easeInOut');
+
+        document.getElementById('auroraHud').classList.add('active');
+        this.setAuroraHud(
+          '🌌 [1/3] Собери звёздные осколки',
+          '0 / 5',
+          0,
+          'В долину упали сияющие осколки кометы — кликни по всем 5, чтобы разбудить Маяк!',
+          'Свет собирается у пруда'
+        );
+
+        showToast('🌌 Над долиной начался звёздный дождь!');
+        this.spawnAuroraShards();
+      }
+
+      spawnAuroraShards() {
+        const spots = [
+          { x: 0.245, y: 0.535, speaker: 'chyupep', line: 'Мяу! Этот осколок тёплый, будто маленькое солнышко в снегу! ✨' },
+          { x: 0.485, y: 0.365, speaker: 'seva',    line: 'Ого, прямо у мостика упала настоящая звезда! Красотища!' },
+          { x: 0.725, y: 0.385, speaker: 'sonya',   line: 'Мррр! Он переливается прямо как мои глаза в темноте! 💫' },
+          { x: 0.725, y: 0.595, speaker: 'podrugaDasha', line: 'Вот бы успеть поймать этот свет на фото — невероятно красиво!' },
+          { x: 0.455, y: 0.755, speaker: 'grisha',  line: 'Гав-гав! Я нашёл последний осколок у забора! Несём его к Маяку!' }
+        ];
+        const beaconX = this.auroraBeaconSprite ? this.auroraBeaconSprite.x : this.W * SCENE_LAYOUT.auroraBeacon.x;
+        const beaconY = this.auroraBeaconSprite ? (this.auroraBeaconSprite.y - this.auroraBeaconSprite.displayHeight * 0.58) : this.H * 0.38;
+
+        const hasShardSheet = this.textures.exists('sheet_aurora_shard') && this.textures.get('sheet_aurora_shard').key !== '__MISSING';
+        if (hasShardSheet && !this.anims.exists('aurora_shard_shimmer')) {
+          this.anims.create({
+            key: 'aurora_shard_shimmer',
+            frames: this.anims.generateFrameNumbers('sheet_aurora_shard', { start: 0, end: 3 }),
+            frameRate: 5.5,
+            repeat: -1
+          });
+        }
+        spots.forEach((pt, idx) => {
+          const sx = pt.x * this.W;
+          const sy = pt.y * this.H;
+          const ring = null;
+
+          const shard = this.add.sprite(sx, sy - 6, hasShardSheet ? 'sheet_aurora_shard' : 'img_aurora_shard', 0)
+            .setScale((this.H * 0.080) / (hasShardSheet ? 168 : 180))
+            .setDepth(sy + 40)
+            .setInteractive({ useHandCursor: true });
+          if (hasShardSheet) {
+            shard.play({ key: 'aurora_shard_shimmer', startFrame: idx % 4 });
+          }
+
+          this.tweens.add({
+            targets: shard,
+            y: sy - 16,
+            angle: { from: -6, to: 6 },
+            duration: 1100 + idx * 140,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+          });
+
+          const entry = { sprite: shard, ring, collected: false };
+          shard.on('pointerdown', () => {
+            if (isUiBlocked() || !this.auroraState || this.auroraState.stage !== 1 || entry.collected) return;
+            entry.collected = true;
+            shard.disableInteractive();
+            if (ring) ring.destroy();
+            entry.ring = null;
+            this.tweens.killTweensOf(shard);
+
+            const n = ++this.auroraState.shardsCollected;
+            playSfx('aurora_shard_collect');
+            this.spawnSparkleBurst(shard.x, shard.y, [0x5eead4, 0xfde047, 0xffffff], 18);
+
+            // Осколок красиво летит в Маяк сияния
+            this.tweens.add({
+              targets: shard,
+              x: beaconX,
+              y: beaconY,
+              scale: shard.scale * 0.35,
+              alpha: 0.25,
+              angle: 180,
+              duration: 520,
+              ease: 'Cubic.easeIn',
+              onComplete: () => {
+                shard.destroy();
+                this.spawnSparkleBurst(beaconX, beaconY, [0x2dd4bf, 0xa78bfa, 0xfde047], 16);
+                if (this.auroraState && this.auroraState.stage === 1) {
+                  this.setAuroraBeaconPower('warming', this.auroraState.shardsCollected);
+                }
+              }
+            });
+
+            if (this.auroraBeaconGlow) {
+              this.auroraBeaconGlow.setFillStyle(0x5eead4, 0.28 + n * 0.06);
+            }
+
+            const pct = (n / this.auroraState.shardsTotal) * 100;
+            this.setAuroraHud(
+              '🌌 [1/3] Собери звёздные осколки',
+              `${n} / ${this.auroraState.shardsTotal}`,
+              pct,
+              'Кликни по всем сияющим осколкам в долине, чтобы разбудить Маяк!',
+              n < this.auroraState.shardsTotal ? `Осталось осколков: ${this.auroraState.shardsTotal - n}` : 'Маяк пробуждается!'
+            );
+            showToast(`✨ (${n}/${this.auroraState.shardsTotal}) ${pt.line}`);
+
+            if (n >= this.auroraState.shardsTotal) {
+              this.time.delayedCall(620, () => {
+                if (this.auroraState && this.auroraState.stage === 1) this.startAuroraStage2();
+              });
+            }
+          });
+          this.auroraShards.push(entry);
+        });
+      }
+
+      startAuroraStage2() {
+        if (!this.auroraState) return;
+        this.auroraState.stage = 2;
+        this.setAuroraBeaconPower('idle');
+        playSfx('aurora_stage_up');
+        triggerAuroraFlash();
+        if (window.auroraSky) window.auroraSky.setMode('soft');
+        this.setAuroraHud(
+          '🌠 [2/3] Поймай падающие звёзды!',
+          `0 / ${this.auroraState.cometsTarget}`,
+          0,
+          'Кликай по падающим кометам, чтобы зарядить Маяк! Золотая комета даёт сразу +2 света.',
+          'Не пропусти яркие искры!',
+          '⭐ = +1 • 🌟 Золотая = +2'
+        );
+        showToast('🌠 Звёздный дождь усиливается — лови кометы!');
+
+        this.spawnAuroraComet();
+        this.auroraCometTimer = this.time.addEvent({
+          delay: 1150,
+          loop: true,
+          callback: () => {
+            if (!this.auroraState || this.auroraState.stage !== 2 || isUiBlocked()) return;
+            if (this.auroraComets.length < 4) this.spawnAuroraComet();
+          }
+        });
+      }
+
+      spawnAuroraComet() {
+        if (!this.auroraState || this.auroraState.stage !== 2) return;
+        this.auroraState.cometSpawnIdx += 1;
+        const isGold = this.auroraState.cometSpawnIdx % 3 === 0;
+        const startX = this.W * (0.28 + Math.random() * 0.72);
+        const startY = -this.H * 0.06;
+        const driftX = -(this.W * (0.24 + Math.random() * 0.22));
+        const endY = this.H * 0.92;
+        const speed = isGold ? (0.31 + Math.random() * 0.07) : (0.21 + Math.random() * 0.07);
+
+        const glow = null; // Круглый ореол убран — вместо него будут пиксельные искры и анимация кометы
+
+        const hasCometSheet = this.textures.exists('sheet_aurora_comet') && this.textures.get('sheet_aurora_comet').key !== '__MISSING';
+        if (hasCometSheet && !this.anims.exists('aurora_comet_fly')) {
+          this.anims.create({
+            key: 'aurora_comet_fly',
+            frames: this.anims.generateFrameNumbers('sheet_aurora_comet', { start: 0, end: 3 }),
+            frameRate: 9,
+            repeat: -1
+          });
+        }
+        const comet = this.add.sprite(startX, startY, hasCometSheet ? 'sheet_aurora_comet' : 'img_aurora_comet', 0)
+          .setScale((this.H * (isGold ? 0.115 : 0.092)) / (hasCometSheet ? 156 : 162))
+          .setDepth(855)
+          .setInteractive({ useHandCursor: true });
+        if (hasCometSheet) {
+          comet.play({ key: 'aurora_comet_fly', startFrame: Math.floor(Math.random() * 4) });
+        }
+        if (isGold) comet.setTint(0xfff08a);
+
+        const entry = {
+          sprite: comet,
+          glow,
+          isGold,
+          vx: driftX * speed,
+          vy: (endY - startY) * speed,
+          alive: true,
+          trailAt: 0
+        };
+
+        comet.on('pointerdown', () => {
+          if (!entry.alive || isUiBlocked() || !this.auroraState || this.auroraState.stage !== 2) return;
+          entry.alive = false;
+          comet.disableInteractive();
+          if (glow) glow.destroy();
+
+          const gain = isGold ? 2 : 1;
+          this.auroraState.cometsScore = Math.min(this.auroraState.cometsTarget, this.auroraState.cometsScore + gain);
+          const scVal = this.auroraState.cometsScore;
+          playSfx(isGold ? 'aurora_comet_gold' : 'aurora_comet_catch');
+          this.spawnSparkleBurst(comet.x, comet.y, isGold ? [0xfde047, 0xfbbf24, 0xffffff] : [0x5eead4, 0xc4b5fd, 0xffffff], isGold ? 26 : 16);
+
+          const beaconX = this.auroraBeaconSprite ? this.auroraBeaconSprite.x : this.W * SCENE_LAYOUT.auroraBeacon.x;
+          const beaconY = this.auroraBeaconSprite ? (this.auroraBeaconSprite.y - this.auroraBeaconSprite.displayHeight * 0.58) : this.H * 0.38;
+          this.tweens.add({
+            targets: comet,
+            x: beaconX,
+            y: beaconY,
+            scale: comet.scale * 0.3,
+            alpha: 0.2,
+            duration: 380,
+            ease: 'Quad.easeIn',
+            onComplete: () => comet.destroy()
+          });
+
+          const pct = (scVal / this.auroraState.cometsTarget) * 100;
+          this.setAuroraHud(
+            '🌠 [2/3] Поймай падающие звёзды!',
+            `${scVal} / ${this.auroraState.cometsTarget}`,
+            pct,
+            'Кликай по падающим кометам, чтобы зарядить Маяк! Золотая комета даёт сразу +2 света.',
+            isGold ? '🌟 Золотая комета! +2 к заряду!' : '✨ Звезда поймана! +1 к заряду!',
+            '⭐ = +1 • 🌟 Золотая = +2'
+          );
+
+          if (scVal >= this.auroraState.cometsTarget) {
+            this.time.delayedCall(480, () => {
+              if (this.auroraState && this.auroraState.stage === 2) this.startAuroraStage3();
+            });
+          }
+        });
+
+        this.auroraComets.push(entry);
+      }
+
+      startAuroraStage3() {
+        if (!this.auroraState) return;
+        this.auroraState.stage = 3;
+        if (this.auroraCometTimer) { this.auroraCometTimer.remove(false); this.auroraCometTimer = null; }
+        this.auroraComets.forEach(c => {
+          c.alive = false;
+          if (c.glow) c.glow.destroy();
+          if (c.sprite) c.sprite.destroy();
+        });
+        this.auroraComets = [];
+
+        playSfx('aurora_stage_up');
+        triggerAuroraFlash();
+        this.setAuroraHud(
+          '✨ [3/3] Маяк полностью заряжен!',
+          '100%',
+          100,
+          'Нажми на кнопку «Зажечь сияние!» (или прямо на Маяк у пруда), чтобы озарить небо!',
+          'Северное сияние готово к запуску'
+        );
+        this.setAuroraBeaconPower('bright');
+        document.getElementById('auroraLaunchWrap').classList.add('active');
+      }
+
+      onClickAuroraLaunch() {
+        if (!this.auroraState || this.auroraState.stage !== 3) return;
+        this.auroraState.stage = 4;
+        document.getElementById('auroraLaunchWrap').classList.remove('active');
+        document.getElementById('auroraHud').classList.remove('active');
+
+        const beaconX = this.auroraBeaconSprite ? this.auroraBeaconSprite.x : this.W * SCENE_LAYOUT.auroraBeacon.x;
+        const beaconY = this.auroraBeaconSprite ? (this.auroraBeaconSprite.y - this.auroraBeaconSprite.displayHeight * 0.58) : this.H * 0.38;
+
+        stopAuroraAmbience(false);
+        playSfx('aurora_launch');
+        triggerAuroraFlash();
+        if (window.auroraSky) window.auroraSky.start('full');
+
+        // Праздничные залпы над долиной
+        const bursts = [
+          { d: 0,   x: beaconX,         y: beaconY,          c: [0x2dd4bf, 0xfde047, 0xffffff], q: 42 },
+          { d: 220, x: this.W * 0.50,   y: this.H * 0.24,    c: [0x5eead4, 0xa78bfa, 0xfde047], q: 36 },
+          { d: 440, x: this.W * 0.28,   y: this.H * 0.28,    c: [0x38bdf8, 0x34d399, 0xffffff], q: 28 },
+          { d: 620, x: this.W * 0.74,   y: this.H * 0.26,    c: [0xf472b6, 0xfde047, 0x5eead4], q: 32 }
+        ];
+        bursts.forEach(b => this.time.delayedCall(b.d, () => {
+          this.spawnSparkleBurst(b.x, b.y, b.c, b.q);
+        }));
+
+        this.time.delayedCall(1200, () => this.finishAuroraEvent());
+      }
+
+      finishAuroraEvent() {
+        if (!this.auroraState) return;
+        const wasReplay = this.auroraState.isReplay;
+
+        playSfx('aurora_win');
+        this.clearAuroraActiveObjects();
+        this.auroraState = null;
+        stopAuroraAmbience(true);
+
+        playerMeta.auroraDefeated = true;
+        if (!playerMeta.eventsCompleted.includes('aurora')) {
+          playerMeta.eventsCompleted.push('aurora');
+        }
+        checkAndUnlockBadges();
+        this.syncAuroraPropsVisibility();
+        this.applyDynamicAtmosphere();
+        this.checkDailyEventTrigger();
+        // Сначала яркий финал, затем плавный переход в мягкое фоновое сияние над долиной
+        if (window.auroraSky) window.auroraSky.start('full', 8500, 'ambient');
+        this.setAuroraBeaconPower('bright');
+        this.time.delayedCall(8500, () => {
+          if (this.auroraBeaconSprite && this.auroraBeaconSprite.active && !this.auroraState) {
+            this.setAuroraBeaconPower('idle');
+          }
+        });
+
+        const cam = this.cameras.main;
+        cam.startFollow(this.boy, true, 0.08, 0.08);
+
+        modalTitle.textContent = '🌌 Северное сияние зажжено!';
+        modalBody.innerHTML = `
+          <div style="background:linear-gradient(160deg,#0f1738 0%,#134e4a 55%,#4c1d95 100%);border:4px solid #5eead4;border-radius:16px;padding:18px;text-align:center;color:#f0fdfa;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
+              <img src="assets/aurora_shard.png" alt="" style="width:46px;height:46px;image-rendering:pixelated;filter:drop-shadow(0 0 8px #5eead4);" />
+              <img src="assets/aurora_emblem.png" alt="" style="width:68px;height:68px;image-rendering:pixelated;filter:drop-shadow(0 0 12px #fde047);" />
+              <img src="assets/aurora_beacon.png" alt="" style="height:108px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 0 14px #5eead4);" />
+              <img src="assets/aurora_telescope.png" alt="" style="height:78px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 0 8px #fde68a);" />
+              <img src="assets/aurora_comet.png" alt="" style="width:50px;height:50px;image-rendering:pixelated;filter:drop-shadow(0 0 8px #a78bfa);" />
+            </div>
+            <div style="font-size:20px;font-weight:900;color:#fde68a;margin-bottom:8px;">Небо над долиной сияет!</div>
+            <div style="font-size:14px;line-height:1.5;color:#ecfeff;margin-bottom:12px;">
+              Ты собрала все звёздные осколки, поймала падающие кометы и разбудила Маяк сияния.
+              Теперь над долиной переливаются изумрудные, бирюзовые и золотые огни — пусть этой зимой
+              рядом всегда будет тепло, уютно и по-настоящему волшебно!
+            </div>
+            <div style="font-size:13px;font-weight:800;color:#99f6e4;">
+              ${wasReplay ? '🔁 Повторное сияние успешно запущено!' : '🏆 Получено достижение «Ловец сияния» • Маяк и телескоп навсегда остались у пруда — нажимай на них в любой момент!'}
+            </div>
+          </div>
+          <div style="margin-top:12px;text-align:center;">
+            <button class="rpg-btn green" onclick="closeModal()">✨ Полюбоваться долиной</button>
+          </div>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+      }
+
+      updateAuroraFrame(time, dt) {
+        if (!this.auroraState || this.auroraState.stage !== 2 || isUiBlocked()) return;
+        const alive = [];
+        for (const c of this.auroraComets) {
+          if (!c.alive) continue;
+          c.sprite.x += c.vx * dt;
+          c.sprite.y += c.vy * dt;
+          if (c.glow) {
+            c.glow.setPosition(c.sprite.x - c.sprite.displayWidth * 0.22, c.sprite.y + c.sprite.displayHeight * 0.22);
+          }
+          if (time - c.trailAt > 70) {
+            c.trailAt = time;
+            const sz = c.isGold ? 5 : 4;
+            const jx = (Math.random() - 0.5) * 18;
+            const jy = (Math.random() - 0.5) * 14;
+            const colors = c.isGold ? [0xfde047, 0xfef9c3, 0xf59e0b] : [0x67e8f9, 0xc4b5fd, 0xfde047];
+            const spark = this.add.rectangle(
+              Math.round(c.sprite.x + c.sprite.displayWidth * 0.24 + jx),
+              Math.round(c.sprite.y - c.sprite.displayHeight * 0.24 + jy),
+              sz, sz,
+              colors[Math.floor(Math.random() * colors.length)],
+              0.92
+            ).setDepth(848);
+            this.tweens.add({
+              targets: spark,
+              alpha: 0,
+              scale: 0.25,
+              y: spark.y - 8,
+              duration: 460,
+              onComplete: () => spark.destroy()
+            });
+          }
+          if (c.sprite.y > this.H * 0.96 || c.sprite.x < -this.W * 0.08) {
+            c.alive = false;
+            if (c.glow) c.glow.destroy();
+            if (c.sprite) c.sprite.destroy();
+          } else {
+            alive.push(c);
+          }
+        }
+        this.auroraComets = alive;
+      }
+
       update(time, delta) {
         if (this.boy && this.boy.visible) this.boy.setDepth(this.boy.y);
         if (this.arina && this.arina.visible) this.arina.setDepth(this.arina.y + 0.1);
@@ -7864,6 +8950,7 @@ const SCENE_LAYOUT = {
         const speed = 240 * dt;
         this.updateUfoBattleFrame(time, dt);
         this.updateMatrixFrame(time, dt);
+        this.updateAuroraFrame(time, dt);
 
         if (this.walkQueue.length > 0) {
           const nextIdx = this.walkQueue[0];
