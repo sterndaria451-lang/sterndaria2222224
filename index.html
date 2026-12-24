@@ -801,7 +801,9 @@
     body.matrix-event .toast-stack,
     body.matrix-alert-on .toast-stack,
     body.aurora-event .toast-stack,
-    body.aurora-alert-on .toast-stack {
+    body.aurora-alert-on .toast-stack,
+    body.cat-event .toast-stack,
+    body.cat-alert-on .toast-stack {
       top: auto;
       bottom: 24px;
       max-width: min(560px, calc(100vw - 32px));
@@ -809,7 +811,9 @@
     body.matrix-event.dlg-open .toast-stack,
     body.matrix-alert-on.dlg-open .toast-stack,
     body.aurora-event.dlg-open .toast-stack,
-    body.aurora-alert-on.dlg-open .toast-stack {
+    body.aurora-alert-on.dlg-open .toast-stack,
+    body.cat-event.dlg-open .toast-stack,
+    body.cat-alert-on.dlg-open .toast-stack {
       bottom: 148px;
     }
 
@@ -961,6 +965,320 @@
     @keyframes auroraLaunchPulse {
       from { transform: scale(1); }
       to { transform: scale(1.045); }
+    }
+
+    /* ===== ИВЕНТ: ВЕЛИКИЙ КОТО-ПОБЕГ ===== */
+    .cat-alert-btn {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: linear-gradient(135deg, #b45309 0%, #991b1b 55%, #7c2d12 100%);
+      color: #fef3c7;
+      border: 4px solid #fcd34d;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.72), 0 8px 20px rgba(0, 0, 0, 0.65);
+      border-radius: 14px;
+      padding: 10px 20px;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 9px;
+      animation: catAlertPulse 1.1s ease-in-out infinite alternate;
+    }
+    .cat-alert-btn.active { display: inline-flex; }
+    @keyframes catAlertPulse {
+      from { transform: translateX(-50%) scale(1); }
+      to { transform: translateX(-50%) scale(1.045); }
+    }
+    .cat-hud {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 24px));
+      background: linear-gradient(180deg, rgba(69, 26, 3, 0.96) 0%, rgba(45, 16, 4, 0.96) 100%);
+      border: 4px solid #fbbf24;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), 0 0 20px rgba(251, 191, 36, 0.35);
+      border-radius: 14px;
+      padding: 9px 14px;
+      color: #fef3c7;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      z-index: 29;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .cat-hud.active { display: flex; }
+    .cat-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fde68a;
+      gap: 8px;
+    }
+    .cat-bar-bg {
+      height: 13px;
+      background: #1c0a02;
+      border: 2.5px solid #f59e0b;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .cat-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f97316 0%, #fbbf24 55%, #4ade80 100%);
+      transition: width 0.22s ease;
+    }
+    .cat-hud-sub {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fffbeb;
+      line-height: 1.35;
+    }
+    .cat-hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fed7aa;
+      flex-wrap: wrap;
+    }
+    .cat-clue-slots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(28, 10, 2, 0.72);
+      border: 2px solid #92400e;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 12px;
+      color: #d6b892;
+    }
+    .cat-slot.found {
+      border-color: #fbbf24;
+      background: rgba(146, 64, 14, 0.55);
+      color: #fef08a;
+    }
+    .cat-notebook-btn {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      color: #fffbeb;
+      border: 2px solid #fef08a;
+      border-radius: 8px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .cat-notebook-btn:hover { filter: brightness(1.08); }
+
+    .cat-card {
+      background: linear-gradient(180deg, #3b1908 0%, #1f0d04 100%);
+      border: 4px solid #f59e0b;
+      border-radius: 16px;
+      padding: 16px;
+      color: #fef3c7;
+      text-align: center;
+    }
+    .cat-quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .cat-quiz-btn {
+      background: linear-gradient(180deg, #78350f 0%, #451a03 100%);
+      color: #fef3c7;
+      border: 2.5px solid #d97706;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s, border-color 0.12s;
+    }
+    .cat-quiz-btn:hover { border-color: #fde047; transform: translateY(-1px); }
+    .cat-quiz-btn.wrong { border-color: #ef4444; background: #450a0a; }
+    .cat-quiz-btn.ok { border-color: #4ade80; background: #064e3b; }
+
+    /* Стелс-мини-игра «Тише, мыши!» */
+    .stealth-stage {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 75%);
+      border: 3px solid #38bdf8;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .stealth-stage.danger {
+      border-color: #ef4444;
+      box-shadow: inset 0 0 32px rgba(239, 68, 68, 0.35);
+    }
+    .stealth-stage.warn {
+      border-color: #facc15;
+      box-shadow: inset 0 0 24px rgba(250, 204, 21, 0.25);
+    }
+    .stealth-stage.safe {
+      border-color: #34d399;
+      box-shadow: inset 0 0 24px rgba(52, 211, 153, 0.20);
+    }
+    .stealth-sprite-box {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .stealth-sprite-box {
+      width: 152px;
+      height: 152px;
+    }
+    .stealth-sheet-frame {
+      width: 98px;
+      height: 150px;
+      background-repeat: no-repeat;
+      background-size: 400% 100%;
+      image-rendering: pixelated;
+    }
+    .stealth-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 13.5px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .stealth-badge.safe { background: #065f46; color: #a7f3d0; border: 2px solid #34d399; }
+    .stealth-badge.warn { background: #713f12; color: #fef08a; border: 2px solid #facc15; }
+    .stealth-badge.danger { background: #7f1d1d; color: #fecaca; border: 2px solid #ef4444; }
+    .stealth-hold-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 3px solid #6ee7b7;
+      background: linear-gradient(180deg, #059669 0%, #065f46 100%);
+      color: #ecfdf5;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .stealth-hold-btn.holding {
+      transform: scale(0.98);
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.65);
+    }
+
+    /* Кодовый замок сундука */
+    .lock-dials {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .lock-dial {
+      background: #1c0a02;
+      border: 3px solid #f59e0b;
+      border-radius: 12px;
+      padding: 6px;
+      width: 86px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .lock-arrow {
+      width: 100%;
+      background: #78350f;
+      border: 2px solid #d97706;
+      border-radius: 7px;
+      color: #fef3c7;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 3px 0;
+    }
+    .lock-arrow:hover { background: #92400e; }
+    .lock-sym {
+      height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      line-height: 1;
+    }
+    .lock-sym small {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-top: 3px;
+    }
+    .chest-anim-box {
+      width: 183px;
+      height: 174px;
+      margin: 0 auto 8px;
+      background-image: url('assets/cat_chest_sheet.png?v=hires3');
+      background-repeat: no-repeat;
+      background-size: 400% 100%;
+      image-rendering: pixelated;
+    }
+    .sprite-preview-4 {
+      display: inline-block;
+      background-repeat: no-repeat;
+      background-size: 400% 100%;
+      image-rendering: pixelated;
+    }
+    .cat-world-pill {
+      position: fixed;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -100%);
+      z-index: 24;
+      display: none;
+      pointer-events: none;
+      font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+      border: 2.5px solid #fbbf24;
+      background: rgba(69, 26, 3, 0.94);
+      color: #fef3c7;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+    .cat-world-pill.active { display: inline-flex; align-items: center; gap: 5px; }
+    .cat-world-pill.catch {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border-color: #fef08a;
+      color: #ffffff;
+      font-size: 15px;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.85), 0 4px 14px rgba(0, 0, 0, 0.55);
+      animation: catPillBounce 0.35s ease-in-out infinite alternate;
+    }
+    @keyframes catPillBounce {
+      from { transform: translate(-50%, -100%) scale(1); }
+      to { transform: translate(-50%, -108%) scale(1.06); }
     }
 
     .matrix-alert-btn {
@@ -1374,13 +1692,17 @@
       body.matrix-event .toast-stack,
       body.matrix-alert-on .toast-stack,
       body.aurora-event .toast-stack,
-      body.aurora-alert-on .toast-stack { bottom: 64px; }
+      body.aurora-alert-on .toast-stack,
+      body.cat-event .toast-stack,
+      body.cat-alert-on .toast-stack { bottom: 64px; }
       body.ufo-battle.dlg-open .toast-stack,
       body.ufo-alert-on.dlg-open .toast-stack,
       body.matrix-event.dlg-open .toast-stack,
       body.matrix-alert-on.dlg-open .toast-stack,
       body.aurora-event.dlg-open .toast-stack,
-      body.aurora-alert-on.dlg-open .toast-stack { bottom: 155px; }
+      body.aurora-alert-on.dlg-open .toast-stack,
+      body.cat-event.dlg-open .toast-stack,
+      body.cat-alert-on.dlg-open .toast-stack { bottom: 155px; }
     }
     @media (max-width: 640px) {
       .hud-top { top: 8px; left: 8px; right: 8px; }
@@ -1388,6 +1710,128 @@
       .rep-mini { min-width: 120px; }
       .music-widget { left: 10px; bottom: 12px; }
       .music-card { width: min(260px, calc(100vw - 24px)); }
+    }
+
+    /* ===== МЭДКИД «ДИНАСТИЯ» (ПАСХАЛКА ПОСЛЕ КОТО-ПОБЕГА) ===== */
+    #madk1dEdgeBtn {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 46;
+      width: 66px;
+      height: 66px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 8px rgba(251, 191, 36, 0.45));
+      transition: transform 0.16s ease, filter 0.16s ease;
+      animation: madk1dBtnBob 2.2s ease-in-out infinite;
+    }
+    #madk1dEdgeBtn.show { display: flex; }
+    #madk1dEdgeBtn:hover {
+      transform: scale(1.12) rotate(-4deg);
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 16px rgba(250, 204, 21, 0.85));
+    }
+    #madk1dEdgeBtn:active { transform: scale(0.95); }
+    #madk1dEdgeBtn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+    @keyframes madk1dBtnBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    #madk1dOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(244, 63, 94, 0.18) 0%, rgba(15, 23, 42, 0.42) 72%);
+      cursor: pointer;
+    }
+    #madk1dOverlay.active {
+      display: flex;
+      animation: madk1dPulseBg 0.34s ease-in-out infinite alternate;
+    }
+    @keyframes madk1dPulseBg {
+      from { filter: brightness(1); }
+      to   { filter: brightness(1.08); }
+    }
+    .madk1d-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .madk1d-ring {
+      position: absolute;
+      width: 290px;
+      height: 290px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -52%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.48) 0%, rgba(244, 63, 94, 0.30) 46%, rgba(0, 0, 0, 0) 74%);
+      animation: madk1dRingBeat 0.34s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes madk1dRingBeat {
+      from { transform: translate(-50%, -52%) scale(0.92); opacity: 0.72; }
+      to   { transform: translate(-50%, -52%) scale(1.16); opacity: 1; }
+    }
+    #madk1dDanceSprite {
+      position: relative;
+      width: 242px;
+      height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.65));
+      animation: madk1dBounce 0.34s ease-in-out infinite alternate;
+    }
+    #madk1dDanceSprite img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      pointer-events: none;
+      opacity: 0;
+    }
+    #madk1dDanceSprite img.on { opacity: 1; }
+    @keyframes madk1dBounce {
+      from { transform: translateY(0) scale(1, 0.97) rotate(-2deg); }
+      to   { transform: translateY(-14px) scale(1.04, 1.03) rotate(2deg); }
+    }
+    .madk1d-hint {
+      position: relative;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 2px solid #facc15;
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+    @media (max-width: 720px) {
+      #madk1dEdgeBtn { right: 10px; bottom: 14px; width: 54px; height: 54px; }
+      #madk1dDanceSprite { width: 201px; height: 240px; }
+      .madk1d-ring { width: 240px; height: 240px; }
     }
   </style>
 </head>
@@ -1463,6 +1907,9 @@
     <button class="rpg-btn" id="btnDevToggleGlitchProps">👾 Показать/скрыть глитч-спрайты</button>
     <button class="rpg-btn" style="background:linear-gradient(135deg,#0f766e 0%,#4f46e5 100%);" id="btnDevStartAurora">🌌 Звёздный дождь</button>
     <button class="rpg-btn" id="btnDevToggleAuroraProps">🏮 Показать/скрыть маяк и телескоп</button>
+    <button class="rpg-btn" style="background:linear-gradient(135deg,#b45309 0%,#991b1b 100%);" id="btnDevStartCatEscape">🐾 Великий Кото-Побег</button>
+    <button class="rpg-btn" id="btnDevToggleCatProps">🧺 Показать/скрыть корзинку котов</button>
+    <button class="rpg-btn" id="btnDevToggleCatQuestProps">🐾 Показать/скрыть предметы квеста</button>
     <button class="rpg-btn gold" id="btnDevSpawnEgg">✨ Заспавнить пасхалку</button>
     <button class="rpg-btn" id="btnDevWeather">🌤 Время/погода: Авто</button>
     <button class="rpg-btn rose" id="btnDevResetMeta">♻ Сброс ивентов / ачивок</button>
@@ -1494,6 +1941,21 @@
   </div>
   <canvas id="auroraCanvas"></canvas>
   <div id="auroraFlashOverlay"></div>
+  <button id="madk1dEdgeBtn" title="ДИНАСТИЯ!" aria-label="ДИНАСТИЯ!">
+    <img src="assets/madk1d_btn.png?v=chroma4" alt="ДИНАСТИЯ!" />
+  </button>
+  <div id="madk1dOverlay" aria-label="Закрыть">
+    <div class="madk1d-stage">
+      <div class="madk1d-ring"></div>
+      <div id="madk1dDanceSprite">
+        <img class="madk1d-fr on" src="assets/madk1d_f0.png?v=chroma4" alt="" />
+        <img class="madk1d-fr" src="assets/madk1d_f1.png?v=chroma4" alt="" />
+        <img class="madk1d-fr" src="assets/madk1d_f2.png?v=chroma4" alt="" />
+        <img class="madk1d-fr" src="assets/madk1d_f3.png?v=chroma4" alt="" />
+      </div>
+      <div class="madk1d-hint">ДИНАСТИЯ! • клик — закрыть</div>
+    </div>
+  </div>
   <button class="aurora-alert-btn" id="auroraAlertBtn"><img src="assets/aurora_emblem.png" alt="" style="width:26px;height:26px;image-rendering:pixelated;flex-shrink:0;" /><span>Звёздный дождь над долиной — зажечь сияние!</span></button>
   <div class="aurora-hud" id="auroraHud">
     <div class="aurora-hud-top">
@@ -1512,6 +1974,25 @@
       <img src="assets/aurora_emblem.png" alt="Зажечь сияние" />
     </button>
   </div>
+  <button class="cat-alert-btn" id="catAlertBtn">🐾 Переполох! Чюпеп, Соня и Гриша утащили ключи!</button>
+  <div class="cat-hud" id="catHud">
+    <div class="cat-hud-top">
+      <span id="catStageTitle">🐾 [Акт 1/3] Расследование: найди 3 улики</span>
+      <button class="cat-notebook-btn" id="btnCatNotebook">🔍 Блокнот</button>
+    </div>
+    <div class="cat-bar-bg"><div class="cat-bar-fill" id="catBarFill"></div></div>
+    <div class="cat-hud-sub" id="catStageHint">Осмотри 3 мигающие улики по долине и опроси свидетелей!</div>
+    <div class="cat-hud-row">
+      <div class="cat-clue-slots" id="catClueSlots">
+        <span class="cat-slot" id="catSlot1">1: ?</span>
+        <span class="cat-slot" id="catSlot2">2: ?</span>
+        <span class="cat-slot" id="catSlot3">3: ?</span>
+      </div>
+      <span id="catStatusRight">Улик: 0 / 3</span>
+    </div>
+  </div>
+  <div class="cat-world-pill" id="catGrishaPill"></div>
+  <div class="cat-world-pill" id="catSonyaPill"></div>
   <div class="ufo-hud" id="ufoHud">
     <div class="ufo-hud-top">
       <span id="ufoStageTitle">👽 ЭТАП 1 / 3 — Разведчики</span>
@@ -1592,7 +2073,8 @@
       badges: [],
       ufoDefeated: false,
       matrixDefeated: false,
-      auroraDefeated: false
+      auroraDefeated: false,
+      catDefeated: false
     };
 
     function getStorageKeyForProfile() {
@@ -1607,12 +2089,22 @@
     }
 
     const RANKS = [
-      { min: 0,   lvl: 1, title: 'Гостья долины' },
-      { min: 50,  lvl: 2, title: 'Снежная подружка' },
-      { min: 120, lvl: 3, title: 'Хранительница уюта' },
-      { min: 220, lvl: 4, title: 'Защитница котов' },
-      { min: 350, lvl: 5, title: 'Легенда декабря' },
-      { min: 500, lvl: 6, title: 'Королева долины' }
+      { min: 0,    lvl: 1,  title: 'Гостья долины' },
+      { min: 50,   lvl: 2,  title: 'Снежная подружка' },
+      { min: 120,  lvl: 3,  title: 'Хранительница уюта' },
+      { min: 220,  lvl: 4,  title: 'Защитница котов' },
+      { min: 350,  lvl: 5,  title: 'Легенда декабря' },
+      { min: 500,  lvl: 6,  title: 'Королева долины' },
+      { min: 620,  lvl: 7,  title: 'Мастер гирлянд' },
+      { min: 750,  lvl: 8,  title: 'Ловец звёзд' },
+      { min: 890,  lvl: 9,  title: 'Детектив лапок' },
+      { min: 1040, lvl: 10, title: 'Повелительница пледа' },
+      { min: 1200, lvl: 11, title: 'Чародейка метели' },
+      { min: 1370, lvl: 12, title: 'Почётный сфинкс' },
+      { min: 1550, lvl: 13, title: 'Зимний архимаг' },
+      { min: 1740, lvl: 14, title: 'Сердце долины' },
+      { min: 1940, lvl: 15, title: 'Абсолютное чудо' },
+      { min: 2150, lvl: 16, title: 'Императрица Нового года' }
     ];
 
     const ACHIEVEMENTS = [
@@ -1620,6 +2112,7 @@
       { id: 'ufo_hero', ico: '🛸', title: 'Спасительница котов', desc: 'Победи вторжение НЛО 20 декабря и спаси Чюпепа с Соней', xp: 40 },
       { id: 'matrix_hero', ico: '🛡️', title: 'Системный администратор', desc: 'Устрани сбой в Матрице 21 декабря и перезагрузи долину', xp: 45 },
       { id: 'aurora_hero', ico: '🌌', title: 'Ловец сияния', desc: 'Собери звёздные осколки и зажги северное сияние над долиной', xp: 45 },
+      { id: 'cat_detective', ico: '🐾', title: 'Детектив с лапками', desc: 'Раскрой Великий Кото-Побег и верни ключи пушистой банды', xp: 50 },
       { id: 'egg_1', ico: '❄️', title: 'Любопытный нос', desc: 'Найди первую спрятанную золотую снежинку', xp: 15 },
       { id: 'egg_5', ico: '✨', title: 'Искательница чудес', desc: 'Найди 5 золотых снежинок-пасхалок', xp: 35 },
       { id: 'social_5', ico: '💬', title: 'Душа компании', desc: 'Поговори с 5 гостями или питомцами долины', xp: 15 },
@@ -1676,6 +2169,7 @@
       tryUnlock('ufo_hero', playerMeta.ufoDefeated || playerMeta.eventsCompleted.includes('ufo_20'));
       tryUnlock('matrix_hero', playerMeta.matrixDefeated || playerMeta.eventsCompleted.includes('matrix_21'));
       tryUnlock('aurora_hero', playerMeta.auroraDefeated || playerMeta.eventsCompleted.includes('aurora'));
+      tryUnlock('cat_detective', playerMeta.catDefeated || playerMeta.eventsCompleted.includes('cat_escape'));
       tryUnlock('egg_1', playerMeta.foundEggs.length >= 1);
       tryUnlock('egg_5', playerMeta.foundEggs.length >= 5);
       tryUnlock('social_5', playerMeta.talkedNpcs.length >= 5);
@@ -1715,8 +2209,9 @@
         badges: savedMeta.badges || [],
         ufoDefeated: Boolean(savedMeta.ufoDefeated),
         matrixDefeated: Boolean(savedMeta.matrixDefeated),
-        auroraDefeated: Boolean(savedMeta.auroraDefeated)
-      } : { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false, auroraDefeated: false };
+        auroraDefeated: Boolean(savedMeta.auroraDefeated),
+        catDefeated: Boolean(savedMeta.catDefeated)
+      } : { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false, auroraDefeated: false, catDefeated: false };
 
       updateHudProgress();
 
@@ -1728,9 +2223,11 @@
         window.activeValleyScene.syncUfoAftermathVisibility();
         window.activeValleyScene.syncMatrixPropsVisibility();
         window.activeValleyScene.syncAuroraPropsVisibility();
+        window.activeValleyScene.syncCatPropsVisibility();
         window.activeValleyScene.checkDailyEventTrigger();
         window.activeValleyScene.spawnDailyEasterEgg();
       }
+      if (typeof syncMadk1dButtonVisibility === 'function') syncMadk1dButtonVisibility();
     }
 
     function isUiBlocked() {
@@ -1744,7 +2241,7 @@
     }
 
     ['pointerdown', 'mousedown', 'touchstart', 'click', 'wheel'].forEach(evtName => {
-      [modalOverlay, welcomeScreen, document.getElementById('devDrawer'), document.getElementById('musicWidget'), document.getElementById('ufoAlertBtn'), document.getElementById('ufoHud'), document.getElementById('matrixAlertBtn'), document.getElementById('matrixHud'), document.getElementById('matrixRebootWrap'), document.getElementById('auroraAlertBtn'), document.getElementById('auroraHud'), document.getElementById('auroraLaunchWrap')].forEach(el => {
+      [modalOverlay, welcomeScreen, document.getElementById('devDrawer'), document.getElementById('musicWidget'), document.getElementById('ufoAlertBtn'), document.getElementById('ufoHud'), document.getElementById('matrixAlertBtn'), document.getElementById('matrixHud'), document.getElementById('matrixRebootWrap'), document.getElementById('auroraAlertBtn'), document.getElementById('auroraHud'), document.getElementById('auroraLaunchWrap'), document.getElementById('catAlertBtn'), document.getElementById('catHud')].forEach(el => {
         if (el) el.addEventListener(evtName, (e) => e.stopPropagation());
       });
     });
@@ -1830,13 +2327,13 @@
     // 2. ПОЗИЦИИ И РАЗМЕРЫ ОБЪЕКТОВ И ПЕРСОНАЖЕЙ НА КАРТЕ
     // =========================================================
 const SCENE_LAYOUT = {
-  campfire      : { x: 0.313, y: 0.621, size: 0.142 },
-  xmasTree      : { x: 0.802, y: 0.770, size: 0.302 },
+  campfire      : { x: 0.316, y: 0.629, size: 0.142 },
+  xmasTree      : { x: 0.803, y: 0.773, size: 0.302 },
   treeGifts     : { x: 0.771, y: 0.815, size: 0.085 },
   pondFish      : { x: 0.552, y: 0.506, size: 0.095 },
-  snowman       : { x: 0.481, y: 0.694, size: 0.125 },
-  chyupep       : { x: 0.247, y: 0.655, size: 0.068 },
-  sonya         : { x: 0.840, y: 0.300, size: 0.068 },
+  snowman       : { x: 0.473, y: 0.696, size: 0.125 },
+  chyupep       : { x: 0.260, y: 0.655, size: 0.068 },
+  sonya         : { x: 0.852, y: 0.300, size: 0.068 },
   mamaOlya      : { x: 0.115, y: 0.375, size: 0.090 },
   papaDamir     : { x: 0.155, y: 0.382, size: 0.098 },
   seva          : { x: 0.360, y: 0.722, size: 0.076 },
@@ -1848,7 +2345,7 @@ const SCENE_LAYOUT = {
   varya         : { x: 0.824, y: 0.420, size: 0.090 },
   nastya        : { x: 0.655, y: 0.435, size: 0.082 },
   vlad          : { x: 0.705, y: 0.445, size: 0.096 },
-  grisha        : { x: 0.643, y: 0.455, size: 0.062 },
+  grisha        : { x: 0.659, y: 0.455, size: 0.062 },
   danil         : { x: 0.270, y: 0.741, size: 0.090 },
   podrugaDasha  : { x: 0.865, y: 0.345, size: 0.088 },
   podrugaNastya : { x: 0.905, y: 0.345, size: 0.088 },
@@ -1864,6 +2361,14 @@ const SCENE_LAYOUT = {
   glitchChyupep : { x: 0.247, y: 0.655, size: 0.105 },
   auroraBeacon  : { x: 0.679, y: 0.378, size: 0.110 },
   auroraTelescope: { x: 0.211, y: 0.309, size: 0.105 },
+  catBasket     : { x: 0.280, y: 0.570, size: 0.098 },
+  catClueYarn   : { x: 0.814, y: 0.187, size: 0.059 },
+  catClueBow    : { x: 0.931, y: 0.122, size: 0.047 },
+  catCluePaws   : { x: 0.258, y: 0.604, size: 0.095 },
+  catMouse      : { x: 0.674, y: 0.237, size: 0.067 },
+  catBox        : { x: 0.794, y: 0.904, size: 0.068 },
+  catChest      : { x: 0.272, y: 0.869, size: 0.089 },
+  catSonyaSpot  : { x: 0.878, y: 0.261, size: 0.063 },
   pines: [
     { x: 0.077, y: 0.301, size: 0.165 },
     { x: 0.556, y: 0.709, size: 0.165 },
@@ -2056,7 +2561,15 @@ const SCENE_LAYOUT = {
       aurora_launch:          'assets/sfx/aurora_launch.mp3',
       aurora_win:             'assets/sfx/aurora_win.mp3',
       aurora_beacon_click:    'assets/sfx/aurora_beacon_click.mp3',
-      aurora_telescope_click: 'assets/sfx/aurora_telescope_click.mp3'
+      aurora_telescope_click: 'assets/sfx/aurora_telescope_click.mp3',
+      cat_clue:               'assets/sfx/aurora_shard_collect.mp3',
+      cat_meow:               'assets/sfx/cat_meow.mp3',
+      cat_bark:               'assets/sfx/cat_bark.mp3',
+      cat_mouse_squeak:       'assets/sfx/cat_mouse_squeak.mp3',
+      cat_lock_click:         'assets/sfx/cat_lock_click.mp3',
+      cat_chest_open:         'assets/sfx/cat_chest_open.mp3',
+      cat_purr:               'assets/sfx/cat_purr.mp3',
+      cat_win:                'assets/sfx/aurora_win.mp3'
     };
     const sfxMissing = new Set();
 
@@ -2116,6 +2629,35 @@ const SCENE_LAYOUT = {
           break;
         case 'matrix_win':
           [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.055), i * 95));
+          break;
+        case 'cat_clue':
+          [587.33, 739.99, 987.77].forEach((f, i) => setTimeout(() => playTone(f, 0.13, 'triangle', 0.05), i * 65));
+          break;
+        case 'cat_meow':
+          playTone(620, 0.11, 'sine', 0.048);
+          setTimeout(() => playTone(790, 0.13, 'sine', 0.045), 70);
+          setTimeout(() => playTone(520, 0.16, 'triangle', 0.04), 160);
+          break;
+        case 'cat_bark':
+          playTone(320, 0.07, 'square', 0.042);
+          setTimeout(() => playTone(260, 0.09, 'sawtooth', 0.038), 65);
+          break;
+        case 'cat_mouse_squeak':
+          playTone(1320, 0.06, 'sine', 0.045);
+          setTimeout(() => playTone(1680, 0.08, 'sine', 0.04), 55);
+          break;
+        case 'cat_lock_click':
+          playTone(540, 0.04, 'square', 0.035);
+          setTimeout(() => playTone(420, 0.03, 'triangle', 0.03), 30);
+          break;
+        case 'cat_chest_open':
+          [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'triangle', 0.055), i * 80));
+          break;
+        case 'cat_purr':
+          [95, 108, 92, 105].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle', 0.032), i * 130));
+          break;
+        case 'cat_win':
+          [523.25, 659.25, 783.99, 1046.5, 987.77, 1318.5].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'sine', 0.055), i * 105));
           break;
       }
     }
@@ -2199,6 +2741,40 @@ const SCENE_LAYOUT = {
         auroraBgmAudio = null;
       }
       if (auroraAmbTimer) { clearInterval(auroraAmbTimer); auroraAmbTimer = null; }
+      if (resumeBg && window.musicPlayer) window.musicPlayer.resumeIfDucked();
+    }
+
+    let catBgmAudio = null;
+    let catAmbTimer = null;
+    let catAmbStep = 0;
+    function startCatBgm() {
+      stopCatBgm(false);
+      if (window.musicPlayer) window.musicPlayer.duck();
+      if (!soundOn) return;
+      catBgmAudio = new Audio('assets/sfx/cat_bgm.mp3');
+      catBgmAudio.loop = true;
+      catBgmAudio.volume = 0.42;
+      catBgmAudio.play().catch(() => {
+        if (!soundOn || catAmbTimer) return;
+        // Игривая пиццикато-тема детектива (фоллбэк, если cat_bgm.mp3 ещё не добавлен)
+        const bass = [220, 261.63, 293.66, 329.63, 293.66, 261.63, 246.94, 196];
+        catAmbStep = 0;
+        catAmbTimer = setInterval(() => {
+          if (!soundOn) return;
+          const f = bass[catAmbStep % bass.length];
+          playTone(f, 0.14, 'triangle', 0.032);
+          if (catAmbStep % 2 === 1) playTone(f * 2, 0.11, 'sine', 0.02);
+          catAmbStep++;
+        }, 390);
+      });
+    }
+    function stopCatBgm(resumeBg = true) {
+      if (catBgmAudio) {
+        catBgmAudio.pause();
+        try { catBgmAudio.currentTime = 0; } catch (_) {}
+        catBgmAudio = null;
+      }
+      if (catAmbTimer) { clearInterval(catAmbTimer); catAmbTimer = null; }
       if (resumeBg && window.musicPlayer) window.musicPlayer.resumeIfDucked();
     }
 
@@ -2346,6 +2922,7 @@ const SCENE_LAYOUT = {
           soundOn = true;
           document.getElementById('btnSound').textContent = '🔊';
           const sc = window.activeValleyScene;
+          if (sc && sc.catState && sc.catState.stage < 4) { startCatBgm(); this.updateUi(); return; }
           if (sc && sc.auroraState && sc.auroraState.stage < 4) { startAuroraAmbience(); this.updateUi(); return; }
           if (sc && sc.matrixState && sc.matrixState.stage < 5) { startMatrixBgm(); this.updateUi(); return; }
           if (sc && sc.ufoState && sc.ufoState.stage < 4) { startUfoAmbience(); this.updateUi(); return; }
@@ -3422,18 +3999,33 @@ const SCENE_LAYOUT = {
           </div>
         `;
         const list = document.getElementById('achList');
+        const replayActions = {
+          ufo_hero:      () => window.activeValleyScene && window.activeValleyScene.startUfoInvasionEvent(true),
+          matrix_hero:   () => window.activeValleyScene && window.activeValleyScene.startMatrixEvent(true),
+          aurora_hero:   () => window.activeValleyScene && window.activeValleyScene.startAuroraEvent(true),
+          cat_detective: () => window.activeValleyScene && window.activeValleyScene.startCatEscapeEvent(true)
+        };
         ACHIEVEMENTS.forEach(a => {
           const done = playerMeta.badges.includes(a.id);
           const item = document.createElement('div');
           item.className = 'ach-item' + (done ? ' done' : '');
+          const canReplay = done && Boolean(replayActions[a.id]);
           item.innerHTML = `
             <div class="ach-ico">${done ? a.ico : '🔒'}</div>
             <div class="ach-info">
               <div class="ach-title">${a.title} (+${a.xp} XP)</div>
               <div class="ach-desc">${a.desc}</div>
+              ${canReplay ? `<button class="rpg-btn green" data-replay-id="${a.id}" style="margin-top:6px;padding:4px 10px;font-size:12px;">🔁 Переиграть</button>` : ''}
             </div>
             <div class="ach-check">${done ? '✅' : '▫️'}</div>
           `;
+          if (canReplay) {
+            item.querySelector(`[data-replay-id="${a.id}"]`).onclick = (ev) => {
+              ev.stopPropagation();
+              closeModal();
+              replayActions[a.id]();
+            };
+          }
           list.appendChild(item);
         });
       }
@@ -3533,33 +4125,68 @@ const SCENE_LAYOUT = {
       showToast(sc.devForceShowAuroraProps ? '🏮 Маяк и телескоп показаны (можно двигать в редакторе!)' : '🏮 Маяк и телескоп скрыты по прогрессу');
     };
 
+    document.getElementById('btnDevStartCatEscape').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      document.getElementById('devDrawer').classList.remove('open');
+      window.activeValleyScene.startCatEscapeEvent(true);
+    };
+
+    document.getElementById('btnDevToggleCatProps').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      const sc = window.activeValleyScene;
+      sc.devForceShowCatProps = !sc.devForceShowCatProps;
+      sc.syncCatPropsVisibility();
+      showToast(sc.devForceShowCatProps ? '🧺 Корзинка котов показана (можно двигать в редакторе!)' : '🧺 Корзинка котов скрыта по прогрессу');
+    };
+
+    document.getElementById('btnDevToggleCatQuestProps').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      const sc = window.activeValleyScene;
+      sc.devForceShowCatQuestProps = !sc.devForceShowCatQuestProps;
+      sc.syncCatQuestPreviewVisibility();
+      showToast(
+        sc.devForceShowCatQuestProps
+          ? (sc.editorMode ? '🐾 Предметы квеста показаны — двигай и крути колёсико!' : '🐾 Предметы квеста показаны — включи «Редактор карты»!')
+          : '🐾 Предметы квеста скрыты'
+      );
+    };
+
     document.getElementById('btnDevResetMeta').onclick = () => {
       if (currentProfile !== 'dev') return;
-      playerMeta = { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false, auroraDefeated: false };
+      playerMeta = { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false, auroraDefeated: false, catDefeated: false };
       saveMeta();
       if (window.activeValleyScene) {
         const sc = window.activeValleyScene;
         sc.clearUfoActiveObjects();
         stopUfoAmbience(false);
         stopMatrixBgm(false);
-        stopAuroraAmbience(true);
+        stopAuroraAmbience(false);
+        stopCatBgm(true);
         sc.ufoState = null;
         sc.clearMatrixActiveObjects();
         sc.matrixState = null;
         sc.clearAuroraActiveObjects();
         sc.auroraState = null;
+        sc.clearCatEscapeObjects();
+        sc.catState = null;
         sc.devForceShowAftermath = false;
         sc.devForceShowMatrixProps = false;
         sc.devForceShowGlitchProps = false;
         sc.devForceShowAuroraProps = false;
+        sc.devForceShowCatProps = false;
+        sc.devForceShowCatQuestProps = false;
         sc.syncUfoAftermathVisibility();
         sc.syncMatrixPropsVisibility();
         sc.syncAuroraPropsVisibility();
+        sc.syncCatPropsVisibility();
+        sc.syncCatQuestPreviewVisibility();
         sc.applyDynamicAtmosphere();
         if (sc.boy) sc.cameras.main.startFollow(sc.boy, true, 0.08, 0.08);
         sc.checkDailyEventTrigger();
         sc.spawnDailyEasterEgg(true);
       }
+      if (typeof stopMadk1dMeme === 'function') stopMadk1dMeme(false);
+      if (typeof syncMadk1dButtonVisibility === 'function') syncMadk1dButtonVisibility();
       showToast('♻ Ивенты, пасхалки и ачивки сброшены');
     };
 
@@ -3591,18 +4218,89 @@ const SCENE_LAYOUT = {
       if (window.activeValleyScene) window.activeValleyScene.onClickAuroraLaunch();
     };
 
+    document.getElementById('catAlertBtn').onclick = () => {
+      if (window.activeValleyScene) window.activeValleyScene.startCatEscapeEvent(false);
+    };
+
+    document.getElementById('btnCatNotebook').onclick = () => {
+      if (window.activeValleyScene) window.activeValleyScene.openCatNotebookModal();
+    };
+
+    // ===== МЭДКИД «ДИНАСТИЯ» — КНОПКА И ТАНЕЦ =====
+    let madk1dAudio = null;
+    let madk1dFrameTimer = null;
+    let madk1dAutoStopTimer = null;
+    let madk1dFrameIdx = 0;
+
+    function syncMadk1dButtonVisibility() {
+      const btn = document.getElementById('madk1dEdgeBtn');
+      if (!btn) return;
+      const show = Boolean(playerMeta.catDefeated || currentProfile === 'dev');
+      btn.classList.toggle('show', show);
+    }
+
+    function stopMadk1dMeme(resumeBg = true) {
+      const ov = document.getElementById('madk1dOverlay');
+      if (ov) ov.classList.remove('active');
+      if (madk1dFrameTimer) { clearInterval(madk1dFrameTimer); madk1dFrameTimer = null; }
+      if (madk1dAutoStopTimer) { clearTimeout(madk1dAutoStopTimer); madk1dAutoStopTimer = null; }
+      if (madk1dAudio) {
+        try { madk1dAudio.pause(); madk1dAudio.currentTime = 0; } catch (_) {}
+        madk1dAudio = null;
+      }
+      const sc = window.activeValleyScene;
+      const inEvent = Boolean(sc && (sc.ufoState || sc.matrixState || sc.auroraState || sc.catState));
+      if (resumeBg && !inEvent && window.musicPlayer) window.musicPlayer.resumeIfDucked();
+    }
+
+    function playMadk1dMeme() {
+      stopMadk1dMeme(false);
+      const ov = document.getElementById('madk1dOverlay');
+      const frames = document.querySelectorAll('#madk1dDanceSprite .madk1d-fr');
+      if (!ov || !frames.length) return;
+      if (window.musicPlayer) window.musicPlayer.duck();
+      stopStorm2Music(false);
+      ov.classList.add('active');
+      madk1dFrameIdx = 0;
+      frames.forEach((el, i) => el.classList.toggle('on', i === 0));
+      madk1dFrameTimer = setInterval(() => {
+        madk1dFrameIdx = (madk1dFrameIdx + 1) % frames.length;
+        frames.forEach((el, i) => el.classList.toggle('on', i === madk1dFrameIdx));
+      }, 155);
+
+      if (soundOn) {
+        madk1dAudio = new Audio('assets/sfx/madk1d_dynasty.mp3');
+        madk1dAudio.volume = 1.0;
+        madk1dAudio.addEventListener('ended', () => stopMadk1dMeme(true));
+        madk1dAudio.play().catch(() => {});
+      }
+      // Автовыключение после конца трека (или через 15.6 сек, если звук выключен/заблокирован)
+      madk1dAutoStopTimer = setTimeout(() => stopMadk1dMeme(true), 15600);
+    }
+
+    document.getElementById('madk1dEdgeBtn').onclick = (ev) => {
+      ev.stopPropagation();
+      playMadk1dMeme();
+    };
+    document.getElementById('madk1dOverlay').onclick = () => stopMadk1dMeme(true);
+    syncMadk1dButtonVisibility();
+
     document.getElementById('btnSound').onclick = (e) => {
       soundOn = !soundOn;
       const sc = window.activeValleyScene;
       if (!soundOn) {
         stopStorm2Music(false);
+        stopMadk1dMeme(false);
         stopUfoAmbience(false);
         stopMatrixBgm(false);
         stopAuroraAmbience(false);
+        stopCatBgm(false);
         if (window.musicPlayer) {
           window.musicPlayer.stopAll();
           window.musicPlayer.updateUi();
         }
+      } else if (sc && sc.catState && sc.catState.stage < 4) {
+        startCatBgm();
       } else if (sc && sc.auroraState && sc.auroraState.stage < 4) {
         startAuroraAmbience();
       } else if (sc && sc.matrixState && sc.matrixState.stage < 5) {
@@ -3610,7 +4308,7 @@ const SCENE_LAYOUT = {
       } else if (sc && sc.ufoState && sc.ufoState.stage < 4) {
         startUfoAmbience();
       } else if (window.musicPlayer) {
-        if (window.musicPlayer.ducked && !(sc && (sc.matrixState || sc.ufoState || sc.auroraState))) {
+        if (window.musicPlayer.ducked && !(sc && (sc.matrixState || sc.ufoState || sc.auroraState || sc.catState))) {
           window.musicPlayer.resumeIfDucked();
         } else if (!window.musicPlayer.userPaused && !window.musicPlayer.ducked) {
           window.musicPlayer.playing = true;
@@ -4261,6 +4959,22 @@ const SCENE_LAYOUT = {
         this.auroraCometTimer = null;
         this.auroraGfx = null;
         this.devForceShowAuroraProps = false;
+        this.catState = null;
+        this.catBasketSprite = null;
+        this.catClueSprites = [];
+        this.catActiveObjs = [];
+        this.catGrishaSprite = null;
+        this.catGrishaTag = null;
+        this.catGrishaTimer = null;
+        this.catBoxSprite = null;
+        this.catMouseSprite = null;
+        this.catSonyaMapSprite = null;
+        this.catSonyaMapTag = null;
+        this.catChestSprite = null;
+        this.catPetCount = 0;
+        this.devForceShowCatProps = false;
+        this.devForceShowCatQuestProps = false;
+        this.catPreviewProps = {};
       }
 
       preload() {
@@ -4299,6 +5013,14 @@ const SCENE_LAYOUT = {
         this.load.spritesheet('sheet_aurora_beacon', 'assets/aurora_beacon_sheet.png', { frameWidth: 105, frameHeight: 248 });
         this.load.spritesheet('sheet_aurora_comet', 'assets/aurora_comet_sheet.png', { frameWidth: 191, frameHeight: 156 });
         this.load.spritesheet('sheet_aurora_shard', 'assets/aurora_shard_sheet.png', { frameWidth: 159, frameHeight: 168 });
+        this.load.spritesheet('sheet_cat_yarn', 'assets/cat_yarn_sheet.png?v=hires3', { frameWidth: 147, frameHeight: 144 });
+        this.load.spritesheet('sheet_cat_paws', 'assets/cat_paws_sheet.png?v=hires3', { frameWidth: 143, frameHeight: 144 });
+        this.load.spritesheet('sheet_cat_bow', 'assets/cat_bow_sheet.png?v=hires3', { frameWidth: 142, frameHeight: 144 });
+        this.load.spritesheet('sheet_cat_mouse', 'assets/cat_mouse_sheet.png?v=hires3', { frameWidth: 146, frameHeight: 144 });
+        this.load.spritesheet('sheet_cat_box', 'assets/cat_box_sheet.png?v=hires3', { frameWidth: 184, frameHeight: 168 });
+        this.load.spritesheet('sheet_cat_chest', 'assets/cat_chest_sheet.png?v=hires3', { frameWidth: 182, frameHeight: 176 });
+        this.load.spritesheet('sheet_cat_keys', 'assets/cat_keys_sheet.png?v=hires3', { frameWidth: 127, frameHeight: 168 });
+        this.load.spritesheet('sheet_cat_basket', 'assets/cat_basket_sheet.png?v=hires3', { frameWidth: 181, frameHeight: 168 });
         this.load.image('img_aurora_telescope', 'assets/aurora_telescope.png');
         this.load.image('img_aurora_emblem', 'assets/aurora_emblem.png');
 
@@ -4430,6 +5152,7 @@ const SCENE_LAYOUT = {
         this.createUfoAftermathSprites();
         this.createMatrixAftermathProps();
         this.createAuroraBeaconProp();
+        this.createCatBasketProp();
         this.refreshMilestonesAndGifts();
         this.createCharacters(hasChars);
         this.createDynamicAtmosphereLayers();
@@ -4633,7 +5356,8 @@ const SCENE_LAYOUT = {
           'varya', 'nastya', 'vlad', 'grisha', 'danil',
           'podrugaDasha', 'podrugaNastya', 'bratMaks', 'olyaMaksa', 'evgeniya',
           'cropCircle', 'crashedUfo', 'matrixLaptop', 'matrixRouter',
-          'glitchSign', 'glitchCarp', 'glitchChyupep', 'auroraBeacon', 'auroraTelescope'
+          'glitchSign', 'glitchCarp', 'glitchChyupep', 'auroraBeacon', 'auroraTelescope',
+          'catBasket', 'catClueYarn', 'catClueBow', 'catCluePaws', 'catMouse', 'catBox', 'catChest', 'catSonyaSpot'
         ];
         const lines = keys.map(k => {
           const def = SCENE_LAYOUT[k];
@@ -4988,6 +5712,16 @@ const SCENE_LAYOUT = {
               ],
               repeat: -1
             });
+            if (!this.anims.exists('grisha_run')) {
+              this.anims.create({
+                key: 'grisha_run',
+                frames: [
+                  { key: 'fr1_2_1', duration: 125 },
+                  { key: 'fr1_2_2', duration: 125 }
+                ],
+                repeat: -1
+              });
+            }
             grisha.play('grisha_play');
             this.tweens.add({
               targets: grisha,
@@ -5914,7 +6648,7 @@ const SCENE_LAYOUT = {
         this.time.addEvent({
           delay: 60000,
           loop: true,
-          callback: () => { if (!this.ufoState && !this.matrixState && !this.auroraState) this.applyDynamicAtmosphere(); }
+          callback: () => { if (!this.ufoState && !this.matrixState && !this.auroraState && !this.catState) this.applyDynamicAtmosphere(); }
         });
       }
 
@@ -6114,16 +6848,20 @@ const SCENE_LAYOUT = {
         const ufoBtn = document.getElementById('ufoAlertBtn');
         const matBtn = document.getElementById('matrixAlertBtn');
         const aurBtn = document.getElementById('auroraAlertBtn');
-        const anyRunning = Boolean(this.ufoState || this.matrixState || this.auroraState);
+        const catBtn = document.getElementById('catAlertBtn');
+        const anyRunning = Boolean(this.ufoState || this.matrixState || this.auroraState || this.catState);
         const showUfo = Boolean(!anyRunning && isUfoEventDay() && !playerMeta.ufoDefeated);
         const showMatrix = Boolean(!anyRunning && !showUfo && isMatrixEventDay() && !playerMeta.matrixDefeated);
         const showAurora = Boolean(!anyRunning && !showUfo && !showMatrix && !playerMeta.auroraDefeated);
+        const showCat = Boolean(!anyRunning && !showUfo && !showMatrix && !showAurora && !playerMeta.catDefeated);
         if (ufoBtn) ufoBtn.classList.toggle('active', showUfo);
         if (matBtn) matBtn.classList.toggle('active', showMatrix);
         if (aurBtn) aurBtn.classList.toggle('active', showAurora);
+        if (catBtn) catBtn.classList.toggle('active', showCat);
         document.body.classList.toggle('ufo-alert-on', showUfo);
         document.body.classList.toggle('matrix-alert-on', showMatrix);
         document.body.classList.toggle('aurora-alert-on', showAurora);
+        document.body.classList.toggle('cat-alert-on', showCat);
       }
 
       getUfoBaseTexture() {
@@ -6276,11 +7014,14 @@ const SCENE_LAYOUT = {
       }
 
       startUfoInvasionEvent(isReplay = false) {
-        if (this.ufoState || this.matrixState || this.auroraState) {
+        if (this.ufoState || this.matrixState || this.auroraState || this.catState) {
           if (this.matrixState) showToast('🟩 Сначала заверши ивент «Сбой в Матрице»!');
           else if (this.auroraState) showToast('🌌 Сначала заверши ивент «Звёздный дождь»!');
+          else if (this.catState) showToast('🐾 Сначала заверши квест «Великий Кото-Побег»!');
           return;
         }
+        document.getElementById('catAlertBtn').classList.remove('active');
+        document.body.classList.remove('cat-alert-on');
         document.getElementById('matrixAlertBtn').classList.remove('active');
         document.body.classList.remove('matrix-alert-on');
         document.getElementById('auroraAlertBtn').classList.remove('active');
@@ -7517,11 +8258,14 @@ const SCENE_LAYOUT = {
       }
 
       startMatrixEvent(isReplay = false) {
-        if (this.matrixState || this.ufoState || this.auroraState) {
+        if (this.matrixState || this.ufoState || this.auroraState || this.catState) {
           if (this.ufoState) showToast('👽 Сначала заверши ивент вторжения НЛО!');
           else if (this.auroraState) showToast('🌌 Сначала заверши ивент «Звёздный дождь»!');
+          else if (this.catState) showToast('🐾 Сначала заверши квест «Великий Кото-Побег»!');
           return;
         }
+        document.getElementById('catAlertBtn').classList.remove('active');
+        document.body.classList.remove('cat-alert-on');
         document.getElementById('ufoAlertBtn').classList.remove('active');
         document.body.classList.remove('ufo-alert-on');
         document.getElementById('auroraAlertBtn').classList.remove('active');
@@ -8386,19 +9130,37 @@ const SCENE_LAYOUT = {
             showToast('✨ Маяк ждёт звёздного света!');
             return;
           }
-          // Памятный интерактив после прохождения: вспышка сияния и желание
+          // Памятный интерактив после прохождения: вспышка сияния, желание и повторный запуск
           playSfx('aurora_beacon_click');
-          triggerAuroraFlash();
-          if (window.auroraSky) window.auroraSky.start('full', 7500, 'ambient');
-          if (this.anims.exists('aurora_beacon_bright')) {
-            beacon.play('aurora_beacon_bright');
-            this.time.delayedCall(7500, () => {
-              if (beacon.active && !this.auroraState && this.anims.exists('aurora_beacon_idle')) beacon.play('aurora_beacon_idle');
-            });
-          }
-          this.spawnSparkleBurst(beacon.x, beacon.y - this.H * 0.075, [0x2dd4bf, 0xa78bfa, 0xfde047, 0xffffff], 28);
-          this.spawnSparkleBurst(this.W * 0.55, this.H * 0.22, [0x5eead4, 0xfde047, 0xf472b6], 24);
-          showDialogue('arina', 'Маяк сияния', 'Над долиной снова переливается северное сияние. Закрой глаза и загадай самое тёплое желание! 🌌✨');
+          const igniteNow = () => {
+            triggerAuroraFlash();
+            if (window.auroraSky) window.auroraSky.start('full', 7500, 'ambient');
+            if (this.anims.exists('aurora_beacon_bright')) {
+              beacon.play('aurora_beacon_bright');
+              this.time.delayedCall(7500, () => {
+                if (beacon.active && !this.auroraState && this.anims.exists('aurora_beacon_idle')) beacon.play('aurora_beacon_idle');
+              });
+            }
+            this.spawnSparkleBurst(beacon.x, beacon.y - this.H * 0.075, [0x2dd4bf, 0xa78bfa, 0xfde047, 0xffffff], 28);
+            this.spawnSparkleBurst(this.W * 0.55, this.H * 0.22, [0x5eead4, 0xfde047, 0xf472b6], 24);
+          };
+          igniteNow();
+          modalTitle.textContent = '🌌 Маяк северного сияния';
+          modalBody.innerHTML = `
+            <div style="text-align:center;line-height:1.55;color:#42210b;font-weight:700;">
+              Над долиной снова переливается северное сияние. Закрой глаза и загадай самое тёплое желание! 🌌✨
+            </div>
+            <div style="text-align:center;margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button class="rpg-btn green" id="replayAuroraBtn">🔁 Переиграть «Звёздный дождь»</button>
+              <button class="rpg-btn" onclick="closeModal()">Закрыть</button>
+            </div>
+          `;
+          modalOverlay.classList.add('open');
+          syncSceneInputLock();
+          document.getElementById('replayAuroraBtn').onclick = () => {
+            closeModal();
+            this.startAuroraEvent(true);
+          };
         });
 
         this.auroraBeaconSprite = beacon;
@@ -8520,11 +9282,14 @@ const SCENE_LAYOUT = {
       }
 
       startAuroraEvent(isReplay = false) {
-        if (this.auroraState || this.ufoState || this.matrixState) {
+        if (this.auroraState || this.ufoState || this.matrixState || this.catState) {
           if (this.ufoState) showToast('👽 Сначала заверши ивент вторжения НЛО!');
           else if (this.matrixState) showToast('🟩 Сначала заверши ивент «Сбой в Матрице»!');
+          else if (this.catState) showToast('🐾 Сначала заверши квест «Великий Кото-Побег»!');
           return;
         }
+        document.getElementById('catAlertBtn').classList.remove('active');
+        document.body.classList.remove('cat-alert-on');
         document.getElementById('ufoAlertBtn').classList.remove('active');
         document.body.classList.remove('ufo-alert-on');
         document.getElementById('matrixAlertBtn').classList.remove('active');
@@ -8582,7 +9347,7 @@ const SCENE_LAYOUT = {
         const spots = [
           { x: 0.245, y: 0.535, speaker: 'chyupep', line: 'Мяу! Этот осколок тёплый, будто маленькое солнышко в снегу! ✨' },
           { x: 0.485, y: 0.365, speaker: 'seva',    line: 'Ого, прямо у мостика упала настоящая звезда! Красотища!' },
-          { x: 0.725, y: 0.385, speaker: 'sonya',   line: 'Мррр! Он переливается прямо как мои глаза в темноте! 💫' },
+          { x: 0.775, y: 0.335, speaker: 'sonya',   line: 'Мррр! Он переливается прямо как мои глаза в темноте! 💫' },
           { x: 0.725, y: 0.595, speaker: 'podrugaDasha', line: 'Вот бы успеть поймать этот свет на фото — невероятно красиво!' },
           { x: 0.455, y: 0.755, speaker: 'grisha',  line: 'Гав-гав! Я нашёл последний осколок у забора! Несём его к Маяку!' }
         ];
@@ -8942,6 +9707,1042 @@ const SCENE_LAYOUT = {
         this.auroraComets = alive;
       }
 
+
+      // =========================================================
+      // 17. ГЛОБАЛЬНЫЙ КВЕСТ: «ВЕЛИКИЙ КОТО-ПОБЕГ» (4 АКТА)
+      // =========================================================
+      ensureCatEscapeAnims() {
+        // Плавная фильтрация для детальных cat-спрайтов (без рваной пиксельной каши при уменьшении)
+        ['sheet_cat_yarn','sheet_cat_paws','sheet_cat_bow','sheet_cat_mouse','sheet_cat_box','sheet_cat_chest','sheet_cat_keys','sheet_cat_basket'].forEach(k => {
+          if (this.textures.exists(k) && this.textures.get(k).key !== '__MISSING') {
+            this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
+          }
+        });
+        const defs = [
+          { key: 'cat_yarn_anim',   sheet: 'sheet_cat_yarn',   fps: 5 },
+          { key: 'cat_paws_anim',   sheet: 'sheet_cat_paws',   fps: 4.5 },
+          { key: 'cat_bow_anim',    sheet: 'sheet_cat_bow',    fps: 5.5 },
+          { key: 'cat_mouse_anim',  sheet: 'sheet_cat_mouse',  fps: 6 },
+          { key: 'cat_keys_anim',   sheet: 'sheet_cat_keys',   fps: 5 },
+          { key: 'cat_basket_anim', sheet: 'sheet_cat_basket', fps: 2.8 }
+        ];
+        defs.forEach(d => {
+          if (this.textures.exists(d.sheet) && this.textures.get(d.sheet).key !== '__MISSING' && !this.anims.exists(d.key)) {
+            this.anims.create({
+              key: d.key,
+              frames: this.anims.generateFrameNumbers(d.sheet, { start: 0, end: 3 }),
+              frameRate: d.fps,
+              repeat: -1
+            });
+          }
+        });
+        if (this.textures.exists('sheet_cat_box') && this.textures.get('sheet_cat_box').key !== '__MISSING' && !this.anims.exists('cat_box_anim')) {
+          this.anims.create({
+            key: 'cat_box_anim',
+            frames: [
+              { key: 'sheet_cat_box', frame: 0, duration: 950 },
+              { key: 'sheet_cat_box', frame: 1, duration: 520 },
+              { key: 'sheet_cat_box', frame: 2, duration: 880 },
+              { key: 'sheet_cat_box', frame: 3, duration: 500 }
+            ],
+            repeat: -1
+          });
+        }
+      }
+
+      createCatBasketProp() {
+        this.ensureCatEscapeAnims();
+        if (!this.textures.exists('sheet_cat_basket') || this.textures.get('sheet_cat_basket').key === '__MISSING') return;
+        const cfg = SCENE_LAYOUT.catBasket;
+        const basket = this.add.sprite(cfg.x * this.W, cfg.y * this.H, 'sheet_cat_basket', 0)
+          .setOrigin(0.5, 0.90)
+          .setScale((this.H * cfg.size) / 168)
+          .setDepth(cfg.y * this.H)
+          .setInteractive({ useHandCursor: true })
+          .setVisible(false);
+
+        if (this.anims.exists('cat_basket_anim')) basket.play('cat_basket_anim');
+
+        basket.on('pointerdown', () => {
+          if (isUiBlocked() || this.editorMode) return;
+          this.catPetCount += 1;
+          playSfx('cat_purr');
+          this.spawnSparkleBurst(basket.x, basket.y - basket.displayHeight * 0.62, [0xf472b6, 0xfb7185, 0xfde047, 0xffffff], 14);
+          const baseScale = (this.H * SCENE_LAYOUT.catBasket.size) / 168;
+          this.tweens.killTweensOf(basket);
+          basket.setScale(baseScale);
+          this.tweens.add({
+            targets: basket,
+            scaleX: baseScale * 1.08,
+            scaleY: baseScale * 0.94,
+            duration: 110,
+            yoyo: true,
+            ease: 'Sine.easeInOut',
+            onComplete: () => { if (basket.active) basket.setScale(baseScale); }
+          });
+          const lines = [
+            ['chyupep', 'Чюпеп и Соня', 'Мррр-мяу! В новой корзинке у костра так тепло, что даже прятать ключи больше не хочется! ❤️'],
+            ['sonya',   'Соня',         'Мррр… Погладь ещё за ушком! Гриша тоже забегает сюда греться! 🐾'],
+            ['chyupep', 'Чюпеп',        'Мы с Соней честно клянёмся… ну, почти честно… больше не уносить ключи от «Шестёрочки»! 😼✨'],
+            ['sonya',   'Соня и Чюпеп', `Уют на максимуме! Пушистая банда уже замурчала на всю долину! (поглаживаний: ${this.catPetCount}) 🧶💕`]
+          ];
+          const pick = this.catPetCount % 5 === 0 ? lines[3] : lines[(this.catPetCount - 1) % 3];
+          showDialogue(pick[0], pick[1], pick[2]);
+        });
+
+        this.catBasketSprite = basket;
+        this.registerEditable(basket, 'catBasket', 168);
+        this.createCatEditorPreviewProps();
+        this.syncCatPropsVisibility();
+      }
+
+      createCatEditorPreviewProps() {
+        const defs = [
+          { key: 'catClueYarn',  tex: 'sheet_cat_yarn',  anim: 'cat_yarn_anim',  h: 144, oy: 0.5 },
+          { key: 'catClueBow',   tex: 'sheet_cat_bow',   anim: 'cat_bow_anim',   h: 144, oy: 0.5 },
+          { key: 'catCluePaws',  tex: 'sheet_cat_paws',  anim: 'cat_paws_anim',  h: 144, oy: 0.5 },
+          { key: 'catMouse',     tex: 'sheet_cat_mouse', anim: 'cat_mouse_anim', h: 144, oy: 0.5 },
+          { key: 'catBox',       tex: 'sheet_cat_box',   anim: 'cat_box_anim',   h: 168, oy: 0.88 },
+          { key: 'catChest',     tex: 'sheet_cat_chest', anim: null,             h: 176, oy: 0.88 },
+          { key: 'catSonyaSpot', tex: (this.textures.exists('cat_2_0') ? 'cat_2_0' : 'fr1_4_2'), anim: null, h: null, oy: 0.9 }
+        ];
+        defs.forEach(d => {
+          if (!this.textures.exists(d.tex) || this.textures.get(d.tex).key === '__MISSING') return;
+          const cfg = SCENE_LAYOUT[d.key];
+          if (!cfg) return;
+          const baseH = d.h || (this.textures.get(d.tex).getSourceImage().height || 64);
+          const sp = this.add.sprite(cfg.x * this.W, cfg.y * this.H, d.tex, 0)
+            .setOrigin(0.5, d.oy)
+            .setScale((this.H * cfg.size) / baseH)
+            .setDepth(cfg.y * this.H + 45)
+            .setInteractive({ useHandCursor: true })
+            .setVisible(false);
+          if (d.anim && this.anims.exists(d.anim)) sp.play(d.anim);
+          this.catPreviewProps[d.key] = sp;
+          this.registerEditable(sp, d.key, baseH);
+        });
+      }
+
+      syncCatQuestPreviewVisibility() {
+        const show = Boolean(this.devForceShowCatQuestProps && !this.catState);
+        Object.values(this.catPreviewProps).forEach(sp => {
+          if (sp && sp.active) sp.setVisible(show);
+        });
+      }
+
+      syncCatPropsVisibility() {
+        const show = Boolean(playerMeta.catDefeated || this.devForceShowCatProps);
+        if (this.catBasketSprite) this.catBasketSprite.setVisible(show);
+        // Когда Чюпеп и Соня отдыхают в корзинке, убираем их дубликаты с карты
+        if (!this.catState) {
+          if (this.npcRefs.chyupep) this.npcRefs.chyupep.setVisible(!show);
+          if (this.npcRefs.sonya) this.npcRefs.sonya.setVisible(!show);
+        }
+        this.syncCatQuestPreviewVisibility();
+      }
+
+      setCatHud(title, pct, hint, rightText = '') {
+        const t = document.getElementById('catStageTitle');
+        const b = document.getElementById('catBarFill');
+        const h = document.getElementById('catStageHint');
+        const r = document.getElementById('catStatusRight');
+        if (t) t.textContent = title;
+        if (b) b.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        if (h) h.textContent = hint;
+        if (r) r.textContent = rightText;
+        this.refreshCatClueSlots();
+      }
+
+      refreshCatClueSlots() {
+        const st = this.catState;
+        const map = [
+          { id: 'catSlot1', key: 'yarn', label: '1: 🧶 Клубок' },
+          { id: 'catSlot2', key: 'bow',  label: '2: 🔔 Колокольчик' },
+          { id: 'catSlot3', key: 'paws', label: '3: 🐭 Мышка' }
+        ];
+        map.forEach((m, idx) => {
+          const el = document.getElementById(m.id);
+          if (!el) return;
+          const ok = Boolean(st && st.cluesFound.has(m.key));
+          el.classList.toggle('found', ok);
+          el.textContent = ok ? m.label : `${idx + 1}: ?`;
+        });
+      }
+
+      clearCatEscapeObjects() {
+        if (this.catGrishaTimer) { this.catGrishaTimer.remove(false); this.catGrishaTimer = null; }
+        this.catClueSprites.forEach(s => { if (s && s.active) s.destroy(); });
+        this.catClueSprites = [];
+        this.catActiveObjs.forEach(o => { if (o && o.active) o.destroy(); });
+        this.catActiveObjs = [];
+        if (this.catGrishaSprite) { this.catGrishaSprite.destroy(); this.catGrishaSprite = null; }
+        if (this.catGrishaTag) { this.catGrishaTag.destroy(); this.catGrishaTag = null; }
+        const gPill = document.getElementById('catGrishaPill');
+        if (gPill) gPill.classList.remove('active', 'catch');
+        const sPill = document.getElementById('catSonyaPill');
+        if (sPill) sPill.classList.remove('active', 'catch');
+        if (this.catBoxSprite) { this.catBoxSprite.destroy(); this.catBoxSprite = null; }
+        if (this.catMouseSprite) { this.catMouseSprite.destroy(); this.catMouseSprite = null; }
+        if (this.catSonyaMapSprite) { this.catSonyaMapSprite.destroy(); this.catSonyaMapSprite = null; }
+        if (this.catSonyaMapTag) { this.catSonyaMapTag.destroy(); this.catSonyaMapTag = null; }
+        if (this.catChestSprite) { this.catChestSprite.destroy(); this.catChestSprite = null; }
+        const basketShown = Boolean(playerMeta.catDefeated || this.devForceShowCatProps);
+        if (this.npcRefs.grisha) this.npcRefs.grisha.setVisible(true);
+        if (this.npcRefs.chyupep) this.npcRefs.chyupep.setVisible(!basketShown);
+        if (this.npcRefs.sonya) this.npcRefs.sonya.setVisible(!basketShown);
+        document.getElementById('catHud').classList.remove('active');
+        document.body.classList.remove('cat-event');
+      }
+
+      startCatEscapeEvent(isReplay = false) {
+        if (this.catState || this.ufoState || this.matrixState || this.auroraState) {
+          if (this.ufoState) showToast('👽 Сначала заверши ивент вторжения НЛО!');
+          else if (this.matrixState) showToast('🟩 Сначала заверши ивент «Сбой в Матрице»!');
+          else if (this.auroraState) showToast('🌌 Сначала заверши ивент «Звёздный дождь»!');
+          return;
+        }
+        this.ensureCatEscapeAnims();
+        ['ufoAlertBtn', 'matrixAlertBtn', 'auroraAlertBtn', 'catAlertBtn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove('active');
+        });
+        document.body.classList.remove('ufo-alert-on', 'matrix-alert-on', 'aurora-alert-on', 'cat-alert-on');
+        document.body.classList.add('cat-event');
+        if (this.editorMode) this.toggleEditorMode();
+
+        this.catState = {
+          stage: 1,
+          subStage: 0,
+          isReplay,
+          cluesFound: new Set(),
+          notes: [],
+          grishaHits: 0,
+          grishaPaused: false,
+          grishaSpotIdx: 0,
+          hasMouseToy: false,
+          boxSpotIdx: 0,
+          sonyaDone: false
+        };
+
+        this.devForceShowCatQuestProps = false;
+        this.syncCatQuestPreviewVisibility();
+        ['chyupep', 'sonya', 'grisha'].forEach(k => {
+          if (this.npcRefs[k]) this.npcRefs[k].setVisible(false);
+        });
+
+        playSfx('cat_meow');
+        startCatBgm();
+
+        const cam = this.cameras.main;
+        const fitZoom = Math.max(this.scale.width / this.W, this.scale.height / this.H);
+        cam.stopFollow();
+        cam.pan(this.W * 0.5, this.H * 0.5, 850, 'Sine.easeInOut');
+        cam.zoomTo(fitZoom, 850, 'Sine.easeInOut');
+
+        document.getElementById('catHud').classList.add('active');
+        this.setCatHud(
+          '🐾 [Акт 1/3] Расследование: найди 3 улики',
+          0,
+          'Чюпеп, Соня и Гриша утащили связку ключей! Кликни по 3 анимированным уликам на карте.',
+          'Улик: 0 / 3'
+        );
+        showToast('🐾 Великий Кото-Побег! Осмотри улики в долине и собери шифр!');
+        this.spawnCatAct1Clues();
+      }
+
+      spawnCatAct1Clues() {
+        const clues = [
+          {
+            key: 'yarn',
+            sheet: 'sheet_cat_yarn',
+            anim: 'cat_yarn_anim',
+            layoutKey: 'catClueYarn',
+            witnessKey: 'podrugaDasha',
+            witnessName: 'Даша (у «Шестёрочки»)',
+            title: '🧶 Улика №1: Клубок пряжи',
+            story: 'Я как раз выходила из «Шестёрочки», когда мимо промчался кто-то с ключами и уронил этот красный клубок! Точно запомнила: <b>Клубок — ПЕРВЫЙ символ</b> в их тайном шифре.',
+            question: 'Помоги Даше вспомнить: кто был в красном свитере с белыми снежинками?',
+            options: [
+              { text: '🐱 Чюпеп', ok: true },
+              { text: '🐈‍⬛ Соня', ok: false, hint: 'Не-а, Соня сегодня в зелёном полосатом! Подумай ещё 😉' },
+              { text: '🐩 Пудель Гриша', ok: false, hint: 'Гриша был в красном ошейнике, но без свитера!' }
+            ],
+            note: '1-й символ шифра: 🧶 Клубок (зацепился за свитер Чюпепа у «Шестёрочки»).'
+          },
+          {
+            key: 'bow',
+            sheet: 'sheet_cat_bow',
+            anim: 'cat_bow_anim',
+            layoutKey: 'catClueBow',
+            witnessKey: 'podrugaNastya',
+            witnessName: 'Настя (у Школы)',
+            title: '🔔 Улика №2: Бантик с бубенчиком',
+            story: 'У крыльца школы что-то весело звякнуло! Оказалось, это бантик с золотым колокольчиком. Свидетели слышали звон сразу после клубка: значит <b>Колокольчик — ВТОРОЙ символ</b> шифра!',
+            question: 'Кого Настя заметила у школы в зелёном свитере с золотыми полосками?',
+            options: [
+              { text: '🐱 Чюпеп', ok: false, hint: 'Чюпеп в красном! А кто у нас носит зелёный полосатый?' },
+              { text: '🐈‍⬛ Соня', ok: true },
+              { text: '⛄ Снеговик', ok: false, hint: 'Снеговик точно никуда не убегал 😄' }
+            ],
+            note: '2-й символ шифра: 🔔 Колокольчик (звенел у школы, где кралась Соня).'
+          },
+          {
+            key: 'paws',
+            sheet: 'sheet_cat_paws',
+            anim: 'cat_paws_anim',
+            layoutKey: 'catCluePaws',
+            witnessKey: 'seva',
+            witnessName: 'Сева (у костра)',
+            title: '🐾 Улика №3: Светящиеся следы',
+            story: 'Смотри, какие чёткие следы у костра! Последним тут пробежал самый шустрый участник банды — он гнался за плюшевой мышкой! Так что <b>Мышка — ТРЕТИЙ символ</b> шифра.',
+            question: 'Кто этот пушистый спринтер в красном ошейнике, оставивший следы?',
+            options: [
+              { text: '🐟 Карп из пруда', ok: false, hint: 'Карп лапок не оставляет, ха-ха! 🐟' },
+              { text: '🐈‍⬛ Соня', ok: false, hint: 'Соня ступает бесшумно, а тут настоящий галоп!' },
+              { text: '🐩 Пудель Гриша', ok: true }
+            ],
+            note: '3-й символ шифра: 🐭 Мышка (за ней у костра гонялся пудель Гриша).'
+          }
+        ];
+
+        clues.forEach((c, idx) => {
+          const cfg = SCENE_LAYOUT[c.layoutKey];
+          const sx = cfg.x * this.W;
+          const sy = cfg.y * this.H;
+          const sp = this.add.sprite(sx, sy, c.sheet, 0)
+            .setScale((this.H * cfg.size) / 144)
+            .setDepth(sy + 60)
+            .setInteractive({ useHandCursor: true });
+          if (this.anims.exists(c.anim)) sp.play({ key: c.anim, startFrame: idx % 4 });
+
+          this.tweens.add({
+            targets: sp,
+            y: sy - 7,
+            duration: 950 + idx * 140,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut'
+          });
+
+          sp.on('pointerdown', () => {
+            if (isUiBlocked() || !this.catState || this.catState.stage !== 1) return;
+            if (this.catState.cluesFound.has(c.key)) return;
+            playSfx('cat_clue');
+            this.openCatClueQuizModal(c, sp);
+          });
+          this.catClueSprites.push(sp);
+        });
+      }
+
+      openCatClueQuizModal(clue, sprite) {
+        const port = portraitUrls[clue.witnessKey] || '';
+        modalTitle.textContent = clue.title;
+        modalBody.innerHTML = `
+          <div class="cat-card">
+            <div style="display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:10px;">
+              ${port ? `<img src="${port}" alt="" style="width:62px;height:62px;border-radius:12px;border:3px solid #fbbf24;background:#fef3c7;object-fit:contain;image-rendering:pixelated;flex-shrink:0;" />` : ''}
+              <div>
+                <div style="font-size:13px;font-weight:900;color:#fbbf24;margin-bottom:3px;">${clue.witnessName}</div>
+                <div style="font-size:13.5px;line-height:1.4;">${clue.story}</div>
+              </div>
+            </div>
+            <div style="background:rgba(251,191,36,0.12);border:2px dashed #f59e0b;border-radius:10px;padding:10px;font-size:13.5px;font-weight:800;color:#fde68a;">
+              🕵️‍♀️ ${clue.question}
+            </div>
+            <div class="cat-quiz-opts" id="catQuizOpts"></div>
+            <div id="catQuizFeedback" style="margin-top:8px;min-height:20px;font-size:13px;font-weight:800;color:#fca5a5;"></div>
+          </div>
+        `;
+        const box = document.getElementById('catQuizOpts');
+        const fb = document.getElementById('catQuizFeedback');
+        clue.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'cat-quiz-btn';
+          btn.textContent = opt.text;
+          btn.onclick = () => {
+            if (opt.ok) {
+              btn.classList.add('ok');
+              playSfx('badge_unlock');
+              if (this.catState && !this.catState.cluesFound.has(clue.key)) {
+                this.catState.cluesFound.add(clue.key);
+                this.catState.notes.push(clue.note);
+              }
+              if (sprite && sprite.active) {
+                this.spawnSparkleBurst(sprite.x, sprite.y, [0xfde047, 0xf97316, 0xffffff], 22);
+                sprite.destroy();
+              }
+              closeModal();
+              const cnt = this.catState ? this.catState.cluesFound.size : 0;
+              this.setCatHud(
+                '🐾 [Акт 1/3] Расследование: найди 3 улики',
+                (cnt / 3) * 100,
+                cnt < 3 ? 'Отличная зацепка! Записано в блокнот — ищи остальные улики.' : 'Все 3 улики собраны! Переходим к поимке банды!',
+                `Улик: ${cnt} / 3`
+              );
+              showToast(`🔍 Записано в блокнот (${cnt}/3)!`);
+              if (cnt >= 3) {
+                this.time.delayedCall(650, () => {
+                  if (this.catState && this.catState.stage === 1) this.startCatAct2Grisha();
+                });
+              }
+            } else {
+              btn.classList.add('wrong');
+              playTone(220, 0.16, 'sawtooth', 0.04);
+              if (fb) fb.textContent = opt.hint;
+            }
+          };
+          box.appendChild(btn);
+        });
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+      }
+
+      openCatNotebookModal() {
+        const notes = (this.catState && this.catState.notes.length)
+          ? this.catState.notes.map(n => `<div style="background:rgba(255,251,235,0.1);border:2px solid #d97706;border-radius:10px;padding:9px 12px;margin-bottom:8px;text-align:left;font-size:13.5px;font-weight:700;">✅ ${n}</div>`).join('')
+          : '<div style="font-size:13.5px;color:#fed7aa;">Пока пусто — кликни по мигающим уликам на карте!</div>';
+        modalTitle.textContent = '🔍 Блокнот детектива';
+        modalBody.innerHTML = `
+          <div class="cat-card">
+            <div style="font-size:14px;font-weight:800;color:#fde68a;margin-bottom:10px;">Зацепки по делу о пропавших ключах:</div>
+            ${notes}
+            <button class="rpg-btn green" style="margin-top:8px;" onclick="closeModal()">Понятно</button>
+          </div>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+      }
+
+      // ===== АКТ 2.1: ПУДЕЛЬ ГРИША (ЛОВИ НА ПАУЗЕ!) =====
+      startCatAct2Grisha() {
+        if (!this.catState) return;
+        this.catState.stage = 2;
+        this.catState.subStage = 1;
+        this.catState.grishaHits = 0;
+        this.catState.grishaPaused = false;
+
+        playSfx('cat_bark');
+        this.setCatHud(
+          '🐩 [Акт 2/3] Поймай пуделя Гришу!',
+          0,
+          'Гриша носится по долине! Кликни по нему именно когда он ОСТАНОВИТСЯ (появится «🐾 ЛОВИ!»).',
+          'Поймано: 0 / 3'
+        );
+        showToast('🐩 Гриша выскочил к пруду! Лови его в момент паузы!');
+
+        // Компактный круг бега прямо по центру у замёрзшего пруда (не летает сквозь дома и заборы!)
+        const spots = [
+          { x: 0.468, y: 0.472 },
+          { x: 0.608, y: 0.448 },
+          { x: 0.622, y: 0.568 },
+          { x: 0.472, y: 0.592 }
+        ];
+        const tex = this.textures.exists('fr1_2_0') ? 'fr1_2_0' : 'snow_px';
+        const srcH = this.textures.get(tex).getSourceImage().height || 64;
+        const g = this.add.sprite(spots[0].x * this.W, spots[0].y * this.H, tex)
+          .setOrigin(0.5, 0.9)
+          .setScale((this.H * 0.088) / srcH)
+          .setDepth(920)
+          .setInteractive({ useHandCursor: true });
+
+        this.catGrishaSprite = g;
+        this.catGrishaTag = null;
+        const gPill = document.getElementById('catGrishaPill');
+        if (gPill) {
+          gPill.textContent = '💨 Бежит';
+          gPill.classList.remove('catch');
+          gPill.classList.add('active');
+        }
+
+        const moveNext = () => {
+          if (!this.catState || this.catState.stage !== 2 || this.catState.subStage !== 1 || !g.active) return;
+          this.catState.grishaPaused = false;
+          this.catState.grishaSpotIdx = (this.catState.grishaSpotIdx + 1) % spots.length;
+          const pt = spots[this.catState.grishaSpotIdx];
+          const tx = pt.x * this.W;
+          const ty = pt.y * this.H;
+          g.setFlipX(tx < g.x);
+          if (this.anims.exists('grisha_run')) g.play('grisha_run');
+          else if (this.anims.exists('grisha_play')) g.play('grisha_play');
+          if (gPill) { gPill.textContent = '💨 Бежит'; gPill.classList.remove('catch'); }
+
+          this.tweens.add({
+            targets: g,
+            x: tx,
+            y: ty,
+            duration: 1250,
+            ease: 'Sine.easeInOut',
+            onComplete: () => {
+              if (!this.catState || this.catState.stage !== 2 || this.catState.subStage !== 1 || !g.active) return;
+              this.catState.grishaPaused = true;
+              g.stop();
+              if (this.textures.exists('fr1_2_0')) g.setTexture('fr1_2_0');
+              if (gPill) { gPill.textContent = '🐾 ЛОВИ!'; gPill.classList.add('catch'); }
+              this.catGrishaTimer = this.time.delayedCall(1550, moveNext);
+            }
+          });
+        };
+
+        g.on('pointerdown', () => {
+          if (isUiBlocked() || !this.catState || this.catState.stage !== 2 || this.catState.subStage !== 1) return;
+          if (!this.catState.grishaPaused) {
+            playSfx('cat_bark');
+            showToast('🐩 Гав! На бегу не поймать — жди, пока загорится «🐾 ЛОВИ!»');
+            return;
+          }
+          if (this.catGrishaTimer) { this.catGrishaTimer.remove(false); this.catGrishaTimer = null; }
+          this.catState.grishaPaused = false;
+          const hits = ++this.catState.grishaHits;
+          playSfx('cat_bark');
+          this.spawnSparkleBurst(g.x, g.y - 24, [0xfde047, 0x4ade80, 0xf472b6], 20);
+          this.setCatHud(
+            '🐩 [Акт 2/3] Поймай пуделя Гришу!',
+            (hits / 3) * 33,
+            hits < 3 ? 'Попался! Поймай Гришу ещё чуть-чуть, и он расскажет, где Чюпеп!' : 'Гриша сдаётся и машет хвостиком!',
+            `Поймано: ${hits} / 3`
+          );
+          if (hits >= 3) {
+            g.destroy(); this.catGrishaSprite = null;
+            if (gPill) gPill.classList.remove('active', 'catch');
+            if (this.npcRefs.grisha) this.npcRefs.grisha.setVisible(true);
+            showDialogue('grisha', 'Пудель Гриша', 'Гав-гав, сдаюсь! 🐩 Чюпеп сидит в картонной коробке, но без своей плюшевой мышки ни за что не выйдет!');
+            this.time.delayedCall(900, () => {
+              if (this.catState && this.catState.stage === 2) this.startCatAct2Chyupep();
+            });
+          } else {
+            this.catGrishaTimer = this.time.delayedCall(350, moveNext);
+          }
+        });
+
+        this.catGrishaTimer = this.time.delayedCall(400, moveNext);
+      }
+
+      // ===== АКТ 2.2: ЧЮПЕП В КОРОБКЕ + ПРИМАНКА-МЫШКА =====
+      startCatAct2Chyupep() {
+        if (!this.catState) return;
+        this.catState.subStage = 2;
+        this.catState.hasMouseToy = false;
+        this.catState.boxSpotIdx = 0;
+
+        this.setCatHud(
+          '📦 [Акт 2/3] Вымани Чюпепа из коробки!',
+          34,
+          'Сначала найди и подбери плюшевую мышку 🐭 в долине, а потом кликни по коробке с Чюпепом!',
+          'Приманка: нет'
+        );
+
+        const bCfg = SCENE_LAYOUT.catBox;
+        const boxSpots = [
+          { x: bCfg.x, y: bCfg.y },
+          { x: 0.72, y: 0.48 },
+          { x: 0.28, y: 0.48 },
+          { x: 0.58, y: 0.74 }
+        ];
+        const bPt = boxSpots[0];
+        const box = this.add.sprite(bPt.x * this.W, bPt.y * this.H, 'sheet_cat_box', 0)
+          .setOrigin(0.5, 0.88)
+          .setScale((this.H * bCfg.size) / 168)
+          .setDepth(bPt.y * this.H + 30)
+          .setInteractive({ useHandCursor: true });
+        if (this.anims.exists('cat_box_anim')) box.play('cat_box_anim');
+        this.catBoxSprite = box;
+
+        const mCfg = SCENE_LAYOUT.catMouse;
+        const mX = mCfg.x * this.W;
+        const mY = mCfg.y * this.H;
+        const mouse = this.add.sprite(mX, mY, 'sheet_cat_mouse', 0)
+          .setScale((this.H * mCfg.size) / 144)
+          .setDepth(mY + 40)
+          .setInteractive({ useHandCursor: true });
+        if (this.anims.exists('cat_mouse_anim')) mouse.play('cat_mouse_anim');
+        this.catMouseSprite = mouse;
+
+        mouse.on('pointerdown', () => {
+          if (isUiBlocked() || !this.catState || this.catState.subStage !== 2 || this.catState.hasMouseToy) return;
+          this.catState.hasMouseToy = true;
+          playSfx('cat_mouse_squeak');
+          this.spawnSparkleBurst(mouse.x, mouse.y, [0xfde047, 0x5eead4, 0xffffff], 18);
+          mouse.destroy();
+          this.catMouseSprite = null;
+          this.setCatHud(
+            '📦 [Акт 2/3] Неси мышку к коробке Чюпепа!',
+            52,
+            '🐭 Мышка у тебя! Теперь кликни по коробке с Чюпепом, чтобы выманить его!',
+            '🐭 Мышка в руке!'
+          );
+          showToast('🐭 Плюшевая мышка поймана! Неси её к коробке!');
+        });
+
+        box.on('pointerdown', () => {
+          if (isUiBlocked() || !this.catState || this.catState.subStage !== 2) return;
+          if (!this.catState.hasMouseToy) {
+            playSfx('cat_meow');
+            this.catState.boxSpotIdx = (this.catState.boxSpotIdx + 1) % boxSpots.length;
+            const np = boxSpots[this.catState.boxSpotIdx];
+            this.spawnSparkleBurst(box.x, box.y - 20, [0xfbbf24, 0xffffff], 10);
+            this.tweens.add({
+              targets: box,
+              x: np.x * this.W,
+              y: np.y * this.H,
+              duration: 420,
+              ease: 'Back.easeOut',
+              onComplete: () => box.setDepth(box.y + 30)
+            });
+            showToast('😼 Чюпеп фыркнул и перетащил коробку! Сначала подбери плюшевую мышку 🐭!');
+            return;
+          }
+          box.disableInteractive();
+          playSfx('cat_purr');
+          playSfx('badge_unlock');
+          this.spawnSparkleBurst(box.x, box.y - 36, [0xf472b6, 0xfde047, 0x4ade80], 28);
+          box.stop();
+          box.setFrame(2);
+          this.time.delayedCall(800, () => {
+            if (box.active) box.destroy();
+            this.catBoxSprite = null;
+            if (this.npcRefs.chyupep) this.npcRefs.chyupep.setVisible(true);
+            showDialogue('chyupep', 'Чюпеп', 'Мяу! Ладно, за такую классную мышку сдаю Соню! Она сторожит тайник — но подкрадывайся очень тихо!');
+            this.time.delayedCall(900, () => {
+              if (this.catState && this.catState.stage === 2) this.startCatAct2SonyaStealth();
+            });
+          });
+        });
+      }
+
+      // ===== АКТ 2.3: СТЕЛС-МИНИ-ИГРА «ТИШЕ, МЫШИ!» С СОНЕЙ =====
+      startCatAct2SonyaStealth() {
+        if (!this.catState) return;
+        this.catState.subStage = 3;
+        this.setCatHud(
+          '🐈‍⬛ [Акт 2/3] Тише, мыши! Подкрадись к Соне',
+          68,
+          'Удерживай кнопку, пока Соня отвернулась, и ЗАМИРАЙ, когда загорится красный знак «!»',
+          'Соня на страже'
+        );
+
+        // Кликабельный спрайт Сони на карте, чтобы закрытие окна никогда не блокировало квест
+        if (!this.catSonyaMapSprite) {
+          const tex = this.textures.exists('cat_2_0') ? 'cat_2_0' : (this.textures.exists('fr1_4_2') ? 'fr1_4_2' : 'snow_px');
+          const srcH = this.textures.get(tex).getSourceImage().height || 64;
+          const sCfg = SCENE_LAYOUT.catSonyaSpot;
+          const sx = sCfg.x * this.W;
+          const sy = sCfg.y * this.H;
+          const sMap = this.add.sprite(sx, sy, tex)
+            .setOrigin(0.5, 0.9)
+            .setScale((this.H * sCfg.size) / srcH)
+            .setDepth(sy + 40)
+            .setInteractive({ useHandCursor: true });
+          const sPill = document.getElementById('catSonyaPill');
+          if (sPill) { sPill.textContent = '🐈‍⬛ Подкрасться!'; sPill.classList.add('active', 'catch'); }
+          sMap.on('pointerdown', () => {
+            if (isUiBlocked() || !this.catState || this.catState.stage !== 2 || this.catState.subStage !== 3) return;
+            this.openCatSonyaStealthModal();
+          });
+          this.catSonyaMapSprite = sMap;
+          this.catSonyaMapTag = null;
+        }
+
+        this.openCatSonyaStealthModal();
+      }
+
+      openCatSonyaStealthModal() {
+        if (!this.catState || this.catState.stage !== 2 || this.catState.subStage !== 3) return;
+        const fallbackSafe = portraitUrls.sonya || '';
+        let useSheet = false;
+
+        modalTitle.textContent = '🐈‍⬛ Тише, мыши! Подкрадись к Соне';
+        modalBody.innerHTML = `
+          <div class="cat-card">
+            <div class="stealth-stage safe" id="stealthStage">
+              <div class="stealth-badge safe" id="stealthBadge">🟢 Соня отвернулась — крадись!</div>
+              <div class="stealth-sprite-box" id="stealthSpriteBox"></div>
+              <div class="cat-bar-bg" style="margin:6px 0 4px;">
+                <div class="cat-bar-fill" id="stealthProgFill" style="width:0%;"></div>
+              </div>
+              <div style="font-size:12.5px;font-weight:800;color:#bae6fd;" id="stealthProgText">Дистанция: 0%</div>
+            </div>
+            <button class="stealth-hold-btn" id="btnStealthHold">🐾 Удерживай (или Пробел) — Подкрасться!</button>
+            <div style="margin-top:8px;font-size:12px;color:#fed7aa;font-weight:700;">
+              Отпусти кнопку сразу, как появится 🟡 предупреждение, и не двигайся на 🔴!
+            </div>
+          </div>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+
+        const stageEl = document.getElementById('stealthStage');
+        const badgeEl = document.getElementById('stealthBadge');
+        const sprBox  = document.getElementById('stealthSpriteBox');
+        const fillEl  = document.getElementById('stealthProgFill');
+        const txtEl   = document.getElementById('stealthProgText');
+        const holdBtn = document.getElementById('btnStealthHold');
+
+        let phase = 'safe';
+        let progress = 0;
+        let holding = false;
+        let alive = true;
+        let phaseTimer = null;
+        let rafId = null;
+        let lastTs = performance.now();
+        let caughtCooldown = 0;
+
+        const updateSonyaVisual = (ph) => {
+          if (!sprBox) return;
+          const frameIdx = ph === 'safe' ? 0 : (ph === 'warn' ? 1 : (ph === 'danger' ? 2 : 3));
+          if (useSheet) {
+            const pctX = (frameIdx / 3) * 100;
+            sprBox.innerHTML = `<div class="stealth-sheet-frame" style="background-image:url('assets/cat_sonya_stealth_sheet.png?v=hires3');background-position:${pctX}% 0;"></div>`;
+          } else {
+            const mark = ph === 'warn' ? '❓' : (ph === 'danger' ? '❗' : (ph === 'won' ? '💖' : '💤'));
+            const flip = ph === 'safe' ? 'transform:scaleX(-1);opacity:0.88;' : '';
+            sprBox.innerHTML = `
+              <div style="position:relative;display:inline-block;">
+                ${fallbackSafe ? `<img src="${fallbackSafe}" alt="Соня" style="width:112px;height:112px;image-rendering:pixelated;${flip}" />` : '<div style="font-size:74px;">🐈‍⬛</div>'}
+                <div style="position:absolute;top:-6px;right:-10px;font-size:28px;filter:drop-shadow(0 2px 6px #000);">${mark}</div>
+              </div>
+            `;
+          }
+          if (stageEl) {
+            stageEl.classList.remove('safe', 'warn', 'danger');
+            stageEl.classList.add(ph === 'won' ? 'safe' : ph);
+          }
+          if (badgeEl) {
+            badgeEl.classList.remove('safe', 'warn', 'danger');
+            if (ph === 'safe') { badgeEl.classList.add('safe'); badgeEl.textContent = '🟢 Соня отвернулась — крадись!'; }
+            else if (ph === 'warn') { badgeEl.classList.add('warn'); badgeEl.textContent = '🟡 Навострила ушки… готовься замереть!'; }
+            else if (ph === 'danger') { badgeEl.classList.add('danger'); badgeEl.textContent = '🔴 СМОТРИТ ПРЯМО НА ТЕБЯ! ЗАМРИ!'; }
+            else { badgeEl.classList.add('safe'); badgeEl.textContent = '💖 Поймала! Соня удивлённо мурлычет!'; }
+          }
+        };
+
+        const checkImg = new Image();
+        checkImg.onload = () => { useSheet = true; if (alive) updateSonyaVisual(phase); };
+        checkImg.src = 'assets/cat_sonya_stealth_sheet.png?v=hires3';
+
+        const scheduleNext = () => {
+          if (!alive || phase === 'won') return;
+          if (phase === 'safe') {
+            phaseTimer = setTimeout(() => {
+              if (!alive) return;
+              phase = 'warn';
+              playTone(587, 0.09, 'triangle', 0.04);
+              updateSonyaVisual('warn');
+              scheduleNext();
+            }, 1350 + Math.random() * 1100);
+          } else if (phase === 'warn') {
+            phaseTimer = setTimeout(() => {
+              if (!alive) return;
+              phase = 'danger';
+              playSfx('cat_meow');
+              updateSonyaVisual('danger');
+              scheduleNext();
+            }, 620 + Math.random() * 240);
+          } else if (phase === 'danger') {
+            phaseTimer = setTimeout(() => {
+              if (!alive) return;
+              phase = 'safe';
+              updateSonyaVisual('safe');
+              scheduleNext();
+            }, 1050 + Math.random() * 650);
+          }
+        };
+
+        const setHold = (val) => {
+          holding = val;
+          if (holdBtn) holdBtn.classList.toggle('holding', val);
+        };
+        const onDown = (e) => { if (e) e.preventDefault(); setHold(true); };
+        const onUp = () => setHold(false);
+        const onKeyDown = (e) => { if (e.code === 'Space') { e.preventDefault(); setHold(true); } };
+        const onKeyUp = (e) => { if (e.code === 'Space') { setHold(false); } };
+
+        holdBtn.addEventListener('pointerdown', onDown);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('keyup', onKeyUp);
+
+        const cleanup = () => {
+          alive = false;
+          clearTimeout(phaseTimer);
+          if (rafId) cancelAnimationFrame(rafId);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          window.removeEventListener('keydown', onKeyDown);
+          window.removeEventListener('keyup', onKeyUp);
+        };
+        activeCleanup = cleanup;
+
+        const loop = (now) => {
+          if (!alive) return;
+          const dt = Math.min((now - lastTs) / 1000, 0.05);
+          lastTs = now;
+          if (caughtCooldown > 0) caughtCooldown -= dt;
+
+          if (holding && phase !== 'won') {
+            if (phase === 'danger') {
+              if (caughtCooldown <= 0) {
+                caughtCooldown = 0.55;
+                progress = Math.max(0, progress - 18);
+                playSfx('cat_meow');
+                if (txtEl) txtEl.textContent = `❗ Заметила! Откат назад (${Math.round(progress)}%)`;
+              }
+            } else {
+              progress = Math.min(100, progress + dt * 24);
+              if (txtEl) txtEl.textContent = `Дистанция: ${Math.round(progress)}%`;
+            }
+            if (fillEl) fillEl.style.width = `${progress}%`;
+            if (progress >= 100) {
+              phase = 'won';
+              clearTimeout(phaseTimer);
+              setHold(false);
+              updateSonyaVisual('won');
+              playSfx('cat_purr');
+              playSfx('badge_unlock');
+              if (txtEl) txtEl.textContent = '✨ 100% — Соня поймана!';
+              setTimeout(() => {
+                cleanup();
+                activeCleanup = null;
+                closeModal();
+                if (this.catSonyaMapSprite) { this.catSonyaMapSprite.destroy(); this.catSonyaMapSprite = null; }
+                if (this.catSonyaMapTag) { this.catSonyaMapTag.destroy(); this.catSonyaMapTag = null; }
+                const sPillDone = document.getElementById('catSonyaPill');
+                if (sPillDone) sPillDone.classList.remove('active', 'catch');
+                if (this.npcRefs.sonya) this.npcRefs.sonya.setVisible(true);
+                this.startCatAct3Chest();
+              }, 950);
+              return;
+            }
+          }
+          rafId = requestAnimationFrame(loop);
+        };
+
+        updateSonyaVisual('safe');
+        scheduleNext();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // ===== АКТ 3: ТАЙНИК С КОДОВЫМ ЗАМКОМ =====
+      startCatAct3Chest() {
+        if (!this.catState) return;
+        this.catState.stage = 3;
+        this.setCatHud(
+          '🔐 [Акт 3/3] Открой сундук-тайник!',
+          88,
+          'У костра появился сундук пушистой банды! Кликни по нему и подбери код из 3 символов по блокноту улик.',
+          'Сундук у костра'
+        );
+        showToast('🔐 Соня показала сундук-тайник у костра! Подбери код!');
+
+        const cCfg = SCENE_LAYOUT.catChest;
+        const cx = cCfg.x * this.W;
+        const cy = cCfg.y * this.H;
+        const chest = this.add.sprite(cx, cy, 'sheet_cat_chest', 0)
+          .setOrigin(0.5, 0.88)
+          .setScale((this.H * cCfg.size) / 176)
+          .setDepth(cy + 40)
+          .setInteractive({ useHandCursor: true });
+        this.spawnSparkleBurst(cx, cy - 26, [0xfde047, 0xf97316, 0xffffff], 22);
+        this.catChestSprite = chest;
+
+        chest.on('pointerdown', () => {
+          if (isUiBlocked() || !this.catState || this.catState.stage !== 3) return;
+          this.openCatLockPuzzleModal();
+        });
+      }
+
+      openCatLockPuzzleModal() {
+        const SYMS = [
+          { id: 'yarn',  ico: '🧶', name: 'Клубок' },
+          { id: 'bow',   ico: '🔔', name: 'Колокольчик' },
+          { id: 'mouse', ico: '🐭', name: 'Мышка' },
+          { id: 'paw',   ico: '🐾', name: 'Лапка' },
+          { id: 'fish',  ico: '🐟', name: 'Рыбка' }
+        ];
+        const SECRET = ['yarn', 'bow', 'mouse'];
+        const vals = [3, 4, 0];
+        let unlocked = false;
+
+        const notesHtml = (this.catState && this.catState.notes.length)
+          ? this.catState.notes.map(n => `<div>• ${n}</div>`).join('')
+          : '<div>• Вспомни порядок: 1) Клубок, 2) Колокольчик, 3) Мышка</div>';
+
+        modalTitle.textContent = '🔐 Тайник пушистой банды';
+        modalBody.innerHTML = `
+          <div class="cat-card">
+            <div class="chest-anim-box" id="catChestModalAnim" style="background-position:0% 0;"></div>
+            <div style="font-size:13.5px;color:#fde68a;font-weight:800;margin-bottom:6px;">
+              Выставь 3 символа по порядку из блокнота улик:
+            </div>
+            <div class="lock-dials" id="catLockDials"></div>
+            <div id="catLockHint" style="min-height:22px;font-size:13px;font-weight:800;color:#93c5fd;margin-bottom:10px;">
+              Подсказка появится после проверки кода
+            </div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button class="rpg-btn green" id="btnCatCheckCode">🔓 Открыть замок</button>
+              <button class="rpg-btn gold" id="btnCatToggleHints">🔍 Подсказки из блокнота</button>
+            </div>
+            <div id="catLockNotes" style="display:none;margin-top:10px;background:rgba(28,10,2,0.75);border:2px solid #d97706;border-radius:10px;padding:9px;text-align:left;font-size:12.5px;line-height:1.5;color:#fef3c7;">
+              ${notesHtml}
+            </div>
+          </div>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+
+        const dialsEl = document.getElementById('catLockDials');
+        const hintEl  = document.getElementById('catLockHint');
+        const chestEl = document.getElementById('catChestModalAnim');
+
+        const renderDials = () => {
+          dialsEl.innerHTML = '';
+          vals.forEach((v, idx) => {
+            const sym = SYMS[v];
+            const d = document.createElement('div');
+            d.className = 'lock-dial';
+            d.innerHTML = `
+              <button class="lock-arrow" data-dir="-1">▲</button>
+              <div class="lock-sym"><span>${sym.ico}</span><small>${sym.name}</small></div>
+              <button class="lock-arrow" data-dir="1">▼</button>
+            `;
+            d.querySelectorAll('.lock-arrow').forEach(btn => {
+              btn.onclick = () => {
+                if (unlocked) return;
+                playSfx('cat_lock_click');
+                const dir = Number(btn.dataset.dir);
+                vals[idx] = (vals[idx] + dir + SYMS.length) % SYMS.length;
+                renderDials();
+              };
+            });
+            dialsEl.appendChild(d);
+          });
+        };
+        renderDials();
+
+        document.getElementById('btnCatToggleHints').onclick = () => {
+          const box = document.getElementById('catLockNotes');
+          if (box) box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        };
+
+        document.getElementById('btnCatCheckCode').onclick = () => {
+          if (unlocked) return;
+          const pick = vals.map(i => SYMS[i].id);
+          let exact = 0;
+          let present = 0;
+          const remS = [];
+          const remP = [];
+          for (let i = 0; i < 3; i++) {
+            if (pick[i] === SECRET[i]) exact++;
+            else { remS.push(SECRET[i]); remP.push(pick[i]); }
+          }
+          remP.forEach(p => {
+            const j = remS.indexOf(p);
+            if (j !== -1) { present++; remS.splice(j, 1); }
+          });
+
+          if (exact === 3) {
+            unlocked = true;
+            playSfx('cat_chest_open');
+            stopCatBgm(false);
+            hintEl.style.color = '#4ade80';
+            hintEl.textContent = '✨ Замок щёлкнул! Сундук открывается!';
+            let frame = 0;
+            const t = setInterval(() => {
+              frame++;
+              if (chestEl) chestEl.style.backgroundPosition = `${(Math.min(frame, 3) / 3) * 100}% 0`;
+              if (this.catChestSprite && this.catChestSprite.active) this.catChestSprite.setFrame(Math.min(frame, 3));
+              if (frame >= 3) {
+                clearInterval(t);
+                setTimeout(() => {
+                  closeModal();
+                  this.finishCatEscapeEvent();
+                }, 700);
+              }
+            }, 260);
+          } else {
+            playTone(230, 0.14, 'sawtooth', 0.045);
+            hintEl.style.color = '#fca5a5';
+            hintEl.textContent = `❌ Не открылось! 🎯 На своих местах: ${exact} • 🔄 Есть в коде, но не там: ${present}`;
+          }
+        };
+      }
+
+      // ===== АКТ 4: ТРИУМФ И ПАМЯТНАЯ КОРЗИНКА С КОТАМИ =====
+      finishCatEscapeEvent() {
+        if (!this.catState) return;
+        const wasReplay = this.catState.isReplay;
+        this.catState.stage = 4;
+
+        playSfx('cat_win');
+        playSfx('cat_purr');
+
+        const bx = this.catBasketSprite ? this.catBasketSprite.x : this.W * SCENE_LAYOUT.catBasket.x;
+        const by = this.catBasketSprite ? this.catBasketSprite.y : this.H * SCENE_LAYOUT.catBasket.y;
+        this.spawnSparkleBurst(bx, by - 28, [0xfde047, 0xf472b6, 0x4ade80, 0xffffff], 45);
+        this.spawnSparkleBurst(this.W * 0.5, this.H * 0.4, [0xfbbf24, 0xf472b6, 0x38bdf8], 35);
+
+        this.clearCatEscapeObjects();
+        this.catState = null;
+        stopCatBgm(true);
+
+        playerMeta.catDefeated = true;
+        if (!playerMeta.eventsCompleted.includes('cat_escape')) {
+          playerMeta.eventsCompleted.push('cat_escape');
+        }
+        checkAndUnlockBadges();
+        this.syncCatPropsVisibility();
+        if (typeof syncMadk1dButtonVisibility === 'function') syncMadk1dButtonVisibility();
+        this.applyDynamicAtmosphere();
+        this.checkDailyEventTrigger();
+        if (!wasReplay) showToast('🔥 На краю экрана открылась секретная кнопка!');
+
+        const cam = this.cameras.main;
+        cam.startFollow(this.boy, true, 0.08, 0.08);
+
+        modalTitle.textContent = '🐾 Дело раскрыто! Ключи найдены!';
+        modalBody.innerHTML = `
+          <div class="cat-card">
+            <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px;flex-wrap:wrap;">
+              <div class="sprite-preview-4" style="width:79px;height:104px;background-image:url('assets/cat_keys_sheet.png?v=hires3');background-position:66.66% 0;filter:drop-shadow(0 0 10px #fde047);"></div>
+              <div class="sprite-preview-4" style="width:134px;height:124px;background-image:url('assets/cat_basket_sheet.png?v=hires3');background-position:66.66% 0;filter:drop-shadow(0 0 12px #f472b6);"></div>
+            </div>
+            <div style="font-size:20px;font-weight:900;color:#fde68a;margin-bottom:8px;">Пушистая банда поймана с поличным!</div>
+            <div style="font-size:14px;line-height:1.5;color:#fffbeb;margin-bottom:12px;">
+              Золотые ключи снова на месте, а хитрюги Чюпеп и Соня вместе с Гришей признались, что просто
+              хотели привлечь побольше внимания и обнимашек. Теперь у костра для них появилась своя уютная
+              корзинка-лежанка!
+            </div>
+            <div style="font-size:13px;font-weight:800;color:#fcd34d;">
+              ${wasReplay ? '🔁 Повторное расследование пройдено блестяще!' : '🏆 Получено достижение «Детектив с лапками» • Нажимай на корзинку у костра, чтобы погладить котов!'}
+            </div>
+          </div>
+          <div style="margin-top:12px;text-align:center;">
+            <button class="rpg-btn green" onclick="closeModal()">🐾 Погладить банду</button>
+          </div>
+        `;
+        modalOverlay.classList.add('open');
+        syncSceneInputLock();
+      }
+
+      updateCatWorldPills() {
+        const cam = this.cameras.main;
+        const placePill = (id, sp, pad = 10) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (!sp || !sp.active || !sp.visible || isUiBlocked()) {
+            el.classList.remove('active');
+            return;
+          }
+          const sx = (sp.x - cam.worldView.x) * cam.zoom;
+          const sy = (sp.y - sp.displayHeight * sp.originY - cam.worldView.y) * cam.zoom - pad;
+          el.style.left = `${Math.round(sx)}px`;
+          el.style.top = `${Math.round(sy)}px`;
+          if (!el.classList.contains('active')) el.classList.add('active');
+        };
+        placePill('catGrishaPill', this.catGrishaSprite, 10);
+        placePill('catSonyaPill', this.catSonyaMapSprite, 10);
+      }
+
       update(time, delta) {
         if (this.boy && this.boy.visible) this.boy.setDepth(this.boy.y);
         if (this.arina && this.arina.visible) this.arina.setDepth(this.arina.y + 0.1);
@@ -8951,6 +10752,7 @@ const SCENE_LAYOUT = {
         this.updateUfoBattleFrame(time, dt);
         this.updateMatrixFrame(time, dt);
         this.updateAuroraFrame(time, dt);
+        this.updateCatWorldPills();
 
         if (this.walkQueue.length > 0) {
           const nextIdx = this.walkQueue[0];
