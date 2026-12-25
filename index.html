@@ -1833,6 +1833,160 @@
       #madk1dDanceSprite { width: 201px; height: 240px; }
       .madk1d-ring { width: 240px; height: 240px; }
     }
+
+    /* ===== МИНИ-ИГРА 26 ДНЯ: ВИДЕО-REWIND ГОДА ===== */
+    .rw-box {
+      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+      border: 4px solid #a78bfa;
+      border-radius: 14px;
+      padding: 14px;
+      color: #f5f3ff;
+      text-align: center;
+      box-shadow: inset 0 0 22px rgba(15, 23, 42, 0.55);
+    }
+    .rw-screen {
+      position: relative;
+      background: #0f172a;
+      border: 3px solid #6366f1;
+      border-radius: 10px;
+      padding: 14px 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .rw-scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 2px, transparent 2px, transparent 4px);
+    }
+    .rw-timecode {
+      position: relative;
+      font-family: 'Courier New', monospace;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      color: #34d399;
+      text-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+      margin-bottom: 4px;
+    }
+    .rw-season {
+      position: relative;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+    .rw-reel-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      min-height: 82px;
+    }
+    .rw-reel-css {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 5px solid #cbd5e1;
+      background: repeating-conic-gradient(#1e293b 0deg 30deg, #475569 30deg 60deg);
+      box-shadow: 0 0 0 3px #020617, inset 0 0 0 8px #0f172a;
+      transition: filter 0.15s ease;
+    }
+    .rw-reel-css.spin {
+      animation: rwSpinRev 0.45s linear infinite;
+      filter: drop-shadow(0 0 10px rgba(96, 165, 250, 0.8));
+    }
+    .rw-reel-sprite {
+      position: relative;
+      width: 192px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rw-reel-sprite img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .rw-reel-sprite img.on { opacity: 1; }
+    .rw-reel-sprite.spin { filter: drop-shadow(0 0 12px rgba(96, 165, 250, 0.85)); }
+    @keyframes rwSpinRev {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+    .rw-bar-bg {
+      height: 14px;
+      background: #0f172a;
+      border: 2px solid #818cf8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+    .rw-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ec4899, #a855f7, #38bdf8);
+      transition: width 0.08s linear;
+    }
+    .rw-chapters {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .rw-chap {
+      background: linear-gradient(180deg, #312e81 0%, #1e1b4b 100%);
+      border: 3px solid #818cf8;
+      border-radius: 10px;
+      padding: 10px 8px;
+      color: #f5f3ff;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+    }
+    .rw-chap:hover:not(.picked) { transform: translateY(-2px); border-color: #fde047; }
+    .rw-chap.picked {
+      background: linear-gradient(180deg, #065f46 0%, #064e3b 100%);
+      border-color: #34d399;
+      color: #d1fae5;
+      cursor: default;
+    }
+    .rw-chap.wrong {
+      border-color: #fb7185;
+      background: linear-gradient(180deg, #881337 0%, #4c0519 100%);
+    }
+    .rw-timeline {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .rw-slot {
+      min-width: 68px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      border: 2px dashed #6366f1;
+      background: rgba(15, 23, 42, 0.7);
+      font-size: 11px;
+      font-weight: 800;
+      color: #a5b4fc;
+    }
+    .rw-slot.filled {
+      border-style: solid;
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
   </style>
 </head>
 <body>
@@ -2315,7 +2469,7 @@
       23: { title: 'Кабели и блок питания', note: 'Чтобы ни один гаджет никогда не разрядился ⚡', row: 1, col: 3 },
       24: { title: 'Флаг Беларуси и консилер', note: 'Комбо на все случаи жизни: гордость и идеальный тон! ✨', row: 1, col: 4 },
       25: { title: 'Текила', note: 'Лайм и соль прилагаются — пора устроить мини-пятницу! 🍋', row: 2, col: 0 },
-      26: { title: 'Фотоальбом за этот год', note: 'Наши самые тёплые моменты этого года, собранные вместе 📸', row: 2, col: 1 },
+      26: { title: 'Видео-итоги года (наш Rewind)', note: 'Я собрал видео о том, как мы провели этот год и наши путешествия — от самых тёплых до самых смешных моментов 🎬✈️ Само видео уже летит (или ждёт тебя) в мессенджере! ❤️', row: 2, col: 1, customImg: 'assets/rewind_tape.png' },
       27: { title: 'Шапка', note: 'Чтобы ушки не мёрзли на зимних прогулках 🧶', row: 2, col: 2 },
       28: { title: 'Стеллаж', note: 'Для порядка, книг, тетрадок и всех твоих сокровищ 📚', row: 2, col: 3 },
       29: { title: 'Сертификат в ювелирный', note: 'Выбери себе то самое украшение, которое сразу влюбит в себя 💍', row: 2, col: 4 },
@@ -2431,7 +2585,7 @@ const SCENE_LAYOUT = {
       23: { x: 0.935, y: 0.545, title: 'Золотая снежинка #23', text: 'Ты заряжаешь всех вокруг энергией лучше любого пауэрбанка ⚡' },
       24: { x: 0.285, y: 0.875, title: 'Золотая снежинка #24', text: 'Тепло рядом с тобой сильнее любого костра!' },
       25: { x: 0.705, y: 0.215, title: 'Золотая снежинка #25', text: 'Пора строить планы на самый классный 2027 год вместе!' },
-      26: { x: 0.495, y: 0.610, title: 'Золотая снежинка #26', text: 'Каждое наше фото этого года — маленькое сокровище 📸' },
+      26: { x: 0.495, y: 0.610, title: 'Золотая снежинка #26', text: 'Каждое наше путешествие и момент в этом видео — настоящее сокровище 🎬❤️' },
       27: { x: 0.105, y: 0.745, title: 'Золотая снежинка #27', text: 'Не мёрзни на улице — обнимаю крепко-крепко 🧣' },
       28: { x: 0.615, y: 0.895, title: 'Золотая снежинка #28', text: 'Спасибо, что делаешь наш дом таким уютным и живым!' },
       29: { x: 0.935, y: 0.740, title: 'Золотая снежинка #29', text: 'Ты сияешь ярче всех новогодних гирлянд в этой долине 💎' },
@@ -3503,7 +3657,7 @@ const SCENE_LAYOUT = {
         case 23: return gameChargeBattery(finish);
         case 24: return gameHeartStopper(finish);
         case 25: return gameTequilaRitual(finish);
-        case 26: return gamePhotoRotate(finish);
+        case 26: return gameYearRewind(finish);
         case 27: return gameWarmSnowdrift(finish);
         case 28: return gameShelfOrder(finish);
         case 29: return gameJewelryCups(finish);
@@ -3805,20 +3959,180 @@ const SCENE_LAYOUT = {
       });
     }
 
-    function gamePhotoRotate(onWin) {
-      const angles = [90, 180, 270, 90];
-      modalBody.innerHTML = `<p style="font-weight:700;">Кликай по снимкам, чтобы поставить все 4 ровно в фотоальбоме:</p><div class="quest-panel"><div class="mem-grid" style="grid-template-columns:repeat(2,1fr);" id="phGrid"></div></div>`;
-      const g = document.getElementById('phGrid');
-      angles.forEach((ang, idx) => {
-        const d = document.createElement('div');
-        d.className = 'mem-tile open'; d.textContent = '📸'; d.style.transform = `rotate(${ang}deg)`;
-        d.onclick = () => {
-          angles[idx] = (angles[idx] + 90) % 360; d.style.transform = `rotate(${angles[idx]}deg)`; playTone(540, 0.05);
-          if (angles[idx] === 0) d.classList.add('done'); else d.classList.remove('done');
-          if (angles.every(a => a === 0)) setTimeout(onWin, 280);
+    function gameYearRewind(onWin) {
+      let stage = 1;
+      let pct = 0;
+      let holding = false;
+      let lastTick = 0;
+      let tickIv = null;
+
+      const seasons = [
+        { at: 0,  label: '❄️ Декабрь • Итоги почти готовы…', code: '2026:12' },
+        { at: 24, label: '🍂 Осень • Уютные вечера вместе',   code: '2026:09' },
+        { at: 50, label: '☀️ Лето • Наши путешествия ✈️',    code: '2026:06' },
+        { at: 76, label: '🌷 Весна • Новые маршруты и смех',  code: '2026:03' },
+        { at: 99, label: '✨ Январь • Начало нашего года!',   code: '2026:01' }
+      ];
+
+      const renderStage1 = () => {
+        modalBody.innerHTML = `
+          <p style="font-weight:700;margin-bottom:8px;">Сначала перемотай плёнку к началу года (зажми <b>⏪ REWIND</b>):</p>
+          <div class="rw-box">
+            <div class="rw-screen">
+              <div class="rw-scanlines"></div>
+              <div class="rw-timecode" id="rwCode">⏪ 2026:12</div>
+              <div class="rw-season" id="rwSeason">${seasons[0].label}</div>
+              <div class="rw-reel-wrap" id="rwReelWrap">
+                <div class="rw-reel-sprite" id="rwCassette">
+                  <img class="rw-fr on" src="assets/rewind_f0.png" alt="" />
+                  <img class="rw-fr" src="assets/rewind_f1.png" alt="" />
+                  <img class="rw-fr" src="assets/rewind_f2.png" alt="" />
+                  <img class="rw-fr" src="assets/rewind_f3.png" alt="" />
+                </div>
+              </div>
+            </div>
+            <div class="rw-bar-bg"><div class="rw-bar-fill" id="rwFill"></div></div>
+            <button class="rpg-btn blue" id="rwHoldBtn" style="font-size:15px;padding:10px 22px;touch-action:none;">⏪ Зажми, чтобы перемотать</button>
+            <div style="font-size:11.5px;color:#c7d2fe;margin-top:8px;">Можно удерживать мышкой, пальцем или клавишей <b>Пробел</b></div>
+          </div>
+        `;
+        const codeEl = document.getElementById('rwCode');
+        const seasEl = document.getElementById('rwSeason');
+        const fillEl = document.getElementById('rwFill');
+        const cassetteEl = document.getElementById('rwCassette');
+        const cassetteFrames = cassetteEl ? cassetteEl.querySelectorAll('.rw-fr') : [];
+        let frameIdx = 0;
+        let frameAccum = 0;
+        const holdBtn = document.getElementById('rwHoldBtn');
+
+        const setHold = (on) => {
+          holding = on;
+          if (cassetteEl) cassetteEl.classList.toggle('spin', on);
         };
-        g.appendChild(d);
-      });
+
+        holdBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); setHold(true); });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        window.addEventListener('keydown', onKeyDown);
+        window.addEventListener('keyup', onKeyUp);
+
+        function onUp() { setHold(false); }
+        function onKeyDown(e) { if (e.code === 'Space' && stage === 1) { e.preventDefault(); setHold(true); } }
+        function onKeyUp(e) { if (e.code === 'Space') setHold(false); }
+
+        tickIv = setInterval(() => {
+          if (stage !== 1) return;
+          if (holding) {
+            pct = Math.min(100, pct + 2.6);
+            frameAccum += 50;
+            if (frameAccum >= 95 && cassetteFrames.length) {
+              frameAccum = 0;
+              frameIdx = (frameIdx + 1) % cassetteFrames.length;
+              cassetteFrames.forEach((el, i) => el.classList.toggle('on', i === frameIdx));
+            }
+            const now = Date.now();
+            if (now - lastTick > 110) {
+              lastTick = now;
+              playTone(300 + pct * 4.2, 0.035, 'triangle', 0.045);
+            }
+          } else {
+            pct = Math.max(0, pct - 0.35);
+          }
+          fillEl.style.width = pct + '%';
+          let cur = seasons[0];
+          for (const s of seasons) if (pct >= s.at) cur = s;
+          codeEl.textContent = (holding ? '⏪ ' : '⏸ ') + cur.code;
+          seasEl.textContent = cur.label;
+          if (pct >= 100) {
+            stage = 2;
+            setHold(false);
+            clearInterval(tickIv);
+            tickIv = null;
+            playTone(659.25, 0.10, 'triangle', 0.06);
+            setTimeout(() => playTone(880, 0.14, 'triangle', 0.06), 90);
+            cleanupEvents();
+            setTimeout(renderStage2, 260);
+          }
+        }, 50);
+
+        const cleanupEvents = () => {
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          window.removeEventListener('keydown', onKeyDown);
+          window.removeEventListener('keyup', onKeyUp);
+        };
+        activeCleanup = () => {
+          if (tickIv) { clearInterval(tickIv); tickIv = null; }
+          cleanupEvents();
+        };
+      };
+
+      const renderStage2 = () => {
+        const order = [
+          { id: 1, label: '✈️ Путешествия' },
+          { id: 2, label: '🤣 Смешные моменты' },
+          { id: 3, label: '❤️ Мы вдвоём' },
+          { id: 4, label: '🎬 Финал года' }
+        ];
+        const shuffled = [...order].sort(() => Math.random() - 0.5);
+        let nextIdx = 0;
+
+        modalBody.innerHTML = `
+          <p style="font-weight:700;margin-bottom:8px;">Плёнка перемотана! Склей 4 главы нашего <b>Rewind</b> по порядку:</p>
+          <div class="rw-box">
+            <div style="font-size:12px;color:#c7d2fe;margin-bottom:6px;">
+              Порядок монтажа: <b>1) Путешествия → 2) Смешные моменты → 3) Мы вдвоём → 4) Финал года</b>
+            </div>
+            <div class="rw-timeline" id="rwTimeline">
+              ${order.map((_, i) => `<div class="rw-slot" id="rwSlot${i}">${i + 1}. ___</div>`).join('')}
+            </div>
+            <div class="rw-chapters" id="rwChaps"></div>
+            <div id="rwPlayWrap" style="display:none;margin-top:8px;">
+              <button class="rpg-btn green" id="rwPlayBtn" style="font-size:16px;padding:10px 26px;">▶ PLAY REWIND</button>
+            </div>
+          </div>
+        `;
+        const chapsEl = document.getElementById('rwChaps');
+        const playWrap = document.getElementById('rwPlayWrap');
+        const playBtn = document.getElementById('rwPlayBtn');
+
+        shuffled.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'rw-chap';
+          btn.textContent = ch.label;
+          btn.onclick = () => {
+            if (btn.classList.contains('picked')) return;
+            if (ch.id === order[nextIdx].id) {
+              btn.classList.add('picked');
+              btn.textContent = `${nextIdx + 1}. ${ch.label} ✅`;
+              const slot = document.getElementById(`rwSlot${nextIdx}`);
+              if (slot) {
+                slot.classList.add('filled');
+                slot.textContent = ch.label;
+              }
+              playTone(520 + nextIdx * 95, 0.08, 'triangle', 0.06);
+              nextIdx++;
+              if (nextIdx >= order.length) {
+                playWrap.style.display = 'block';
+                playTone(1046.5, 0.16, 'triangle', 0.07);
+              }
+            } else {
+              btn.classList.add('wrong');
+              playTone(210, 0.12, 'sawtooth', 0.04);
+              setTimeout(() => btn.classList.remove('wrong'), 320);
+            }
+          };
+          chapsEl.appendChild(btn);
+        });
+
+        playBtn.onclick = () => {
+          playTone(784, 0.10, 'triangle', 0.07);
+          setTimeout(() => playTone(1046.5, 0.18, 'triangle', 0.07), 90);
+          onWin();
+        };
+      };
+
+      renderStage1();
     }
 
     function gameWarmSnowdrift(onWin) {
@@ -4985,6 +5299,7 @@ const SCENE_LAYOUT = {
         this.load.image('sheet_fire', 'assets/campfire.jpg');
         this.load.image('sheet_gifts', 'assets/gifts.jpg');
         this.load.image('gift_ozon', 'assets/ozon_cert.png');
+        this.load.image('gift_rewind', 'assets/rewind_tape.png');
         this.load.image('sheet_pond_gifts', 'assets/pond_gifts.jpg');
         this.load.image('sheet_fish', 'assets/fish.jpg');
         this.load.image('sheet_friends1', 'assets/friends_1.jpg');
@@ -5105,6 +5420,9 @@ const SCENE_LAYOUT = {
         }
         if (this.textures.exists('gift_ozon') && this.textures.get('gift_ozon').key !== '__MISSING') {
           giftDataUrls[19] = 'assets/ozon_cert.png';
+        }
+        if (this.textures.exists('gift_rewind') && this.textures.get('gift_rewind').key !== '__MISSING') {
+          giftDataUrls[26] = 'assets/rewind_tape.png';
         }
 
         const savePort = (key, name) => {
@@ -6512,10 +6830,11 @@ const SCENE_LAYOUT = {
           if (isOpen) {
             const gInfo = GIFTS[node.day];
             const useOzon = node.day === 19;
-            const gTexKey = useOzon ? 'gift_ozon' : `gift_${gInfo.row}_${gInfo.col}`;
+            const useRewind = node.day === 26;
+            const gTexKey = useOzon ? 'gift_ozon' : (useRewind ? 'gift_rewind' : `gift_${gInfo.row}_${gInfo.col}`);
             if (this.textures.exists(gTexKey) && this.textures.get(gTexKey).key !== '__MISSING') {
               const gH = this.textures.get(gTexKey).getSourceImage().height;
-              const itemScale = useOzon ? (this.H * 0.072) / gH : (this.H * 0.048) / gH;
+              const itemScale = (useOzon || useRewind) ? (this.H * 0.068) / gH : (this.H * 0.048) / gH;
               const itemSprite = this.add.sprite(px + 24, py - 18, gTexKey)
                 .setScale(itemScale)
                 .setDepth(py - 2)
