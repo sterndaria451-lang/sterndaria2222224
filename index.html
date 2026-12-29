@@ -3001,12 +3001,14 @@
       updateHudProgress();
     }
 
-    function checkAndUnlockBadges() {
+    function checkAndUnlockBadges(silent = false) {
       const tryUnlock = (id, cond) => {
         if (!cond || playerMeta.badges.includes(id)) return;
         playerMeta.badges.push(id);
         const a = ACHIEVEMENTS.find(x => x.id === id);
-        playSfx('badge_unlock');
+        if (!silent) {
+          try { playSfx('badge_unlock'); } catch (_) {}
+        }
         if (a) showToast(`🏆 Достижение: ${a.title} (+${a.xp} XP)`);
       };
       const effectiveUnlockedCount = streamerMode
@@ -3051,10 +3053,18 @@
       const drawer = document.getElementById('devDrawer');
       if (!isDev && drawer) drawer.classList.remove('open');
 
-      unlockedDays = new Set(JSON.parse(localStorage.getItem(getStorageKeyForProfile()) || '[]'));
+      const safeJson = (key, fallback) => {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      };
+      unlockedDays = new Set(safeJson(getStorageKeyForProfile(), []));
       streamerMode = localStorage.getItem(getStreamerFlagKey()) === '1';
-      streamerBackupDays = new Set(JSON.parse(localStorage.getItem(getStreamerBackupKey()) || '[]'));
-      const savedMeta = JSON.parse(localStorage.getItem(getMetaKeyForProfile()) || 'null');
+      streamerBackupDays = new Set(safeJson(getStreamerBackupKey(), []));
+      const savedMeta = safeJson(getMetaKeyForProfile(), null);
       playerMeta = savedMeta ? {
         eventsCompleted: savedMeta.eventsCompleted || [],
         foundEggs: savedMeta.foundEggs || [],
@@ -3068,7 +3078,7 @@
       } : { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false, auroraDefeated: false, catDefeated: false, snowmanDefeated: false };
 
       if (typeof syncStreamerButtonUi === 'function') syncStreamerButtonUi();
-      checkAndUnlockBadges();
+      checkAndUnlockBadges(true);
       updateHudProgress();
 
       if (window.activeValleyScene) {
@@ -3541,18 +3551,20 @@ const SCENE_LAYOUT = {
     }
 
     function playSfx(name) {
-      if (!soundOn) return;
-      const src = SFX_FILES[name];
-      if (!src || sfxMissing.has(name)) {
-        playSfxFallback(name);
-        return;
-      }
-      const a = new Audio(src);
-      a.volume = 0.65;
-      a.play().catch(() => {
-        sfxMissing.add(name);
-        playSfxFallback(name);
-      });
+      try {
+        if (!soundOn) return;
+        const src = SFX_FILES[name];
+        if (!src || sfxMissing.has(name)) {
+          playSfxFallback(name);
+          return;
+        }
+        const a = new Audio(src);
+        a.volume = 0.65;
+        a.play().catch(() => {
+          sfxMissing.add(name);
+          playSfxFallback(name);
+        });
+      } catch (_) {}
     }
 
     let ufoBgAudio = null;
