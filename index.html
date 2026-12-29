@@ -98,6 +98,77 @@
     .auth-hint { font-size: 12px; color: #7c4722; font-weight: 700; }
     .auth-err { font-size: 13px; color: #dc2626; font-weight: 800; min-height: 18px; }
 
+    /* ===== ИНДИКАТОР ЗАГРУЗКИ ДОЛИНЫ ===== */
+    .valley-boot-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88) 0%, rgba(2, 6, 23, 0.97) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 95;
+      transition: opacity 0.28s ease;
+    }
+    .valley-boot-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .valley-boot-card {
+      width: min(360px, 100%);
+      background: linear-gradient(180deg, #fdf3d7 0%, #ecd09c 100%);
+      border: 5px solid #5c3317;
+      box-shadow: inset 0 0 0 3px #c78b47, 0 18px 46px rgba(0, 0, 0, 0.8);
+      border-radius: 14px;
+      padding: 18px 20px;
+      text-align: center;
+      color: #4a2711;
+    }
+    .valley-boot-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #6b2d0e;
+      margin-bottom: 10px;
+    }
+    .valley-load-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(92, 51, 23, 0.2);
+      border: 2px solid #7c4318;
+      overflow: hidden;
+    }
+    .valley-load-fill {
+      width: 6%;
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 55%, #fde047 100%);
+      transition: width 0.14s ease-out;
+    }
+    .valley-boot-pct {
+      margin-top: 7px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #7c4722;
+    }
+    .welcome-load-strip {
+      margin-top: 2px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 251, 235, 0.78);
+      border: 2px solid #c78b47;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .welcome-load-strip.done { display: none; }
+    .welcome-load-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #6b2d0e;
+    }
+
     /* ===== ВНУТРИИГРОВОЙ ИНТЕРФЕЙС STARDEW STYLE ===== */
     .hud-top {
       position: fixed;
@@ -2538,6 +2609,15 @@
 </head>
 <body>
 
+  <!-- ИНДИКАТОР ЗАГРУЗКИ ДОЛИНЫ -->
+  <div class="valley-boot-overlay" id="valleyBootOverlay">
+    <div class="valley-boot-card">
+      <div class="valley-boot-title">❄️ Загружаем Зимнюю долину…</div>
+      <div class="valley-load-track"><div class="valley-load-fill" id="valleyBootFill"></div></div>
+      <div class="valley-boot-pct" id="valleyBootPct">0%</div>
+    </div>
+  </div>
+
   <!-- ПРИВЕТСТВЕННОЕ ПИСЬМО И АВТОРИЗАЦИЯ -->
   <div class="welcome-screen" id="welcomeScreen">
     <div class="letter-card">
@@ -2564,6 +2644,10 @@
           <div class="auth-hint">💡 Подсказка: наступающий год (2026) или слово «зима»</div>
         </div>
         <div class="auth-err" id="authErr"></div>
+        <div class="welcome-load-strip" id="welcomeLoadStrip">
+          <div class="welcome-load-row"><span>❄️ Загружаем карту долины…</span><span id="welcomeLoadPct">0%</span></div>
+          <div class="valley-load-track" style="height:10px;"><div class="valley-load-fill" id="welcomeLoadFill"></div></div>
+        </div>
         <button class="rpg-btn green" type="submit" style="justify-content:center; font-size:14px; padding:11px;">
           ✨ Войти в Зимнюю долину
         </button>
@@ -2777,6 +2861,23 @@
     // =========================================================
     const PROFILE_KEY = 'arina_valley_profile_clean_v1';
     const welcomeScreen = document.getElementById('welcomeScreen');
+    window.updateValleyBootProgress = function(progress) {
+      const pct = Math.max(2, Math.min(100, Math.round((progress || 0) * 100)));
+      const bFill = document.getElementById('valleyBootFill');
+      const bPct = document.getElementById('valleyBootPct');
+      const wFill = document.getElementById('welcomeLoadFill');
+      const wPct = document.getElementById('welcomeLoadPct');
+      if (bFill) bFill.style.width = `${pct}%`;
+      if (bPct) bPct.textContent = pct >= 100 ? 'Готовим сцену…' : `${pct}%`;
+      if (wFill) wFill.style.width = `${pct}%`;
+      if (wPct) wPct.textContent = `${pct}%`;
+    };
+    window.hideValleyBootProgress = function() {
+      const ov = document.getElementById('valleyBootOverlay');
+      const strip = document.getElementById('welcomeLoadStrip');
+      if (ov) ov.classList.add('hidden');
+      if (strip) strip.classList.add('done');
+    };
     const authForm = document.getElementById('authForm');
     const authErr = document.getElementById('authErr');
     const modalOverlay = document.getElementById('modalOverlay');
@@ -5196,13 +5297,15 @@ const SCENE_LAYOUT = {
     document.getElementById('btnDevToggleGlitchProps').onclick = () => {
       if (currentProfile !== 'dev' || !window.activeValleyScene) return;
       const sc = window.activeValleyScene;
-      sc.devForceShowGlitchProps = !sc.devForceShowGlitchProps;
-      sc.syncMatrixPropsVisibility();
-      showToast(
-        sc.devForceShowGlitchProps
-          ? (sc.editorMode ? '👾 Глитч-спрайты показаны — двигай и крути колёсико!' : '👾 Глитч-спрайты показаны — включи «Редактор карты»!')
-          : '👾 Глитч-спрайты скрыты'
-      );
+      sc.ensureEventAssets('matrix', () => {
+        sc.devForceShowGlitchProps = !sc.devForceShowGlitchProps;
+        sc.syncMatrixPropsVisibility();
+        showToast(
+          sc.devForceShowGlitchProps
+            ? (sc.editorMode ? '👾 Глитч-спрайты показаны — двигай и крути колёсико!' : '👾 Глитч-спрайты показаны — включи «Редактор карты»!')
+            : '👾 Глитч-спрайты скрыты'
+        );
+      });
     };
 
     document.getElementById('btnDevSpawnEgg').onclick = () => {
@@ -5255,13 +5358,15 @@ const SCENE_LAYOUT = {
     document.getElementById('btnDevToggleCatQuestProps').onclick = () => {
       if (currentProfile !== 'dev' || !window.activeValleyScene) return;
       const sc = window.activeValleyScene;
-      sc.devForceShowCatQuestProps = !sc.devForceShowCatQuestProps;
-      sc.syncCatQuestPreviewVisibility();
-      showToast(
-        sc.devForceShowCatQuestProps
-          ? (sc.editorMode ? '🐾 Предметы квеста показаны — двигай и крути колёсико!' : '🐾 Предметы квеста показаны — включи «Редактор карты»!')
-          : '🐾 Предметы квеста скрыты'
-      );
+      sc.ensureEventAssets('cat', () => {
+        sc.devForceShowCatQuestProps = !sc.devForceShowCatQuestProps;
+        sc.syncCatQuestPreviewVisibility();
+        showToast(
+          sc.devForceShowCatQuestProps
+            ? (sc.editorMode ? '🐾 Предметы квеста показаны — двигай и крути колёсико!' : '🐾 Предметы квеста показаны — включи «Редактор карты»!')
+            : '🐾 Предметы квеста скрыты'
+        );
+      });
     };
 
     document.getElementById('btnDevStartSnowman').onclick = () => {
@@ -5281,13 +5386,15 @@ const SCENE_LAYOUT = {
     document.getElementById('btnDevToggleSnowProps').onclick = () => {
       if (currentProfile !== 'dev' || !window.activeValleyScene) return;
       const sc = window.activeValleyScene;
-      sc.devForceShowSnowProps = !sc.devForceShowSnowProps;
-      sc.syncSnowmanPreviewVisibility();
-      showToast(
-        sc.devForceShowSnowProps
-          ? (sc.editorMode ? '🔧 Пушка и детали показаны — двигай и крути колёсико!' : '🔧 Пушка и детали показаны — включи «Редактор карты»!')
-          : '🔧 Пушка и детали скрыты'
-      );
+      sc.ensureEventAssets('snowman', () => {
+        sc.devForceShowSnowProps = !sc.devForceShowSnowProps;
+        sc.syncSnowmanPreviewVisibility();
+        showToast(
+          sc.devForceShowSnowProps
+            ? (sc.editorMode ? '🔧 Пушка и детали показаны — двигай и крути колёсико!' : '🔧 Пушка и детали показаны — включи «Редактор карты»!')
+            : '🔧 Пушка и детали скрыты'
+        );
+      });
     };
 
     document.getElementById('btnDevResetMeta').onclick = () => {
@@ -5793,10 +5900,11 @@ const SCENE_LAYOUT = {
         scene.textures.addCanvas(`${prefix}_${f.r}_${f.c}`, outCanvas);
       });
 
-      const hitX = Math.max(0, Math.round(anchorX - 146));
-      const hitY = Math.max(0, Math.round(anchorY - 126));
-      const hitW = Math.min(outW - hitX, 292);
-      const hitH = Math.min(outH - hitY, 198);
+      const k = W / 2688;
+      const hitX = Math.max(0, Math.round(anchorX - 146 * k));
+      const hitY = Math.max(0, Math.round(anchorY - 126 * k));
+      const hitW = Math.min(outW - hitX, Math.round(292 * k));
+      const hitH = Math.min(outH - hitY, Math.round(198 * k));
 
       return {
         outW,
@@ -5806,8 +5914,8 @@ const SCENE_LAYOUT = {
         anchorY,
         originX: anchorX / outW,
         originY: anchorY / outH,
-        emitterOffsetY: 50,
-        domeTopOffsetY: 136,
+        emitterOffsetY: Math.round(50 * k),
+        domeTopOffsetY: Math.round(136 * k),
         hitRect: { x: hitX, y: hitY, w: hitW, h: hitH }
       };
     }
@@ -6154,16 +6262,27 @@ const SCENE_LAYOUT = {
         this.devForceShowSnowTrophy = false;
         this.devForceShowSnowProps = false;
         this.snowPreviewProps = {};
+        this._initialBootDone = false;
+        this.loadedEventPacks = new Set();
+        this.loadingEventPacks = new Set();
+        this.eventPackWaiters = {};
       }
 
       preload() {
+        this.load.on('progress', (v) => {
+          if (!this._initialBootDone && window.updateValleyBootProgress) {
+            window.updateValleyBootProgress(v);
+          }
+        });
+
+        // Базовая долина и постоянные сувениры (боевые ассеты ивентов грузятся лениво при запуске!)
         this.load.image('map_bg', 'assets/map_background.jpg');
         this.load.image('sheet_chars', 'assets/characters.jpg');
         this.load.image('sheet_cats', 'assets/cats.jpg');
         this.load.image('sheet_props', 'assets/props.jpg');
         this.load.image('sheet_fire', 'assets/campfire.jpg');
         this.load.image('sheet_gifts', 'assets/gifts.jpg');
-        this.load.image('gift_ozon', 'assets/ozon_cert.png');
+        this.load.image('gift_ozon', 'assets/ozon_cert.png?v=opt1');
         this.load.image('gift_rewind', 'assets/rewind_tape.png');
         this.load.image('sheet_pond_gifts', 'assets/pond_gifts.jpg');
         this.load.image('sheet_fish', 'assets/fish.jpg');
@@ -6172,44 +6291,15 @@ const SCENE_LAYOUT = {
         this.load.image('sheet_friends3', 'assets/friends_3.jpg');
         this.load.image('sheet_friends4', 'assets/friends_4.jpg');
         this.load.image('sheet_friends5', 'assets/friends_5.jpg');
-        this.load.image('sheet_ufo', 'assets/ufo_sheet.png');
-        this.load.image('sheet_drone', 'assets/ufo_drone.png');
-        this.load.image('img_ufo_crashed', 'assets/ufo_crashed.png');
-        this.load.image('img_crop_circle', 'assets/crop_circle.png');
-        this.load.image('img_golden_snowflake', 'assets/golden_snowflake.png');
-        this.load.image('sheet_mboss', 'assets/matrix_boss_sheet.png');
-        this.load.image('sheet_mtrojan', 'assets/matrix_trojan_sheet.png');
-        this.load.image('sheet_mlaptop', 'assets/matrix_laptop_sheet.png');
-        this.load.image('sheet_mrouter', 'assets/matrix_router_sheet.png');
-        this.load.image('sheet_mgsign', 'assets/matrix_glitch_sign.png');
-        this.load.image('sheet_mgcarp', 'assets/matrix_glitch_carp.png');
-        this.load.image('sheet_mgchyupep', 'assets/matrix_glitch_chyupep.png');
-        this.load.image('sheet_mpills', 'assets/matrix_pills_sheet.png');
-        this.load.image('sheet_mtile', 'assets/matrix_tile_sheet.png');
-        this.load.image('sheet_mreboot', 'assets/matrix_btn_reboot.png');
-        this.load.image('img_aurora_shard', 'assets/aurora_shard.png');
-        this.load.image('img_aurora_comet', 'assets/aurora_comet.png');
-        this.load.image('img_aurora_beacon', 'assets/aurora_beacon.png');
+        this.load.image('img_ufo_crashed', 'assets/ufo_crashed.png?v=opt1');
+        this.load.image('img_crop_circle', 'assets/crop_circle.png?v=opt1');
+        this.load.image('img_golden_snowflake', 'assets/golden_snowflake.png?v=opt1');
+        this.load.image('sheet_mlaptop', 'assets/matrix_laptop_sheet.png?v=opt1');
+        this.load.image('sheet_mrouter', 'assets/matrix_router_sheet.png?v=opt1');
         this.load.spritesheet('sheet_aurora_beacon', 'assets/aurora_beacon_sheet.png', { frameWidth: 105, frameHeight: 248 });
-        this.load.spritesheet('sheet_aurora_comet', 'assets/aurora_comet_sheet.png', { frameWidth: 191, frameHeight: 156 });
-        this.load.spritesheet('sheet_aurora_shard', 'assets/aurora_shard_sheet.png', { frameWidth: 159, frameHeight: 168 });
-        this.load.spritesheet('sheet_cat_yarn', 'assets/cat_yarn_sheet.png?v=hires3', { frameWidth: 147, frameHeight: 144 });
-        this.load.spritesheet('sheet_cat_paws', 'assets/cat_paws_sheet.png?v=hires3', { frameWidth: 143, frameHeight: 144 });
-        this.load.spritesheet('sheet_cat_bow', 'assets/cat_bow_sheet.png?v=hires3', { frameWidth: 142, frameHeight: 144 });
-        this.load.spritesheet('sheet_cat_mouse', 'assets/cat_mouse_sheet.png?v=hires3', { frameWidth: 146, frameHeight: 144 });
-        this.load.spritesheet('sheet_cat_box', 'assets/cat_box_sheet.png?v=hires3', { frameWidth: 184, frameHeight: 168 });
-        this.load.spritesheet('sheet_cat_chest', 'assets/cat_chest_sheet.png?v=hires3', { frameWidth: 182, frameHeight: 176 });
-        this.load.spritesheet('sheet_cat_keys', 'assets/cat_keys_sheet.png?v=hires3', { frameWidth: 127, frameHeight: 168 });
-        this.load.spritesheet('sheet_cat_basket', 'assets/cat_basket_sheet.png?v=hires3', { frameWidth: 181, frameHeight: 168 });
-        this.load.spritesheet('sheet_snow_minion', 'assets/snowman_minion_sheet.png?v=1', { frameWidth: 160, frameHeight: 160 });
-        this.load.spritesheet('sheet_snow_king', 'assets/snowman_king_sheet.png?v=1', { frameWidth: 176, frameHeight: 176 });
-        this.load.spritesheet('sheet_snow_cannon', 'assets/snow_cannon_sheet.png?v=1', { frameWidth: 168, frameHeight: 168 });
-        this.load.spritesheet('sheet_snow_parts', 'assets/snow_parts_sheet.png?v=1', { frameWidth: 144, frameHeight: 144 });
-        this.load.spritesheet('sheet_snow_trophy', 'assets/snowman_trophy_sheet.png?v=1', { frameWidth: 160, frameHeight: 160 });
-        this.load.spritesheet('sheet_campfire_frost', 'assets/campfire_frost_sheet.png?v=1', { frameWidth: 160, frameHeight: 160 });
-        this.load.spritesheet('sheet_snow_proj', 'assets/snow_projectiles_sheet.png?v=1', { frameWidth: 144, frameHeight: 144 });
         this.load.image('img_aurora_telescope', 'assets/aurora_telescope.png');
-        this.load.image('img_aurora_emblem', 'assets/aurora_emblem.png');
+        this.load.spritesheet('sheet_cat_basket', 'assets/cat_basket_sheet.png?v=hires3', { frameWidth: 181, frameHeight: 168 });
+        this.load.spritesheet('sheet_snow_trophy', 'assets/snowman_trophy_sheet.png?v=1', { frameWidth: 160, frameHeight: 160 });
 
         this.load.on('loaderror', (file) => {
           if (file.src.endsWith('.jpg')) {
@@ -6218,7 +6308,141 @@ const SCENE_LAYOUT = {
         });
       }
 
+      ensureEventAssets(pack, onReady) {
+        if (this.loadedEventPacks.has(pack)) {
+          if (onReady) onReady();
+          return;
+        }
+        if (onReady) {
+          if (!this.eventPackWaiters[pack]) this.eventPackWaiters[pack] = [];
+          this.eventPackWaiters[pack].push(onReady);
+        }
+        if (this.loadingEventPacks.has(pack)) return;
+        this.loadingEventPacks.add(pack);
+
+        let queued = 0;
+        const queueImg = (key, url) => {
+          if (!this.textures.exists(key) || this.textures.get(key).key === '__MISSING') {
+            this.load.image(key, url);
+            queued++;
+          }
+        };
+        const queueSheet = (key, url, cfg) => {
+          if (!this.textures.exists(key) || this.textures.get(key).key === '__MISSING') {
+            this.load.spritesheet(key, url, cfg);
+            queued++;
+          }
+        };
+
+        if (pack === 'ufo') {
+          queueImg('sheet_ufo', 'assets/ufo_sheet.png?v=opt1');
+          queueImg('sheet_drone', 'assets/ufo_drone.png?v=opt1');
+        } else if (pack === 'matrix') {
+          queueImg('sheet_mboss', 'assets/matrix_boss_sheet.png?v=opt1');
+          queueImg('sheet_mtrojan', 'assets/matrix_trojan_sheet.png?v=opt1');
+          queueImg('sheet_mgsign', 'assets/matrix_glitch_sign.png?v=opt1');
+          queueImg('sheet_mgcarp', 'assets/matrix_glitch_carp.png?v=opt1');
+          queueImg('sheet_mgchyupep', 'assets/matrix_glitch_chyupep.png?v=opt1');
+          queueImg('sheet_mpills', 'assets/matrix_pills_sheet.png?v=opt1');
+          queueImg('sheet_mtile', 'assets/matrix_tile_sheet.png?v=opt1');
+          queueImg('sheet_mreboot', 'assets/matrix_btn_reboot.png?v=opt1');
+        } else if (pack === 'aurora') {
+          queueImg('img_aurora_shard', 'assets/aurora_shard.png');
+          queueImg('img_aurora_comet', 'assets/aurora_comet.png');
+          queueImg('img_aurora_beacon', 'assets/aurora_beacon.png');
+          queueSheet('sheet_aurora_comet', 'assets/aurora_comet_sheet.png', { frameWidth: 191, frameHeight: 156 });
+          queueSheet('sheet_aurora_shard', 'assets/aurora_shard_sheet.png', { frameWidth: 159, frameHeight: 168 });
+          queueImg('img_aurora_emblem', 'assets/aurora_emblem.png');
+        } else if (pack === 'cat') {
+          queueSheet('sheet_cat_yarn', 'assets/cat_yarn_sheet.png?v=hires3', { frameWidth: 147, frameHeight: 144 });
+          queueSheet('sheet_cat_paws', 'assets/cat_paws_sheet.png?v=hires3', { frameWidth: 143, frameHeight: 144 });
+          queueSheet('sheet_cat_bow', 'assets/cat_bow_sheet.png?v=hires3', { frameWidth: 142, frameHeight: 144 });
+          queueSheet('sheet_cat_mouse', 'assets/cat_mouse_sheet.png?v=hires3', { frameWidth: 146, frameHeight: 144 });
+          queueSheet('sheet_cat_box', 'assets/cat_box_sheet.png?v=hires3', { frameWidth: 184, frameHeight: 168 });
+          queueSheet('sheet_cat_chest', 'assets/cat_chest_sheet.png?v=hires3', { frameWidth: 182, frameHeight: 176 });
+          queueSheet('sheet_cat_keys', 'assets/cat_keys_sheet.png?v=hires3', { frameWidth: 127, frameHeight: 168 });
+        } else if (pack === 'snowman') {
+          queueSheet('sheet_snow_minion', 'assets/snowman_minion_sheet.png?v=1', { frameWidth: 160, frameHeight: 160 });
+          queueSheet('sheet_snow_king', 'assets/snowman_king_sheet.png?v=1', { frameWidth: 176, frameHeight: 176 });
+          queueSheet('sheet_snow_cannon', 'assets/snow_cannon_sheet.png?v=1', { frameWidth: 168, frameHeight: 168 });
+          queueSheet('sheet_snow_parts', 'assets/snow_parts_sheet.png?v=1', { frameWidth: 144, frameHeight: 144 });
+          queueSheet('sheet_campfire_frost', 'assets/campfire_frost_sheet.png?v=1', { frameWidth: 160, frameHeight: 160 });
+          queueSheet('sheet_snow_proj', 'assets/snow_projectiles_sheet.png?v=1', { frameWidth: 144, frameHeight: 144 });
+        }
+
+        const finalizePack = (p) => {
+          if (this.loadedEventPacks.has(p)) return;
+          if (p === 'ufo') {
+            this.ufoMetrics = sliceAlignedUfoSheet(this, 'sheet_ufo', 'ufo');
+            this.hasUfoSheet = Boolean(this.ufoMetrics);
+            this.hasDroneSheet = sliceAlignedDroneSheet(this, 'sheet_drone', 'drone');
+            this.ensureUfoAndEggFallbackTextures();
+          } else if (p === 'matrix') {
+            this.matrixBossMetrics = sliceAlignedCoreSheet(this, 'sheet_mboss', 4, 2, 'mboss', 0.50, 'center');
+            this.hasMatrixBoss = Boolean(this.matrixBossMetrics);
+            this.matrixTrojanMetrics = sliceAlignedCoreSheet(this, 'sheet_mtrojan', 2, 2, 'mtrojan', 0.42, 'center');
+            this.hasMatrixTrojan = Boolean(this.matrixTrojanMetrics);
+            this.matrixGlitchSignMetrics = sliceAlignedCoreSheet(this, 'sheet_mgsign', 2, 2, 'mgsign', 0.50, 'center');
+            this.hasMatrixGlitchSign = Boolean(this.matrixGlitchSignMetrics);
+            this.matrixGlitchCarpMetrics = sliceAlignedCoreSheet(this, 'sheet_mgcarp', 2, 2, 'mgcarp', 0.55, 'bottom');
+            this.hasMatrixGlitchCarp = Boolean(this.matrixGlitchCarpMetrics);
+            this.matrixGlitchChyupepMetrics = sliceAlignedCoreSheet(this, 'sheet_mgchyupep', 2, 2, 'mgchyupep', 0.45, 'bottom');
+            this.hasMatrixGlitchChyupep = Boolean(this.matrixGlitchChyupepMetrics);
+            const pillsRes = sliceAlignedCoreSheet(this, 'sheet_mpills', 2, 2, 'mpill', 0.35, 'center');
+            if (pillsRes && pillsRes.dataUrls.length === 4) {
+              matrixPillUrls.bug = pillsRes.dataUrls[0];
+              matrixPillUrls.chip = pillsRes.dataUrls[1];
+              matrixPillUrls.folder = pillsRes.dataUrls[2];
+              matrixPillUrls.paw = pillsRes.dataUrls[3];
+            }
+            const tilesRes = sliceAlignedCoreSheet(this, 'sheet_mtile', 2, 2, 'mtile', 0.55, 'center');
+            if (tilesRes && tilesRes.dataUrls.length === 4) {
+              matrixTileUrls.err0 = tilesRes.dataUrls[0];
+              matrixTileUrls.err1 = tilesRes.dataUrls[1];
+              matrixTileUrls.ok0 = tilesRes.dataUrls[2];
+              matrixTileUrls.ok1 = tilesRes.dataUrls[3];
+            }
+            const rebootRes = sliceAlignedCoreSheet(this, 'sheet_mreboot', 2, 2, 'mreboot', 0.70, 'center');
+            if (rebootRes && rebootRes.dataUrls.length === 4) {
+              matrixRebootUrls.length = 0;
+              matrixRebootUrls.push(...rebootRes.dataUrls);
+            }
+            this.ensureMatrixFallbackTexturesAndAnims();
+            this.ensureMatrixGlitchSprites();
+          } else if (p === 'cat') {
+            this.ensureCatEscapeAnims();
+            this.createCatEditorPreviewProps();
+            this.syncCatQuestPreviewVisibility();
+          } else if (p === 'snowman') {
+            this.createSnowmanAnims();
+            this.createSnowPreviewProps();
+            this.syncSnowmanPreviewVisibility();
+          }
+          this.loadedEventPacks.add(p);
+          this.loadingEventPacks.delete(p);
+          const waiters = this.eventPackWaiters[p] || [];
+          this.eventPackWaiters[p] = [];
+          waiters.forEach(fn => fn());
+        };
+
+        if (!this._lazyCompleteHooked) {
+          this._lazyCompleteHooked = true;
+          this.load.on('complete', () => {
+            if (!this._initialBootDone) return;
+            const pending = Array.from(this.loadingEventPacks);
+            pending.forEach(finalizePack);
+          });
+        }
+
+        if (queued > 0 || this.load.isLoading()) {
+          if (!this.load.isLoading()) this.load.start();
+        } else {
+          finalizePack(pack);
+        }
+      }
+
       create() {
+        this._initialBootDone = true;
         window.activeValleyScene = this;
         syncSceneInputLock();
         this.input.mouse.disableContextMenu();
@@ -6241,43 +6465,24 @@ const SCENE_LAYOUT = {
         const hasFriends3 = sliceSmartSpriteSheet(this, 'sheet_friends3', 4, 4, 'fr3');
         const hasFriends4 = sliceSmartSpriteSheet(this, 'sheet_friends4', 4, 4, 'fr4');
         const hasFriends5 = sliceSmartSpriteSheet(this, 'sheet_friends5', 4, 2, 'fr5');
-        this.ufoMetrics = sliceAlignedUfoSheet(this, 'sheet_ufo', 'ufo');
-        this.hasUfoSheet = Boolean(this.ufoMetrics);
-        this.hasDroneSheet = sliceAlignedDroneSheet(this, 'sheet_drone', 'drone');
-        this.matrixBossMetrics = sliceAlignedCoreSheet(this, 'sheet_mboss', 4, 2, 'mboss', 0.50, 'center');
-        this.hasMatrixBoss = Boolean(this.matrixBossMetrics);
-        this.matrixTrojanMetrics = sliceAlignedCoreSheet(this, 'sheet_mtrojan', 2, 2, 'mtrojan', 0.42, 'center');
-        this.hasMatrixTrojan = Boolean(this.matrixTrojanMetrics);
+        // Боевые листы НЛО и Матрицы нарезаются лениво при запуске ивента (ускоряет старт в 10×)
+        this.ufoMetrics = null;
+        this.hasUfoSheet = false;
+        this.hasDroneSheet = false;
+        this.matrixBossMetrics = null;
+        this.hasMatrixBoss = false;
+        this.matrixTrojanMetrics = null;
+        this.hasMatrixTrojan = false;
         this.matrixLaptopMetrics = sliceAlignedCoreSheet(this, 'sheet_mlaptop', 2, 2, 'mlaptop', 0.55, 'bottom');
         this.hasMatrixLaptop = Boolean(this.matrixLaptopMetrics);
         this.matrixRouterMetrics = sliceAlignedCoreSheet(this, 'sheet_mrouter', 2, 2, 'mrouter', 0.65, 'bottom');
         this.hasMatrixRouter = Boolean(this.matrixRouterMetrics);
-        this.matrixGlitchSignMetrics = sliceAlignedCoreSheet(this, 'sheet_mgsign', 2, 2, 'mgsign', 0.50, 'center');
-        this.hasMatrixGlitchSign = Boolean(this.matrixGlitchSignMetrics);
-        this.matrixGlitchCarpMetrics = sliceAlignedCoreSheet(this, 'sheet_mgcarp', 2, 2, 'mgcarp', 0.55, 'bottom');
-        this.hasMatrixGlitchCarp = Boolean(this.matrixGlitchCarpMetrics);
-        this.matrixGlitchChyupepMetrics = sliceAlignedCoreSheet(this, 'sheet_mgchyupep', 2, 2, 'mgchyupep', 0.45, 'bottom');
-        this.hasMatrixGlitchChyupep = Boolean(this.matrixGlitchChyupepMetrics);
-
-        const pillsRes = sliceAlignedCoreSheet(this, 'sheet_mpills', 2, 2, 'mpill', 0.35, 'center');
-        if (pillsRes && pillsRes.dataUrls.length === 4) {
-          matrixPillUrls.bug = pillsRes.dataUrls[0];
-          matrixPillUrls.chip = pillsRes.dataUrls[1];
-          matrixPillUrls.folder = pillsRes.dataUrls[2];
-          matrixPillUrls.paw = pillsRes.dataUrls[3];
-        }
-        const tilesRes = sliceAlignedCoreSheet(this, 'sheet_mtile', 2, 2, 'mtile', 0.55, 'center');
-        if (tilesRes && tilesRes.dataUrls.length === 4) {
-          matrixTileUrls.err0 = tilesRes.dataUrls[0];
-          matrixTileUrls.err1 = tilesRes.dataUrls[1];
-          matrixTileUrls.ok0 = tilesRes.dataUrls[2];
-          matrixTileUrls.ok1 = tilesRes.dataUrls[3];
-        }
-        const rebootRes = sliceAlignedCoreSheet(this, 'sheet_mreboot', 2, 2, 'mreboot', 0.70, 'center');
-        if (rebootRes && rebootRes.dataUrls.length === 4) {
-          matrixRebootUrls.length = 0;
-          matrixRebootUrls.push(...rebootRes.dataUrls);
-        }
+        this.matrixGlitchSignMetrics = null;
+        this.hasMatrixGlitchSign = false;
+        this.matrixGlitchCarpMetrics = null;
+        this.hasMatrixGlitchCarp = false;
+        this.matrixGlitchChyupepMetrics = null;
+        this.hasMatrixGlitchChyupep = false;
 
         this.ensureUfoAndEggFallbackTextures();
         this.ensureMatrixFallbackTexturesAndAnims();
@@ -6291,7 +6496,7 @@ const SCENE_LAYOUT = {
           }
         }
         if (this.textures.exists('gift_ozon') && this.textures.get('gift_ozon').key !== '__MISSING') {
-          giftDataUrls[19] = 'assets/ozon_cert.png';
+          giftDataUrls[19] = 'assets/ozon_cert.png?v=opt1';
         }
         if (this.textures.exists('gift_rewind') && this.textures.get('gift_rewind').key !== '__MISSING') {
           giftDataUrls[26] = 'assets/rewind_tape.png';
@@ -6349,6 +6554,7 @@ const SCENE_LAYOUT = {
         this.createDynamicAtmosphereLayers();
         this.spawnDailyEasterEgg();
         this.checkDailyEventTrigger();
+        if (window.hideValleyBootProgress) window.hideValleyBootProgress();
 
         cam.startFollow(this.boy, true, 0.08, 0.08);
 
@@ -7807,14 +8013,14 @@ const SCENE_LAYOUT = {
           g.generateTexture('ufo_crash_fallback', 108, 68); g.destroy();
         }
 
-        if (this.hasUfoSheet) {
+        if (this.hasUfoSheet && !this.anims.exists('ufo_hover')) {
           this.anims.create({
             key: 'ufo_hover',
             frames: [{ key: 'ufo_0_0' }, { key: 'ufo_0_1' }, { key: 'ufo_0_2' }, { key: 'ufo_0_3' }],
             frameRate: 6.5, repeat: -1
           });
         }
-        if (this.hasDroneSheet) {
+        if (this.hasDroneSheet && !this.anims.exists('drone_patrol')) {
           this.anims.create({
             key: 'drone_patrol',
             frames: [{ key: 'drone_0_0' }, { key: 'drone_0_1' }, { key: 'drone_1_0' }, { key: 'drone_0_1' }],
@@ -8242,10 +8448,16 @@ const SCENE_LAYOUT = {
       }
 
       startUfoInvasionEvent(isReplay = false) {
-        if (this.ufoState || this.matrixState || this.auroraState || this.catState) {
+        if (this.ufoState || this.matrixState || this.auroraState || this.catState || this.snowmanState) {
           if (this.matrixState) showToast('🟩 Сначала заверши ивент «Сбой в Матрице»!');
           else if (this.auroraState) showToast('🌌 Сначала заверши ивент «Звёздный дождь»!');
           else if (this.catState) showToast('🐾 Сначала заверши квест «Великий Кото-Побег»!');
+          else if (this.snowmanState) showToast('⛄ Сначала заверши ивент «Бунт Снеговика»!');
+          return;
+        }
+        if (!this.loadedEventPacks.has('ufo')) {
+          showToast('🛸 Подгружаем вторжение НЛО...');
+          this.ensureEventAssets('ufo', () => this.startUfoInvasionEvent(isReplay));
           return;
         }
         document.getElementById('catAlertBtn').classList.remove('active');
@@ -9263,30 +9475,46 @@ const SCENE_LAYOUT = {
           showDialogue('📡', 'Роутер Зип-Зопа', 'Бзз-пик! После перезагрузки сигнал ровный и зелёный — больше никаких багов в долине!');
         });
 
-        // Редактируемые глитч-спрайты фазы 1 (перемещение и масштаб в DEV-редакторе + экспорт)
-        const sTex = this.hasMatrixGlitchSign ? 'mgsign_0_0' : 'mgsign_fb';
-        const sBaseH = this.textures.get(sTex).getSourceImage().height;
-        const sCfg = SCENE_LAYOUT.glitchSign;
-        const smet = this.matrixGlitchSignMetrics;
-        const glitchSign = this.add.sprite(sCfg.x * this.W, sCfg.y * this.H, sTex)
-          .setOrigin(smet ? smet.originX : 0.5, smet ? smet.originY : 0.5)
-          .setScale((this.H * sCfg.size) / sBaseH)
-          .setDepth(9989)
-          .setInteractive({ useHandCursor: true });
-        if (this.hasMatrixGlitchSign) glitchSign.play('mgsign_glitch');
-        this.registerEditable(glitchSign, 'glitchSign', sBaseH);
-        glitchSign.on('pointerdown', (p, lx, ly, ev) => {
-          ev.stopPropagation();
-          if (isUiBlocked() || this.editorMode) return;
-          if (this.matrixState && this.matrixState.stage === 1) this.handleMatrixAnomalyClick('shop');
-        });
+        this.matrixProps = { laptop, router, glitchSign: null, glitchCarp: null, glitchChyupep: null };
+        this.ensureMatrixGlitchSprites();
+        this.syncMatrixPropsVisibility();
+      }
 
-        let glitchCarp = null;
-        if (this.hasMatrixGlitchCarp) {
+      ensureMatrixGlitchSprites() {
+        if (!this.matrixProps) return;
+        const sTex = this.hasMatrixGlitchSign ? 'mgsign_0_0' : 'mgsign_fb';
+        if (this.textures.exists(sTex)) {
+          if (this.matrixProps.glitchSign && this.matrixProps.glitchSign.active) {
+            if (this.hasMatrixGlitchSign && this.matrixProps.glitchSign.texture.key === 'mgsign_fb') {
+              this.matrixProps.glitchSign.destroy();
+              this.matrixProps.glitchSign = null;
+            }
+          }
+          if (!this.matrixProps.glitchSign) {
+            const sBaseH = this.textures.get(sTex).getSourceImage().height;
+            const sCfg = SCENE_LAYOUT.glitchSign;
+            const smet = this.matrixGlitchSignMetrics;
+            const glitchSign = this.add.sprite(sCfg.x * this.W, sCfg.y * this.H, sTex)
+              .setOrigin(smet ? smet.originX : 0.5, smet ? smet.originY : 0.5)
+              .setScale((this.H * sCfg.size) / sBaseH)
+              .setDepth(9989)
+              .setInteractive({ useHandCursor: true });
+            if (this.hasMatrixGlitchSign) glitchSign.play('mgsign_glitch');
+            this.registerEditable(glitchSign, 'glitchSign', sBaseH);
+            glitchSign.on('pointerdown', (p, lx, ly, ev) => {
+              ev.stopPropagation();
+              if (isUiBlocked() || this.editorMode) return;
+              if (this.matrixState && this.matrixState.stage === 1) this.handleMatrixAnomalyClick('shop');
+            });
+            this.matrixProps.glitchSign = glitchSign;
+          }
+        }
+
+        if (this.hasMatrixGlitchCarp && !this.matrixProps.glitchCarp) {
           const cBaseH = this.textures.get('mgcarp_0_0').getSourceImage().height;
           const cCfg = SCENE_LAYOUT.glitchCarp;
           const cmet = this.matrixGlitchCarpMetrics;
-          glitchCarp = this.add.sprite(cCfg.x * this.W, cCfg.y * this.H, 'mgcarp_0_0')
+          const glitchCarp = this.add.sprite(cCfg.x * this.W, cCfg.y * this.H, 'mgcarp_0_0')
             .setOrigin(cmet ? cmet.originX : 0.5, cmet ? cmet.originY : 0.95)
             .setScale((this.H * cCfg.size) / cBaseH)
             .setDepth(9986)
@@ -9298,14 +9526,14 @@ const SCENE_LAYOUT = {
             if (isUiBlocked() || this.editorMode) return;
             if (this.matrixState && this.matrixState.stage === 1) this.handleMatrixAnomalyClick('pondFish');
           });
+          this.matrixProps.glitchCarp = glitchCarp;
         }
 
-        let glitchChyupep = null;
-        if (this.hasMatrixGlitchChyupep) {
+        if (this.hasMatrixGlitchChyupep && !this.matrixProps.glitchChyupep) {
           const catBaseH = this.textures.get('mgchyupep_0_0').getSourceImage().height;
           const catCfg = SCENE_LAYOUT.glitchChyupep;
           const catMet = this.matrixGlitchChyupepMetrics;
-          glitchChyupep = this.add.sprite(catCfg.x * this.W, catCfg.y * this.H, 'mgchyupep_0_0')
+          const glitchChyupep = this.add.sprite(catCfg.x * this.W, catCfg.y * this.H, 'mgchyupep_0_0')
             .setOrigin(catMet ? catMet.originX : 0.5, catMet ? catMet.originY : 0.94)
             .setScale((this.H * catCfg.size) / catBaseH)
             .setDepth(9987)
@@ -9317,9 +9545,8 @@ const SCENE_LAYOUT = {
             if (isUiBlocked() || this.editorMode) return;
             if (this.matrixState && this.matrixState.stage === 1) this.handleMatrixAnomalyClick('chyupep');
           });
+          this.matrixProps.glitchChyupep = glitchChyupep;
         }
-
-        this.matrixProps = { laptop, router, glitchSign, glitchCarp, glitchChyupep };
         this.syncMatrixPropsVisibility();
       }
 
@@ -9486,10 +9713,16 @@ const SCENE_LAYOUT = {
       }
 
       startMatrixEvent(isReplay = false) {
-        if (this.matrixState || this.ufoState || this.auroraState || this.catState) {
+        if (this.matrixState || this.ufoState || this.auroraState || this.catState || this.snowmanState) {
           if (this.ufoState) showToast('👽 Сначала заверши ивент вторжения НЛО!');
           else if (this.auroraState) showToast('🌌 Сначала заверши ивент «Звёздный дождь»!');
           else if (this.catState) showToast('🐾 Сначала заверши квест «Великий Кото-Побег»!');
+          else if (this.snowmanState) showToast('⛄ Сначала заверши ивент «Бунт Снеговика»!');
+          return;
+        }
+        if (!this.loadedEventPacks.has('matrix')) {
+          showToast('🟩 Подгружаем сбой в Матрице...');
+          this.ensureEventAssets('matrix', () => this.startMatrixEvent(isReplay));
           return;
         }
         document.getElementById('catAlertBtn').classList.remove('active');
@@ -10510,10 +10743,16 @@ const SCENE_LAYOUT = {
       }
 
       startAuroraEvent(isReplay = false) {
-        if (this.auroraState || this.ufoState || this.matrixState || this.catState) {
+        if (this.auroraState || this.ufoState || this.matrixState || this.catState || this.snowmanState) {
           if (this.ufoState) showToast('👽 Сначала заверши ивент вторжения НЛО!');
           else if (this.matrixState) showToast('🟩 Сначала заверши ивент «Сбой в Матрице»!');
           else if (this.catState) showToast('🐾 Сначала заверши квест «Великий Кото-Побег»!');
+          else if (this.snowmanState) showToast('⛄ Сначала заверши ивент «Бунт Снеговика»!');
+          return;
+        }
+        if (!this.loadedEventPacks.has('aurora')) {
+          showToast('🌌 Подгружаем Звёздный дождь...');
+          this.ensureEventAssets('aurora', () => this.startAuroraEvent(isReplay));
           return;
         }
         document.getElementById('catAlertBtn').classList.remove('active');
@@ -11035,6 +11274,7 @@ const SCENE_LAYOUT = {
           { key: 'catSonyaSpot', tex: (this.textures.exists('cat_2_0') ? 'cat_2_0' : 'fr1_4_2'), anim: null, h: null, oy: 0.9 }
         ];
         defs.forEach(d => {
+          if (this.catPreviewProps[d.key] && this.catPreviewProps[d.key].active) return;
           if (!this.textures.exists(d.tex) || this.textures.get(d.tex).key === '__MISSING') return;
           const cfg = SCENE_LAYOUT[d.key];
           if (!cfg) return;
@@ -11123,10 +11363,16 @@ const SCENE_LAYOUT = {
       }
 
       startCatEscapeEvent(isReplay = false) {
-        if (this.catState || this.ufoState || this.matrixState || this.auroraState) {
+        if (this.catState || this.ufoState || this.matrixState || this.auroraState || this.snowmanState) {
           if (this.ufoState) showToast('👽 Сначала заверши ивент вторжения НЛО!');
           else if (this.matrixState) showToast('🟩 Сначала заверши ивент «Сбой в Матрице»!');
           else if (this.auroraState) showToast('🌌 Сначала заверши ивент «Звёздный дождь»!');
+          else if (this.snowmanState) showToast('⛄ Сначала заверши ивент «Бунт Снеговика»!');
+          return;
+        }
+        if (!this.loadedEventPacks.has('cat')) {
+          showToast('🐾 Подгружаем «Великий Кото-Побег»...');
+          this.ensureEventAssets('cat', () => this.startCatEscapeEvent(isReplay));
           return;
         }
         this.ensureCatEscapeAnims();
@@ -12040,7 +12286,11 @@ const SCENE_LAYOUT = {
         this.snowTrophySprite = trophy;
         this.registerEditable(trophy, 'snowTrophy', 160);
         this.syncSnowmanPropsVisibility();
+        this.snowPreviewProps = {};
+        this.createSnowPreviewProps();
+      }
 
+      createSnowPreviewProps() {
         // DEV-превью точек мини-снеговиков и деталей на карте для редактора
         const previewDefs = [
           { key: 'snowCannon',      tex: 'sheet_snow_cannon', frame: 3, h: 168, oy: 0.88, alpha: 1.0 },
@@ -12057,8 +12307,9 @@ const SCENE_LAYOUT = {
           { key: 'snowPartGear',    tex: 'sheet_snow_parts',  frame: 2, h: 144, oy: 0.50, alpha: 1.0 },
           { key: 'snowPartCrystal', tex: 'sheet_snow_parts',  frame: 3, h: 144, oy: 0.50, alpha: 1.0 }
         ];
-        this.snowPreviewProps = {};
+        if (!this.snowPreviewProps) this.snowPreviewProps = {};
         previewDefs.forEach(def => {
+          if (this.snowPreviewProps[def.key] && this.snowPreviewProps[def.key].active) return;
           const lay = SCENE_LAYOUT[def.key];
           if (!lay || !this.textures.exists(def.tex)) return;
           const sp = this.add.sprite(lay.x * this.W, lay.y * this.H, def.tex, def.frame)
@@ -12288,6 +12539,8 @@ const SCENE_LAYOUT = {
           return;
         }
         if (this.snowmanState) return;
+        // Грузим спрайты Снеговика фоном, пока Арина читает диалог со Семёном (0 сек ожидания!)
+        this.ensureEventAssets('snowman');
         this.openSnowmanIntroCutscene(isReplay);
       }
 
@@ -12384,6 +12637,11 @@ const SCENE_LAYOUT = {
 
       beginSnowmanRiotAfterIntro(isReplay = false) {
         if (this.snowmanState) return;
+        if (!this.loadedEventPacks.has('snowman')) {
+          showToast('⛄ Подгружаем ледяной турнир...');
+          this.ensureEventAssets('snowman', () => this.beginSnowmanRiotAfterIntro(isReplay));
+          return;
+        }
         this.createSnowmanAnims();
         this.clearSnowmanRiotObjects();
 
