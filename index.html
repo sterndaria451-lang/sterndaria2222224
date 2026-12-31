@@ -6481,9 +6481,13 @@ const SCENE_LAYOUT = {
           queueSheet('sheet_campfire_frost', 'assets/campfire_frost_sheet.png?v=1', { frameWidth: 160, frameHeight: 160 });
           queueSheet('sheet_snow_proj', 'assets/snow_projectiles_sheet.png?v=1', { frameWidth: 144, frameHeight: 144 });
         } else if (pack === 'finale') {
-          queueSheet('sheet_finale_boy', 'assets/finale_boy_dance.png?v=1', { frameWidth: 128, frameHeight: 144 });
-          queueSheet('sheet_finale_arina', 'assets/finale_arina_dance.png?v=1', { frameWidth: 128, frameHeight: 144 });
-          queueSheet('sheet_finale_cats', 'assets/finale_cats_dance.png?v=1', { frameWidth: 128, frameHeight: 144 });
+          queueSheet('storm_chars', 'assets/storm_chars.png?v=2', { frameWidth: 160, frameHeight: 176 });
+          queueSheet('storm_fr1',   'assets/storm_fr1.png?v=2',   { frameWidth: 160, frameHeight: 176 });
+          queueSheet('storm_fr2',   'assets/storm_fr2.png?v=2',   { frameWidth: 160, frameHeight: 176 });
+          queueSheet('storm_fr3',   'assets/storm_fr3.png?v=2',   { frameWidth: 160, frameHeight: 176 });
+          queueSheet('storm_fr4',   'assets/storm_fr4.png?v=2',   { frameWidth: 160, frameHeight: 176 });
+          queueSheet('storm_fr5',   'assets/storm_fr5.png?v=2',   { frameWidth: 160, frameHeight: 176 });
+          queueSheet('storm_cats',  'assets/storm_cats.png?v=2',  { frameWidth: 160, frameHeight: 176 });
         }
 
         const finalizePack = (p) => {
@@ -7413,35 +7417,12 @@ const SCENE_LAYOUT = {
       // ГРАНД-ФИНАЛ 31 ДЕКАБРЯ: ПОЦЕЛУЙ + САЛЮТ + ТАНЕЦ STORM II (2:53)
       // =========================================================
       createFinale31Anims() {
-        ['sheet_finale_boy', 'sheet_finale_arina', 'sheet_finale_cats'].forEach(k => {
+        // Оставляем родной чёткий пиксельный фильтр NEAREST на всех 7 листах STORM II (без мыла LINEAR!)
+        ['storm_chars', 'storm_fr1', 'storm_fr2', 'storm_fr3', 'storm_fr4', 'storm_fr5', 'storm_cats'].forEach(k => {
           if (this.textures.exists(k) && this.textures.get(k).key !== '__MISSING') {
-            this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
+            this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
           }
         });
-        const makeAnim = (key, sheet, frames, frameRate) => {
-          if (!this.textures.exists(sheet) || this.textures.get(sheet).key === '__MISSING') return;
-          if (this.anims.exists(key)) return;
-          this.anims.create({
-            key,
-            frames: this.anims.generateFrameNumbers(sheet, { frames }),
-            frameRate,
-            repeat: -1
-          });
-        };
-        // 12-кадровый танец Вадима и Арины — ровно в бит STORM II (~126 BPM, ~4.2 кадра/сек = 2 кадра на удар!)
-        makeAnim('boy_dance_full',   'sheet_finale_boy',   [0,1,2,3,4,5,6,7,8,9,10,11], 4.4);
-        makeAnim('boy_dance_groove', 'sheet_finale_boy',   [0,1,2,3,0,1,2,3,6,7,6,7],   4.0);
-        makeAnim('boy_dance_hands',  'sheet_finale_boy',   [4,5,6,7,6,7,5,4],           4.2);
-        makeAnim('boy_dance_spin',   'sheet_finale_boy',   [8,9,10,11,0,1,2,3],         4.2);
-
-        makeAnim('arina_dance_full',   'sheet_finale_arina', [0,1,2,3,4,5,6,7,8,9,10,11], 4.4);
-        makeAnim('arina_dance_groove', 'sheet_finale_arina', [0,1,2,3,0,1,2,3,6,7,6,7],   4.0);
-        makeAnim('arina_dance_hands',  'sheet_finale_arina', [4,5,6,7,6,7,5,4],           4.2);
-        makeAnim('arina_dance_spin',   'sheet_finale_arina', [8,9,10,11,0,1,2,3],         4.2);
-
-        // Танец Чюпепа и Сони на задних лапках в тот же темп (4 кадра = 2 бита)
-        makeAnim('chyupep_dance_loop', 'sheet_finale_cats', [0,1,2,3], 4.2);
-        makeAnim('sonya_dance_loop',   'sheet_finale_cats', [4,5,6,7], 4.2);
       }
 
       spawnFinaleFirework(x, y, sizeMult = 1.0, silent = false) {
@@ -7516,16 +7497,16 @@ const SCENE_LAYOUT = {
           return t;
         };
 
-        // Показываем нижнюю панель финала сразу с кнопкой «🎁 К подарку»
+        // Подготавливаем нижнюю панель финала (покажем её после поцелуя и диалога, чтобы не перекрывать текст!)
         const bar = document.getElementById('finaleDanceBar');
         const fillEl = document.getElementById('finaleDanceFill');
         const phaseEl = document.getElementById('finaleDancePhase');
         const clockEl = document.getElementById('finaleDanceClock');
         const skipBtn = document.getElementById('btnFinaleSkipToGift');
-        if (bar) bar.classList.add('active');
+        if (bar) bar.classList.remove('active');
         if (fillEl) fillEl.style.width = '0%';
-        if (phaseEl) phaseEl.textContent = '💋 Новогодний поцелуй у ёлки';
-        if (clockEl) clockEl.textContent = '0:00 / 2:53';
+        if (phaseEl) phaseEl.textContent = '✨ Все занимают 3 шеренги перед ёлкой…';
+        if (clockEl) clockEl.textContent = '0:09 / 2:53';
         if (skipBtn) {
           skipBtn.onclick = () => this.finishDay31Finale();
         }
@@ -7588,7 +7569,8 @@ const SCENE_LAYOUT = {
       }
 
       // =========================================================
-      // ТАНЕЦ ПОД GENER8ION & Yung Lean — STORM II (3 ШЕРЕНГИ ПЕРЕД ЁЛКОЙ)
+      // ТАНЕЦ ПОД GENER8ION & Yung Lean — STORM II (НАСТОЯЩИЕ НАРИСОВАННЫЕ КАДРЫ ДЛЯ ВСЕХ 23 ГЕРОЕВ!)
+      // Никакого растягивания/вращения кодом — только чёткие пиксельные кадры и плавные 60 FPS!
       // =========================================================
       triggerStorm2Dance(stageX, treeX, treeY, restoreZoom) {
         const st = this.finale31State;
@@ -7601,11 +7583,13 @@ const SCENE_LAYOUT = {
         cam.zoomTo(targetZoom, 1600, 'Sine.easeInOut');
 
         const phaseEl = document.getElementById('finaleDancePhase');
-        if (phaseEl) phaseEl.textContent = '✨ Вся долина выходит к ёлке…';
+        if (phaseEl) phaseEl.textContent = '✨ Все занимают 3 шеренги перед ёлкой…';
 
-        // 3 ровные шахматные шеренги СТРОГО ПЕРЕД ёлкой (treeY + смещение вниз)
+        // 3 ровные шахматные шеренги СТРОГО ПЕРЕД ёлкой (расположение остаётся прежним!)
         const dlgEl = document.getElementById('dialogueBox');
         if (dlgEl) dlgEl.classList.remove('open');
+        const barEl = document.getElementById('finaleDanceBar');
+        if (barEl) barEl.classList.add('active');
         const row3Y = Math.min(this.H * 0.792, treeY + this.H * 0.016); // Задний ряд — друзья (8)
         const row2Y = Math.min(this.H * 0.842, treeY + this.H * 0.064); // Средний ряд — семья и близкие (9)
         const row1Y = Math.min(this.H * 0.892, treeY + this.H * 0.115); // Передний ряд — вы, котики, Гриша, Семён (6)
@@ -7619,41 +7603,44 @@ const SCENE_LAYOUT = {
           const half = (valid.length - 1) / 2;
           return valid.map((s, idx) => {
             const slot = s.slot !== undefined ? s.slot : (idx - half);
+            const colNorm = half > 0 ? Math.max(-1, Math.min(1, slot / Math.max(half, 2.65))) : 0;
             return Object.assign({}, s, {
               rowIdx,
               colIdx: idx,
+              colNorm,
               tx: Math.max(this.W * 0.12, Math.min(this.W * 0.94, stageX + slot * stepX)),
               ty: rowY + (rowIdx > 0 && idx % 2 === 1 ? 5 : 0)
             });
           });
         };
 
+        // Каждый персонаж привязан к своему реальному листу STORM II (col 0: bow, col 1: headUp, col 2: leanR, col 3: hands)
         const row3Specs = [
-          { sp: this.npcRefs.nastya,        front: 'fr1_0_0', cheer: 'fr1_0_1', action: 'fr1_0_2', back: 'fr1_0_3' },
-          { sp: this.npcRefs.vlad,          front: 'fr1_1_0', cheer: 'fr1_1_1', action: 'fr1_1_2', back: 'fr1_1_3' },
-          { sp: this.npcRefs.danil,         front: 'fr1_3_0', cheer: 'fr1_3_1', action: 'fr1_3_2', back: 'fr1_3_3' },
-          { sp: this.npcRefs.varya,         front: 'fr4_0_0', cheer: 'fr4_0_1', action: 'fr4_0_2', back: 'fr4_0_3' },
-          { sp: this.npcRefs.podrugaDasha,  front: 'fr4_1_0', cheer: 'fr4_1_1', action: 'fr4_1_2', back: 'fr4_1_3' },
-          { sp: this.npcRefs.podrugaNastya, front: 'fr4_2_0', cheer: 'fr4_2_1', action: 'fr4_2_2', back: 'fr4_2_3' },
-          { sp: this.npcRefs.bratMaks,      front: 'fr4_3_0', cheer: 'fr4_3_1', action: 'fr4_3_2', back: 'fr4_3_3' },
-          { sp: this.npcRefs.olyaMaksa,     front: 'fr5_0_0', cheer: 'fr5_0_1', action: 'fr5_0_2', back: 'fr5_0_3' }
+          { sp: this.npcRefs.nastya,        front: 'fr1_0_0', sheet: 'storm_fr1', row: 0 },
+          { sp: this.npcRefs.vlad,          front: 'fr1_1_0', sheet: 'storm_fr1', row: 1 },
+          { sp: this.npcRefs.danil,         front: 'fr1_3_0', sheet: 'storm_fr1', row: 3 },
+          { sp: this.npcRefs.varya,         front: 'fr4_0_0', sheet: 'storm_fr4', row: 0 },
+          { sp: this.npcRefs.podrugaDasha,  front: 'fr4_1_0', sheet: 'storm_fr4', row: 1 },
+          { sp: this.npcRefs.podrugaNastya, front: 'fr4_2_0', sheet: 'storm_fr4', row: 2 },
+          { sp: this.npcRefs.bratMaks,      front: 'fr4_3_0', sheet: 'storm_fr4', row: 3 },
+          { sp: this.npcRefs.olyaMaksa,     front: 'fr5_0_0', sheet: 'storm_fr5', row: 0 }
         ];
 
         const row2Specs = [
-          { sp: this.npcRefs.mamaOlya,   front: 'fr2_0_0', cheer: 'fr2_0_1', action: 'fr2_0_2', back: 'fr2_0_3' },
-          { sp: this.npcRefs.papaDamir,  front: 'fr2_1_0', cheer: 'fr2_1_1', action: 'fr2_1_2', back: 'fr2_1_3' },
-          { sp: this.npcRefs.seva,       front: 'fr2_2_0', cheer: 'fr2_2_1', action: 'fr2_2_2', back: 'fr2_2_3' },
-          { sp: this.npcRefs.papaEduard, front: 'fr2_3_0', cheer: 'fr2_3_1', action: 'fr2_3_2', back: 'fr2_3_3' },
-          { sp: this.npcRefs.mamaLiliya, front: 'fr3_0_0', cheer: 'fr3_0_1', action: 'fr3_0_2', back: 'fr3_0_3' },
-          { sp: this.npcRefs.katya,      front: 'fr3_1_0', cheer: 'fr3_1_1', action: 'fr3_1_2', back: 'fr3_1_3' },
-          { sp: this.npcRefs.rahim,      front: 'fr3_2_0', cheer: 'fr3_2_1', action: 'fr3_2_2', back: 'fr3_2_3' },
-          { sp: this.npcRefs.malik,      front: 'fr3_3_0', cheer: 'fr3_3_1', action: 'fr3_3_2', back: 'fr3_3_3' },
-          { sp: this.npcRefs.evgeniya,   front: 'fr5_1_0', cheer: 'fr5_1_1', action: 'fr5_1_2', back: 'fr5_1_3' }
+          { sp: this.npcRefs.mamaOlya,   front: 'fr2_0_0', sheet: 'storm_fr2', row: 0 },
+          { sp: this.npcRefs.papaDamir,  front: 'fr2_1_0', sheet: 'storm_fr2', row: 1 },
+          { sp: this.npcRefs.seva,       front: 'fr2_2_0', sheet: 'storm_fr2', row: 2 },
+          { sp: this.npcRefs.papaEduard, front: 'fr2_3_0', sheet: 'storm_fr2', row: 3 },
+          { sp: this.npcRefs.mamaLiliya, front: 'fr3_0_0', sheet: 'storm_fr3', row: 0 },
+          { sp: this.npcRefs.katya,      front: 'fr3_1_0', sheet: 'storm_fr3', row: 1 },
+          { sp: this.npcRefs.rahim,      front: 'fr3_2_0', sheet: 'storm_fr3', row: 2 },
+          { sp: this.npcRefs.malik,      front: 'fr3_3_0', sheet: 'storm_fr3', row: 3 },
+          { sp: this.npcRefs.evgeniya,   front: 'fr5_1_0', sheet: 'storm_fr5', row: 1 }
         ];
 
         const row1CrowdSpecs = [
-          { sp: this.npcRefs.snowman, front: 'prop_1_1', cheer: 'prop_1_1', action: 'prop_1_1', back: 'prop_1_1', slot: -2.65 },
-          { sp: this.npcRefs.grisha,  front: 'fr1_2_0',  cheer: 'fr1_2_1',  action: 'fr1_2_2',  back: 'fr1_2_3',  slot:  2.65 }
+          { sp: this.npcRefs.snowman, front: 'prop_1_1', sheet: null,        row: 0, slot: -2.65 },
+          { sp: this.npcRefs.grisha,  front: 'fr1_2_0',  sheet: 'storm_fr1', row: 2, slot:  2.65 }
         ];
 
         const crowdDancers = [
@@ -7662,7 +7649,7 @@ const SCENE_LAYOUT = {
           ...makeRow(row1CrowdSpecs, row1Y, step1, 1)
         ];
 
-        // Также запоминаем Чюпепа и Соню (если сидели в корзинке — временно достаём их!)
+        // Временно скрываем обычных Чюпепа и Соню (если были в корзинке — всё равно выходят в 1-й ряд!)
         const catOriginals = [this.npcRefs.chyupep, this.npcRefs.sonya].filter(Boolean).map(sp => ({
           sp,
           origX: sp.x, origY: sp.y, origVisible: sp.visible, origDepth: sp.depth
@@ -7673,315 +7660,420 @@ const SCENE_LAYOUT = {
         });
         st.catOriginals = catOriginals;
 
+        // Скрываем оригиналы NPC (чтобы их фоновые idle-таймеры на карте вообще не вмешивались!)
+        // и создаём чистые отдельные спрайты-танцоры, которые плавно выходят с их мест в 3 шеренги!
+        const hiddenOriginals = [];
         crowdDancers.forEach(d => {
-          d.origX = d.sp.x;
-          d.origY = d.sp.y;
-          d.origSX = d.sp.scaleX;
-          d.origSY = d.sp.scaleY;
-          d.origDepth = d.sp.depth;
-          d.origVisible = d.sp.visible;
-          d.sp.setVisible(true);
-          if (d.sp.anims) d.sp.anims.stop();
-          this.tweens.killTweensOf(d.sp);
-          d.sp.setAngle(0).setFlipX(false).setDepth(d.ty + 20);
+          const origSp = d.sp;
+          d.origSp = origSp;
+          d.origVisible = origSp.visible;
+          d.origSX = origSp.scaleX;
+          d.origSY = origSp.scaleY;
+          d.origOX = origSp.originX;
+          d.origOY = origSp.originY;
+          d.origDisplayH = origSp.displayHeight;
+          d.stormScale = d.origDisplayH / 154;
+          d.ready = false;
+          d.lastPoseKey = '';
+
+          hiddenOriginals.push({ sp: origSp, origVisible: origSp.visible });
+          origSp.setVisible(false);
+
+          const danceTex = (d.front && this.textures.exists(d.front)) ? d.front : origSp.texture.key;
+          const danceSp = this.add.sprite(origSp.x, origSp.y, danceTex)
+            .setOrigin(d.origOX, d.origOY)
+            .setScale(d.origSX, d.origSY)
+            .setDepth(d.ty + 20);
+          d.sp = danceSp;
+          st.tempSprites.push(danceSp);
+
           this.tweens.add({
-            targets: d.sp,
+            targets: danceSp,
             x: d.tx,
             y: d.ty,
-            duration: 1400,
+            duration: 1450,
             ease: 'Sine.easeInOut',
-            onComplete: () => { if (d.sp.active) d.sp.setDepth(d.ty + 20); }
+            onComplete: () => {
+              d.ready = true;
+              if (danceSp.active) danceSp.setDepth(d.ty + 20);
+            }
           });
         });
+        st.hiddenOriginals = hiddenOriginals;
         st.dancers = crowdDancers;
 
-        // Создаём 4 звёздных танцора 1-го ряда с настоящими 12-кадровыми и 4-кадровыми спрайт-листами!
-        const hasBoyDance = this.textures.exists('sheet_finale_boy') && this.textures.get('sheet_finale_boy').key !== '__MISSING';
-        const hasArinaDance = this.textures.exists('sheet_finale_arina') && this.textures.get('sheet_finale_arina').key !== '__MISSING';
-        const hasCatsDance = this.textures.exists('sheet_finale_cats') && this.textures.get('sheet_finale_cats').key !== '__MISSING';
-
-        const coupleDisplayH = Math.max(this.H * 0.094, this.boy ? this.boy.displayHeight * 1.06 : 90);
-        const coupleScale = coupleDisplayH / 126;
-        const catDisplayH = Math.max(this.H * 0.068, (this.npcRefs.chyupep ? this.npcRefs.chyupep.displayHeight : 64) * 1.05);
-        const catScale = catDisplayH / 118;
+        // 1-й ряд центр: Вадим, Арина, Чюпеп и Соня (точные чёткие спрайты storm_chars и storm_cats!)
+        const coupleDisplayH = this.boy ? this.boy.displayHeight : (this.H * 0.088);
+        const catDisplayH = this.npcRefs.chyupep ? this.npcRefs.chyupep.displayHeight : (this.H * 0.068);
+        const catStillScale = this.npcRefs.chyupep ? this.npcRefs.chyupep.scaleY : (catDisplayH / 64);
 
         const boyX = stageX - step1 * 0.52;
         const arinaX = stageX + step1 * 0.52;
         const chyupepX = stageX - step1 * 1.56;
         const sonyaX = stageX + step1 * 1.56;
 
-        const boySp = this.add.sprite(boyX, row1Y, hasBoyDance ? 'sheet_finale_boy' : 'char_0_0', 0)
-          .setOrigin(0.5, 0.94)
-          .setScale(hasBoyDance ? coupleScale : this.charScale)
-          .setDepth(row1Y + 45);
-        const arinaSp = this.add.sprite(arinaX, row1Y, hasArinaDance ? 'sheet_finale_arina' : 'char_2_0', 0)
-          .setOrigin(0.5, 0.94)
-          .setScale(hasArinaDance ? coupleScale : this.charScale)
-          .setDepth(row1Y + 46);
-        const chyupepSp = this.add.sprite(chyupepX, row1Y + 4, hasCatsDance ? 'sheet_finale_cats' : 'cat_0_0', 0)
-          .setOrigin(0.5, 0.94)
-          .setScale(hasCatsDance ? catScale : (this.npcRefs.chyupep ? this.npcRefs.chyupep.scaleY : 1))
-          .setDepth(row1Y + 44);
-        const sonyaSp = this.add.sprite(sonyaX, row1Y + 4, hasCatsDance ? 'sheet_finale_cats' : 'cat_2_0', hasCatsDance ? 4 : 0)
-          .setOrigin(0.5, 0.94)
-          .setScale(hasCatsDance ? catScale : (this.npcRefs.sonya ? this.npcRefs.sonya.scaleY : 1))
-          .setDepth(row1Y + 44);
+        const boySp = this.add.sprite(boyX, row1Y, 'char_0_0')
+          .setOrigin(0.5, 0.94).setScale(this.charScale).setDepth(row1Y + 45);
+        const arinaSp = this.add.sprite(arinaX, row1Y, 'char_2_0')
+          .setOrigin(0.5, 0.94).setScale(this.charScale).setDepth(row1Y + 46);
+        const chyupepSp = this.add.sprite(chyupepX, row1Y + 4, 'cat_0_0')
+          .setOrigin(0.5, 0.94).setScale(catStillScale).setDepth(row1Y + 44);
+        const sonyaSp = this.add.sprite(sonyaX, row1Y + 4, 'cat_2_0')
+          .setOrigin(0.5, 0.94).setScale(catStillScale).setDepth(row1Y + 44);
 
-        // Плавное появление звёздной четвёрки
         [chyupepSp, sonyaSp].forEach(sp => {
           sp.setAlpha(0);
-          this.tweens.add({ targets: sp, alpha: 1, duration: 600 });
+          this.tweens.add({ targets: sp, alpha: 1, duration: 650 });
         });
         st.tempSprites.push(boySp, arinaSp, chyupepSp, sonyaSp);
 
-        // Подсветка сцены под вами и ёлкой
+        const allDancers = [
+          ...crowdDancers,
+          {
+            sp: boySp, front: 'char_0_0', sheet: 'storm_chars', row: 0,
+            rowIdx: 1, colNorm: -0.20, tx: boyX, ty: row1Y, ready: true, lastPoseKey: '',
+            origSX: this.charScale, origSY: this.charScale, origOX: 0.5, origOY: 0.94,
+            stormScale: coupleDisplayH / 154
+          },
+          {
+            sp: arinaSp, front: 'char_2_0', sheet: 'storm_chars', row: 1,
+            rowIdx: 1, colNorm: 0.20, tx: arinaX, ty: row1Y, ready: true, lastPoseKey: '',
+            origSX: this.charScale, origSY: this.charScale, origOX: 0.5, origOY: 0.94,
+            stormScale: coupleDisplayH / 154
+          },
+          {
+            sp: chyupepSp, front: 'cat_0_0', sheet: 'storm_cats', row: 0,
+            rowIdx: 1, colNorm: -0.58, tx: chyupepX, ty: row1Y + 4, ready: true, lastPoseKey: '',
+            origSX: catStillScale, origSY: catStillScale, origOX: 0.5, origOY: 0.94,
+            stormScale: (catDisplayH * 1.15) / 154
+          },
+          {
+            sp: sonyaSp, front: 'cat_2_0', sheet: 'storm_cats', row: 1,
+            rowIdx: 1, colNorm: 0.58, tx: sonyaX, ty: row1Y + 4, ready: true, lastPoseKey: '',
+            origSX: catStillScale, origSY: catStillScale, origOX: 0.5, origOY: 0.94,
+            stormScale: (catDisplayH * 1.15) / 154
+          }
+        ];
+
+        // Подсветка сцены
         const stageGlow = this.add.ellipse(stageX, row2Y + 12, this.W * 0.44, this.H * 0.19, 0xfbbf24, 0.14)
           .setBlendMode(Phaser.BlendModes.ADD)
           .setDepth(treeY - 50);
         st.tempSprites.push(stageGlow);
 
-        // Состояния синхронизации по секундам трека STORM II (2:53, ~126 BPM)
-        let curPhase = '';
-        let beatTick = 0;
-        let lastCrowdBeatIdx = -1;
-        let lastFireworkAt = 0;
-        let lastHeartsAt = 0;
-        let lastWaveAt = 0;
-        let auroraMode = 'off';
-
-        const setCoupleAnim = (mode, rateMult = 1.0) => {
-          if (hasBoyDance && this.anims.exists(`boy_dance_${mode}`)) {
-            if (!boySp.anims.isPlaying || boySp.anims.currentAnim.key !== `boy_dance_${mode}`) {
-              boySp.play(`boy_dance_${mode}`);
-            }
-            boySp.anims.timeScale = rateMult;
-          }
-          if (hasArinaDance && this.anims.exists(`arina_dance_${mode}`)) {
-            if (!arinaSp.anims.isPlaying || arinaSp.anims.currentAnim.key !== `arina_dance_${mode}`) {
-              arinaSp.play(`arina_dance_${mode}`);
-            }
-            arinaSp.anims.timeScale = rateMult;
-          }
+        // Сохраняем всё для плавного 60fps обновления прямо внутри ValleyScene.update() (0 лагов!)
+        st.choreo = {
+          allDancers,
+          stageGlow,
+          stageX,
+          treeX,
+          treeY,
+          row1Y,
+          curPhase: '',
+          lastUiClock: '',
+          lastFireworkAt: 0,
+          lastHeartsAt: 0,
+          auroraMode: 'off'
         };
+      }
 
-        const setCatsAnim = (playing, rateMult = 1.0) => {
-          if (!hasCatsDance) return;
-          if (playing) {
-            if (!chyupepSp.anims.isPlaying) chyupepSp.play('chyupep_dance_loop');
-            if (!sonyaSp.anims.isPlaying) sonyaSp.play('sonya_dance_loop');
-            chyupepSp.anims.timeScale = rateMult;
-            sonyaSp.anims.timeScale = rateMult;
-          } else {
-            chyupepSp.anims.stop(); chyupepSp.setFrame(0);
-            sonyaSp.anims.stop(); sonyaSp.setFrame(4);
-          }
-        };
+      // Плавный 60fps тик хореографии STORM II (вызывается из update(), переключает только реальные нарисованные кадры!)
+      updateFinale31Frame() {
+        const st = this.finale31State;
+        if (!st || !st.active || !st.choreo) return;
+        const c = st.choreo;
+        const t = getStorm2TimeSec();
+        const dur = getStorm2DurationSec();
 
-        // Волна подпрыгиваний по рядам (3 → 2 → 1)
-        const triggerRowWave = (jumpPx = 14) => {
-          [3, 2, 1].forEach((rNum, rIdx) => {
-            const t = this.time.delayedCall(rIdx * 170, () => {
-              if (!this.finale31State || !this.finale31State.active) return;
-              crowdDancers.filter(d => d.rowIdx === rNum).forEach(d => {
-                if (!d.sp.active) return;
-                this.tweens.add({
-                  targets: d.sp,
-                  y: d.ty - jumpPx,
-                  scaleY: d.origSY * 1.1,
-                  duration: 180,
-                  yoyo: true,
-                  ease: 'Sine.easeOut',
-                  onComplete: () => { if (d.sp.active) { d.sp.y = d.ty; d.sp.setScale(d.origSX, d.origSY); } }
-                });
-              });
-            });
-            st.timers.push(t);
-          });
-        };
+        if (t >= dur + 0.6) {
+          this.finishDay31Finale();
+          return;
+        }
 
-        const formatClock = (sec) => {
-          const s = Math.max(0, Math.floor(sec));
-          return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-        };
-
-        // Главный режиссёрский цикл (каждые 180мс сверяется с реальным временем STORM II)
-        const directorIv = setInterval(() => {
-          if (!this.finale31State || !this.finale31State.active) return;
-          const t = getStorm2TimeSec();
-          const dur = getStorm2DurationSec();
-          beatTick++;
-
-          // Обновляем нижнюю полоску трека
+        // Обновляем нижнюю полоску трека не чаще раза в ~0.2с (чтобы DOM не нагружал кадр)
+        const secInt = Math.floor(t);
+        const clockKey = `${secInt}`;
+        if (clockKey !== c.lastUiClock) {
+          c.lastUiClock = clockKey;
           const fillEl = document.getElementById('finaleDanceFill');
           const clockEl = document.getElementById('finaleDanceClock');
-          const pEl = document.getElementById('finaleDancePhase');
+          const fmt = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
           if (fillEl) fillEl.style.width = `${Math.min(100, (t / dur) * 100).toFixed(1)}%`;
-          if (clockEl) clockEl.textContent = `${formatClock(t)} / ${formatClock(dur)}`;
+          if (clockEl) clockEl.textContent = `${fmt(t)} / ${fmt(dur)}`;
+        }
 
-          // Если аудио по какой-то причине не сгенерило ended — завершаем по длительности
-          if (t >= dur + 0.6) {
-            this.finishDay31Finale();
-            return;
+        // Точная измеренная сетка assets/storm2.mp3:
+        // T0 = 15.50с, BEAT = 0.4375с (ровно 137.143 BPM, 1 такт = 1.75с, 4 такта = 7.00с, 8 тактов = 14.00с!)
+        const T0 = 15.50;
+        const BEAT = 0.4375;
+        const beatNum = (t - T0) / BEAT; // 0 = 15.50с, 32 = 29.50с, 96 = 57.50с, 128 = 71.50с, 192 = 99.50с, 224 = 113.50с, 256 = 127.50с, 320 = 155.50с
+
+        let nextPhase = 'gather';
+        if (t < 15.50)       nextPhase = 'gather';
+        else if (t < 29.50)  nextPhase = 'anthem1';
+        else if (t < 57.50)  nextPhase = 'verse1';
+        else if (t < 71.50)  nextPhase = 'buildup';
+        else if (t < 85.50)  nextPhase = 'drop1';
+        else if (t < 99.50)  nextPhase = 'anthem2';
+        else if (t < 106.50) nextPhase = 'freeze';
+        else if (t < 113.50) nextPhase = 'rise';
+        else if (t < 127.50) nextPhase = 'bridge';
+        else if (t < 141.50) nextPhase = 'drop2a';
+        else if (t < 155.50) nextPhase = 'drop2b';
+        else if (t < 162.50) nextPhase = 'statue';
+        else                 nextPhase = 'outro';
+
+        if (nextPhase !== c.curPhase) {
+          c.curPhase = nextPhase;
+          const pEl = document.getElementById('finaleDancePhase');
+          if (c.curPhase === 'gather') {
+            if (pEl) pEl.textContent = '✨ Смирно перед ёлкой — ждём первый аккорд…';
+          } else if (c.curPhase === 'anthem1') {
+            if (pEl) pEl.textContent = '🌊 Синхронный хор — STORM II!';
+            for (let k = 0; k < 4; k++) {
+              this.spawnFinaleFirework(c.treeX + Phaser.Math.Between(-280, 180), c.treeY - this.H * Phaser.Math.FloatBetween(0.25, 0.46), 1.25);
+            }
+          } else if (c.curPhase === 'verse1') {
+            if (pEl) pEl.textContent = '⚡ HEY! HEY! HEY-HEY-HEY! Синхрон всей долины!';
+          } else if (c.curPhase === 'buildup') {
+            if (pEl) pEl.textContent = '🌌 Гипнотический маятник • Разгон перед дропом';
+            if (window.auroraSky && c.auroraMode === 'off') {
+              c.auroraMode = 'ambient';
+              window.auroraSky.start('ambient');
+            }
+          } else if (c.curPhase === 'drop1') {
+            if (pEl) pEl.textContent = '🔥 МЕГА-ДРОП 1! Все 23 в синхронном отрыве!';
+            if (window.auroraSky) { c.auroraMode = 'full'; window.auroraSky.start('full', 14000, 'ambient'); }
+            for (let k = 0; k < 5; k++) {
+              this.spawnFinaleFirework(c.treeX + Phaser.Math.Between(-320, 210), c.treeY - this.H * Phaser.Math.FloatBetween(0.24, 0.48), 1.35);
+            }
+          } else if (c.curPhase === 'anthem2') {
+            if (pEl) pEl.textContent = '✨ I stand together through it all!';
+          } else if (c.curPhase === 'freeze') {
+            if (pEl) pEl.textContent = '🧊 СТОП-КАДР СМИРНО…';
+          } else if (c.curPhase === 'rise') {
+            if (pEl) pEl.textContent = '🙌 Шеренги поднимают руки к небу…';
+          } else if (c.curPhase === 'bridge') {
+            if (pEl) pEl.textContent = '🌊 Гигантский общий наклон всей долины!';
+            this.spawnHearts(c.stageX, c.row1Y - 68);
+          } else if (c.curPhase === 'drop2a') {
+            if (pEl) pEl.textContent = '🔥 ДВОЙНОЙ ДРОП! Поклоны шеренг по очереди!';
+            if (window.auroraSky) { c.auroraMode = 'full'; window.auroraSky.start('full', 28000, 'ambient'); }
+            for (let k = 0; k < 5; k++) {
+              this.spawnFinaleFirework(c.treeX + Phaser.Math.Between(-340, 220), c.treeY - this.H * Phaser.Math.FloatBetween(0.22, 0.50), 1.4);
+            }
+          } else if (c.curPhase === 'drop2b') {
+            if (pEl) pEl.textContent = '🎆 ГРАНД-ФИНАЛ! ПОЛНЫЙ ОТРЫВ И САЛЮТ!';
+            for (let k = 0; k < 6; k++) {
+              this.spawnFinaleFirework(c.treeX + Phaser.Math.Between(-340, 220), c.treeY - this.H * Phaser.Math.FloatBetween(0.22, 0.50), 1.48);
+            }
+          } else if (c.curPhase === 'statue') {
+            if (pEl) pEl.textContent = '🏛️ Финальная застывшая поза!';
+            this.spawnHearts(c.stageX, c.row1Y - 70);
+          } else if (c.curPhase === 'outro') {
+            if (pEl) pEl.textContent = '🎄 С Новым 2027 годом, Арина! ❤️';
+            this.spawnHearts(c.stageX, c.row1Y - 70);
+          }
+        }
+
+        // Точные НАРИСОВАННЫЕ позы строго в бит 137.14 BPM (BEAT = 0.4375с, T0 = 15.50с)
+        const getPose = (d) => {
+          if (beatNum < 0) return 'still';
+          const b = Math.floor(beatNum); // целый номер удара от 15.50с!
+
+          // 15.50–29.50с (beats 0..31) — «Oh-oh, oh-oh!»: глубокий поклон (2 удара) → голова к небу (2 удара) → наклон вправо/влево!
+          if (b < 32) {
+            const pat = [
+              'bow', 'bow', 'headUp', 'headUp',
+              'leanR', 'leanR', 'leanL', 'leanL',
+              'bow', 'bow', 'headUp', 'headUp',
+              'hands', 'hands', 'headUp', 'still'
+            ];
+            return pat[b % 16];
           }
 
-          // Определяем текущую музыкальную секцию трека STORM II
-          let nextPhase = 'gather';
-          if (t < 15.0)       nextPhase = 'gather';
-          else if (t < 29.2)  nextPhase = 'anthem1';
-          else if (t < 57.0)  nextPhase = 'verse1';
-          else if (t < 70.8)  nextPhase = 'buildup';
-          else if (t < 85.0)  nextPhase = 'drop1';
-          else if (t < 112.0) nextPhase = 'anthem2';
-          else if (t < 126.8) nextPhase = 'bridge';
-          else if (t < 155.0) nextPhase = 'drop2';
-          else                nextPhase = 'outro';
+          // 29.50–57.50с (beats 32..95) — 4 фразы по ровно 16 ударов (7.00с):
+          //   удары 0..7 = строчка вокала («We stay united...», «Lay all your love...», «I'll never fall...», «Go take the darkness...»)
+          //   удары 8..15 = ТОЧНЫЕ ВЫКРИКИ «HEY! (8) — HEY! (10) — HEY (12) HEY (13) HEY (14)!»
+          if (b < 96) {
+            const phrase = Math.floor((b - 32) / 16); // 0, 1, 2, 3
+            const pb = (b - 32) % 16; // 0..15 внутри фразы
 
-          if (nextPhase !== curPhase) {
-            curPhase = nextPhase;
-            if (curPhase === 'gather') {
-              if (pEl) pEl.textContent = '✨ Все встают в 3 шеренги перед ёлкой…';
-              setCoupleAnim('groove', 0.85);
-              setCatsAnim(false);
-            } else if (curPhase === 'anthem1') {
-              if (pEl) pEl.textContent = '💃 Танцует вся долина! — Припев';
-              setCoupleAnim('full', 1.0);
-              setCatsAnim(true, 1.0);
-              for (let k = 0; k < 4; k++) {
-                this.spawnFinaleFirework(treeX + Phaser.Math.Between(-280, 180), treeY - this.H * Phaser.Math.FloatBetween(0.25, 0.46), 1.25);
-              }
-              triggerRowWave(16);
-            } else if (curPhase === 'verse1') {
-              if (pEl) pEl.textContent = '🎶 Синхронный грув • We stay united through the storm';
-              setCoupleAnim('groove', 0.96);
-              setCatsAnim(true, 0.95);
-            } else if (curPhase === 'buildup') {
-              if (pEl) pEl.textContent = '🌌 Разгон перед дропом • Северное сияние';
-              setCoupleAnim('spin', 0.98);
-              setCatsAnim(true, 0.98);
-              if (window.auroraSky && auroraMode === 'off') {
-                auroraMode = 'ambient';
-                window.auroraSky.start('ambient');
-              }
-            } else if (curPhase === 'drop1') {
-              if (pEl) pEl.textContent = '🔥 МЕГА-ДРОП! Вся семья и друзья в отрыве!';
-              setCoupleAnim('full', 1.12);
-              setCatsAnim(true, 1.12);
-              if (window.auroraSky) { auroraMode = 'full'; window.auroraSky.start('full', 14000, 'ambient'); }
-              triggerRowWave(20);
-              for (let k = 0; k < 5; k++) {
-                this.spawnFinaleFirework(treeX + Phaser.Math.Between(-320, 210), treeY - this.H * Phaser.Math.FloatBetween(0.24, 0.48), 1.35);
-              }
-            } else if (curPhase === 'anthem2') {
-              if (pEl) pEl.textContent = '✨ I stand together through it all!';
-              setCoupleAnim('hands', 1.0);
-              setCatsAnim(true, 1.0);
-            } else if (curPhase === 'bridge') {
-              if (pEl) pEl.textContent = '❤️ Самый тёплый момент • Новогодняя магия';
-              setCoupleAnim('groove', 0.86);
-              setCatsAnim(true, 0.86);
-              this.spawnHearts(stageX, row1Y - 65);
-            } else if (curPhase === 'drop2') {
-              if (pEl) pEl.textContent = '🎆 ГРАНД-ФИНАЛ! ДВОЙНОЙ ДРОП И САЛЮТ!';
-              setCoupleAnim('full', 1.16);
-              setCatsAnim(true, 1.16);
-              if (window.auroraSky) { auroraMode = 'full'; window.auroraSky.start('full', 28000, 'ambient'); }
-              triggerRowWave(22);
-              for (let k = 0; k < 6; k++) {
-                this.spawnFinaleFirework(treeX + Phaser.Math.Between(-340, 220), treeY - this.H * Phaser.Math.FloatBetween(0.22, 0.50), 1.45);
-              }
-            } else if (curPhase === 'outro') {
-              if (pEl) pEl.textContent = '🎄 С Новым 2027 годом, Арина! ❤️';
-              setCoupleAnim('hands', 0.88);
-              setCatsAnim(true, 0.88);
-              this.spawnHearts(stageX, row1Y - 68);
+            // Удары 8..15 — ВО ВСЕХ 4 ФРАЗАХ: чётко руки вверх НА КАЖДЫЙ «HEY!»!
+            if (pb >= 8) {
+              // Последняя фраза, удар 15 (57.06с) — резкий общий поклон перед тихим бриджем!
+              if (phrase === 3 && pb === 15) return 'bow';
+              if (pb === 8)  return 'hands';   // HEY! #1 (33.00 / 40.00 / 47.00 / 54.00)
+              if (pb === 9)  return 'still';   // пауза между HEY
+              if (pb === 10) return 'hands';   // HEY! #2 (33.88 / 40.88 / 47.88 / 54.88)
+              if (pb === 11) return 'bow';     // замах вниз перед тройным HEY-HEY-HEY!
+              if (pb === 12) return 'hands';   // HEY! #3
+              if (pb === 13) return 'headUp';  // HEY! #4
+              if (pb === 14) return 'hands';   // HEY! #5
+              return 'still';                  // удар 15 — сброс
             }
+
+            // Удары 0..7 — строчка вокала (разная красивая связка в каждой из 4 фраз!)
+            if (phrase === 0) {
+              // Фраза 1: домино-поклоны целыми шеренгами (1-я -> 2-я -> 3-я)
+              const rb = pb - (d.rowIdx - 1);
+              if (rb < 0) return 'still';
+              return (rb % 4 < 2) ? 'bow' : 'headUp';
+            }
+            if (phrase === 1) {
+              // Фраза 2: широкие наклоны влево → поклон → вправо → голова к небу (по 2 удара)
+              const pat = ['leanL', 'leanL', 'bow', 'bow', 'leanR', 'leanR', 'headUp', 'headUp'];
+              return pat[pb];
+            }
+            if (phrase === 2) {
+              // Фраза 3 («I'll never fall I'm standing tall»): гордо вверх / руки вверх!
+              const pat = ['headUp', 'headUp', 'hands', 'hands', 'headUp', 'headUp', 'hands', 'still'];
+              return pat[pb];
+            }
+            // Фраза 4 («Go take the darkness...»): резкие синхронные наклоны влево ↔ вправо каждый удар!
+            return (pb % 2 === 0) ? 'leanL' : 'leanR';
           }
 
-          // Динамическая смена связок у пары внутри длинных секций
-          if (curPhase === 'verse1' && beatTick % 24 === 0) {
-            setCoupleAnim((Math.floor(t / 6) % 2 === 0) ? 'groove' : 'hands', 0.96);
-          } else if (curPhase === 'anthem2' && beatTick % 20 === 0) {
-            setCoupleAnim((Math.floor(t / 5) % 2 === 0) ? 'full' : 'spin', 1.0);
+          // 57.50–71.50с (beats 96..127) — «For I know it may hurt...»: ГИПНОТИЧЕСКИЙ МАЯТНИК в бит!
+          if (b < 128) {
+            const lb = b - 96; // 0..31
+            if (lb < 24) {
+              // Спокойный маятник по 2 удара: Влево → Смирно → Вправо → Смирно
+              const pat = ['leanL', 'leanL', 'still', 'still', 'leanR', 'leanR', 'still', 'still'];
+              return pat[lb % 8];
+            }
+            // Последние 8 ударов перед дропом (68.0–71.5с): разгон каждый удар + поклон перед взрывом!
+            if (lb === 31) return 'bow';
+            return (lb % 2 === 0) ? 'leanL' : 'leanR';
           }
 
-          // Живой танец 2-й и 3-й шеренги + Семёна и Гриши — строго в единый бит ~126 BPM (~0.476с/удар)
-          if (curPhase !== 'gather') {
-            const isDrop = (curPhase === 'drop1' || curPhase === 'drop2');
-            const isSlow = (curPhase === 'bridge' || curPhase === 'outro');
-            const beatSec = isSlow ? 0.952 : 0.476;
-            const curBeatIdx = Math.floor((t - 15.0) / beatSec);
-            if (curBeatIdx !== lastCrowdBeatIdx && curBeatIdx >= 0) {
-              lastCrowdBeatIdx = curBeatIdx;
-              const stepIdx = curBeatIdx;
-              const swayAngle = isDrop ? 7.5 : (isSlow ? 4.0 : 5.5);
-              crowdDancers.forEach((d, idx) => {
-                if (!d.sp.active) return;
-                const phaseShift = (d.rowIdx + idx) % 2;
-                const sign = ((stepIdx + phaseShift) % 2 === 0) ? 1 : -1;
-                let texKey = d.front;
-                let flip = false;
-                if (isDrop) {
-                  const cycle = stepIdx % 4;
-                  if (cycle === 0) texKey = d.cheer;
-                  else if (cycle === 1) { texKey = d.action; flip = (idx % 2 === 0); }
-                  else if (cycle === 2) texKey = d.back;
-                  else { texKey = d.cheer; flip = (idx % 2 === 1); }
-                } else if (curPhase === 'anthem1' || curPhase === 'anthem2') {
-                  texKey = (stepIdx % 2 === 0) ? d.cheer : d.front;
-                } else if (curPhase === 'buildup') {
-                  const cycle = stepIdx % 4;
-                  texKey = cycle === 0 ? d.front : cycle === 1 ? d.cheer : cycle === 2 ? d.back : d.cheer;
-                } else if (curPhase === 'verse1') {
-                  texKey = (stepIdx % 2 === 0) ? d.cheer : d.front;
-                } else {
-                  texKey = (stepIdx % 2 === 0) ? d.cheer : d.front;
-                }
-                if (texKey && this.textures.exists(texKey)) d.sp.setTexture(texKey);
-                d.sp.setFlipX(flip);
-                d.sp.setAngle(sign * swayAngle);
-                const bounceSy = (stepIdx % 2 === 0) ? 1.05 : 0.95;
-                d.sp.setScale(d.origSX, d.origSY * bounceSy);
-                d.sp.y = d.ty - (stepIdx % 2 === 0 ? (isDrop ? 7 : 4) : 0);
-              });
+          // 71.50–85.50с (beats 128..159) — МЕГА-ДРОП 1! Чётко на каждый удар 0.4375с (противофаза шеренгами!)
+          if (b < 160) {
+            const lb = b - 128;
+            const rowFlip = (d.rowIdx % 2 === 0);
+            const pat = rowFlip
+              ? ['hands', 'bow', 'leanR', 'headUp', 'hands', 'bow', 'leanL', 'headUp']
+              : ['hands', 'bow', 'leanL', 'headUp', 'hands', 'bow', 'leanR', 'headUp'];
+            return pat[lb % 8];
+          }
 
-              // Пульсация золотого прожектора сцены в бит
-              if (stageGlow && stageGlow.active) {
-                stageGlow.setAlpha(isDrop ? (stepIdx % 2 === 0 ? 0.26 : 0.14) : 0.15);
-              }
+          // 85.50–99.50с (beats 160..191) — Второй припев («I stand together through it all»):
+          if (b < 192) {
+            const lb = b - 160;
+            if (lb < 16) {
+              // Мощные наклоны и поклоны по 2 удара
+              const pat = ['leanR', 'leanR', 'bow', 'bow', 'leanL', 'leanL', 'headUp', 'headUp'];
+              return pat[lb % 8];
             }
+            // Вторая половина (92.5–99.5с): чёткие удары руками вверх каждый такт!
+            const pat = ['hands', 'hands', 'headUp', 'still'];
+            return pat[lb % 4];
+          }
 
-            // Периодическая волна по рядам
-            const waveGap = isDrop ? 5.5 : 10.5;
-            if (!isSlow && (t - lastWaveAt) >= waveGap) {
-              lastWaveAt = t;
-              triggerRowWave(isDrop ? 18 : 11);
-            }
+          // 99.50–106.50с (beats 192..207) — КУЛЬТОВЫЙ МЁРТВЫЙ СТОП СМИРНО! (ровно 4 такта тишины)
+          if (b < 208) return 'still';
 
-            // Салют в небе (чаще и мощнее на дропах!)
-            const fwGap = curPhase === 'drop2' ? 0.48 : curPhase === 'drop1' ? 0.58 : (curPhase === 'anthem1' || curPhase === 'anthem2') ? 1.25 : isSlow ? 2.4 : 2.1;
-            if ((t - lastFireworkAt) >= fwGap) {
-              lastFireworkAt = t;
-              const bursts = curPhase === 'drop2' ? 2 : 1;
-              for (let b = 0; b < bursts; b++) {
-                this.spawnFinaleFirework(
-                  stageX + Phaser.Math.Between(-Math.round(this.W * 0.26), Math.round(this.W * 0.22)),
-                  treeY - this.H * Phaser.Math.FloatBetween(0.22, 0.50),
-                  isDrop ? Phaser.Math.FloatBetween(1.05, 1.45) : Phaser.Math.FloatBetween(0.85, 1.15),
-                  true
-                );
-              }
-            }
+          // 106.50–113.50с (beats 208..223) — Медленный подъём рук шеренга за шеренгой (3-я → 2-я → 1-я!)
+          if (b < 224) {
+            const lb = b - 208; // 0..15
+            const rowStart = (3 - d.rowIdx) * 4; // 3-я на ударе 0, 2-я на ударе 4, 1-я на ударе 8!
+            return (lb >= rowStart) ? 'hands' : 'still';
+          }
 
-            // Сердечки над Вадимом и Ариной
-            const heartGap = (curPhase === 'bridge' || curPhase === 'drop2' || curPhase === 'outro') ? 2.6 : 5.5;
-            if ((t - lastHeartsAt) >= heartGap) {
-              lastHeartsAt = t;
-              this.spawnHearts(stageX, row1Y - 68);
+          // 113.50–127.50с (beats 224..255) — Бридж («I see your love...»): ГИГАНТСКИЙ ОБЩИЙ НАКЛОН (по 4 удара = 1 такт на позу!)
+          if (b < 256) {
+            const barInBridge = Math.floor((b - 224) / 4); // 0..7
+            const pat = ['leanR', 'bow', 'leanL', 'headUp', 'leanR', 'bow', 'leanL', 'hands'];
+            return pat[barInBridge % 8];
+          }
+
+          // 127.50–141.50с (beats 256..287) — Двойной дроп, часть 1: поклоны шеренг по очереди ровно в бит!
+          if (b < 288) {
+            const lb = b - 256;
+            const activeBowRow = (Math.floor(lb / 2) % 3) + 1;
+            if (d.rowIdx === activeBowRow) return 'bow';
+            return (lb % 2 === 0) ? 'hands' : 'headUp';
+          }
+
+          // 141.50–155.50с (beats 288..319) — Двойной дроп, часть 2: ГРАНД-КУЛЬМИНАЦИЯ строго в бит!
+          if (b < 320) {
+            const lb = b - 288;
+            const rowFlip = (d.rowIdx % 2 === 0);
+            const pat = rowFlip
+              ? ['hands', 'bow', 'leanR', 'hands', 'headUp', 'bow', 'leanL', 'hands']
+              : ['hands', 'bow', 'leanL', 'hands', 'headUp', 'bow', 'leanR', 'hands'];
+            return pat[lb % 8];
+          }
+
+          // 155.50–162.50с (beats 320..335) — ДРАМАТИЧЕСКАЯ ЗАСТЫВШАЯ ПОЗА-СТАТУЯ!
+          if (b < 336) {
+            return ((d.rowIdx + (d.colIdx || 0)) % 2 === 0) ? 'hands' : 'headUp';
+          }
+
+          // 162.50–173.50с — Спокойная стойка смирно, финал
+          return 'still';
+        };
+
+        // Применяем позу ТОЛЬКО при её смене (ноль растягивания, ноль вращения, ноль лагов!)
+        const all = c.allDancers;
+        for (let i = 0; i < all.length; i++) {
+          const d = all[i];
+          if (!d.ready || !d.sp || !d.sp.active) continue;
+          const pose = getPose(d);
+          if (pose === d.lastPoseKey) continue;
+          d.lastPoseKey = pose;
+
+          if (!d.sheet || !this.textures.exists(d.sheet) || this.textures.get(d.sheet).key === '__MISSING') {
+            // Снеговик Семён (без человеческого листа) — аккуратный ритмичный шаг без искажений
+            d.sp.setAngle(0).setScale(d.origSX, d.origSY);
+            d.sp.setFlipX(pose === 'leanL');
+            d.sp.y = d.ty + (pose === 'hands' || pose === 'headUp' ? -6 : (pose === 'bow' ? 4 : 0));
+            continue;
+          }
+
+          if (pose === 'still') {
+            if (d.front && this.textures.exists(d.front)) d.sp.setTexture(d.front);
+            d.sp.setOrigin(d.origOX, d.origOY);
+            d.sp.setScale(d.origSX, d.origSY);
+            d.sp.setFlipX(false).setAngle(0);
+            d.sp.setPosition(d.tx, d.ty);
+          } else {
+            const col = (pose === 'bow') ? 0 : (pose === 'headUp') ? 1 : (pose === 'hands') ? 3 : 2;
+            const frameIdx = d.row * 4 + col;
+            d.sp.setTexture(d.sheet, frameIdx);
+            d.sp.setOrigin(0.5, 0.966); // стопы ровно на линии земли (6px от нижнего края 176px кадра)
+            d.sp.setScale(d.stormScale);
+            d.sp.setFlipX(pose === 'leanL');
+            d.sp.setAngle(0);
+            d.sp.setPosition(d.tx, d.ty);
+          }
+        }
+
+        // Свет сцены и салют
+        const isDrop = (c.curPhase === 'drop1' || c.curPhase === 'drop2a' || c.curPhase === 'drop2b');
+        if (c.stageGlow && c.stageGlow.active) {
+          c.stageGlow.setAlpha(c.curPhase === 'freeze' ? 0.05 : isDrop ? 0.22 : 0.14);
+        }
+        if (t >= 15.0 && c.curPhase !== 'freeze') {
+          const fwGap = c.curPhase === 'drop2b' ? 0.48 : (c.curPhase === 'drop1' || c.curPhase === 'drop2a') ? 0.65 : (c.curPhase === 'anthem1' || c.curPhase === 'anthem2') ? 1.4 : 2.6;
+          if ((t - c.lastFireworkAt) >= fwGap) {
+            c.lastFireworkAt = t;
+            const bursts = c.curPhase === 'drop2b' ? 2 : 1;
+            for (let b = 0; b < bursts; b++) {
+              this.spawnFinaleFirework(
+                c.stageX + Phaser.Math.Between(-Math.round(this.W * 0.26), Math.round(this.W * 0.22)),
+                c.treeY - this.H * Phaser.Math.FloatBetween(0.22, 0.50),
+                isDrop ? Phaser.Math.FloatBetween(1.05, 1.45) : Phaser.Math.FloatBetween(0.85, 1.15),
+                true
+              );
             }
           }
-        }, 180);
-
-        st.intervals.push(directorIv);
+          const heartGap = (c.curPhase === 'bridge' || c.curPhase === 'drop2b' || c.curPhase === 'statue' || c.curPhase === 'outro') ? 2.8 : 6.0;
+          if ((t - c.lastHeartsAt) >= heartGap) {
+            c.lastHeartsAt = t;
+            this.spawnHearts(c.stageX, c.row1Y - 68);
+          }
+        }
       }
 
       finishDay31Finale() {
@@ -8007,21 +8099,12 @@ const SCENE_LAYOUT = {
           this.treeGiftsSprite.setDepth(st.origGiftsDepth);
         }
 
-        // Возвращаем всех персонажей на родные места
-        st.dancers.forEach(d => {
-          if (!d.sp || !d.sp.active) return;
-          this.tweens.killTweensOf(d.sp);
-          d.sp.setAngle(0).setFlipX(false).setScale(d.origSX, d.origSY).setVisible(d.origVisible);
-          if (d.front && this.textures.exists(d.front)) d.sp.setTexture(d.front);
-          d.sp.setDepth(d.origDepth);
-          this.tweens.add({
-            targets: d.sp,
-            x: d.origX,
-            y: d.origY,
-            duration: 650,
-            ease: 'Sine.easeOut'
+        // Возвращаем видимость всех оригинальных персонажей на своих родных местах
+        if (st.hiddenOriginals) {
+          st.hiddenOriginals.forEach(item => {
+            if (item.sp && item.sp.active) item.sp.setVisible(item.origVisible);
           });
-        });
+        }
 
         if (st.catOriginals) {
           st.catOriginals.forEach(c => {
@@ -14699,6 +14782,7 @@ const SCENE_LAYOUT = {
         this.updateUfoBattleFrame(time, dt);
         this.updateMatrixFrame(time, dt);
         this.updateAuroraFrame(time, dt);
+        this.updateFinale31Frame();
         this.updateCatWorldPills();
         this.updateSnowmanWorldPills();
 
