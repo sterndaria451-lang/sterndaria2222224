@@ -7727,6 +7727,29 @@ const SCENE_LAYOUT = {
           ...makeRow(row1CrowdSpecs, row1Y, step1, 1)
         ];
 
+        // Убираем подарки на поляне у ёлки (дни 29/30/31 и декоративную кучу подарков), чтобы танцоры не стояли на них!
+        const hiddenStageGifts = [];
+        const hideStageObj = (obj) => {
+          if (obj && obj.active && obj.visible) {
+            hiddenStageGifts.push(obj);
+            obj.setVisible(false);
+          }
+        };
+        hideStageObj(this.treeGiftsSprite);
+        const stageMinX = stageX - this.W * 0.32;
+        const stageMinY = treeY - this.H * 0.06;
+        if (this.dayMarkers) {
+          this.dayMarkers.forEach((m, day) => {
+            if (day >= 29 || (m.x >= stageMinX && m.y >= stageMinY)) hideStageObj(m);
+          });
+        }
+        if (this.placedGiftSprites) {
+          this.placedGiftSprites.forEach((s, day) => {
+            if (day >= 29 || (s.x >= stageMinX && s.y >= stageMinY)) hideStageObj(s);
+          });
+        }
+        st.hiddenStageGifts = hiddenStageGifts;
+
         // Временно скрываем обычных Чюпепа и Соню (если были в корзинке — всё равно выходят в 1-й ряд!)
         const catOriginals = [this.npcRefs.chyupep, this.npcRefs.sonya].filter(Boolean).map(sp => ({
           sp,
@@ -8503,12 +8526,17 @@ const SCENE_LAYOUT = {
         st.intervals.forEach(iv => clearInterval(iv));
         st.tempSprites.forEach(sp => { if (sp && sp.active) sp.destroy(); });
 
-        // Возвращаем ёлку и подарки на родную глубину
+        // Возвращаем ёлку, подарки на поляне и декоративные коробки
         if (this.xmasTreeSprite && st.origTreeDepth !== null) {
           this.xmasTreeSprite.setDepth(st.origTreeDepth);
         }
         if (this.treeGiftsSprite && st.origGiftsDepth !== null) {
           this.treeGiftsSprite.setDepth(st.origGiftsDepth);
+        }
+        if (st.hiddenStageGifts) {
+          st.hiddenStageGifts.forEach(obj => {
+            if (obj && obj.active) obj.setVisible(true);
+          });
         }
 
         // Возвращаем видимость всех оригинальных персонажей на своих родных местах
