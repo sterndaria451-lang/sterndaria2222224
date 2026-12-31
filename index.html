@@ -225,6 +225,67 @@
       justify-content: space-between;
       gap: 8px;
     }
+    .finale-cinema-caption {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 87;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      padding: 9px 20px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.78) 0%, rgba(30, 27, 75, 0.84) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.68);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55), 0 0 18px rgba(251, 191, 36, 0.25);
+      color: #fef3c7;
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      max-width: min(92vw, 560px);
+    }
+    .finale-cinema-caption.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .finale-madk1d-cameo {
+      position: fixed;
+      right: 22px;
+      bottom: 84px;
+      z-index: 87;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(42px) scale(0.82);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .finale-madk1d-cameo.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .finale-madk1d-cameo img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.72));
+    }
+    .finale-madk1d-tag {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #fef08a;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid #f43f5e;
+      border-radius: 999px;
+      padding: 2px 9px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+    }
 
     /* ===== ВНУТРИИГРОВОЙ ИНТЕРФЕЙС STARDEW STYLE ===== */
     .hud-top {
@@ -2767,12 +2828,17 @@
   <div class="toast-stack" id="toastStack"></div>
 
   <!-- ПАНЕЛЬ НОВОГОДНЕГО ФИНАЛА 31 ДЕКАБРЯ -->
+  <div class="finale-cinema-caption" id="finaleCinemaCaption"></div>
+  <div class="finale-madk1d-cameo" id="finaleMadk1dCameo">
+    <img id="finaleMadk1dImg" src="assets/madk1d_dance_f0.png?v=chroma4" alt="madk1d" />
+    <div class="finale-madk1d-tag">🔥 ДИНАСТИЯ 2027</div>
+  </div>
   <div class="finale-dance-bar" id="finaleDanceBar">
     <div class="finale-dance-meta">
-      <div class="finale-dance-title" id="finaleDanceTitle">🎆 Финал 31 декабря • STORM II</div>
+      <div class="finale-dance-title" id="finaleDanceTitle">🎵 GENER8ION &amp; Yung Lean — STORM II</div>
       <div class="finale-dance-track"><div class="finale-dance-fill" id="finaleDanceFill"></div></div>
       <div class="finale-dance-time">
-        <span id="finaleDancePhase">💋 Новогодний поцелуй</span>
+        <span id="finaleDancePhase">✨ Кликай по небу — запускай салют!</span>
         <span id="finaleDanceClock">0:00 / 2:53</span>
       </div>
     </div>
@@ -6488,6 +6554,10 @@ const SCENE_LAYOUT = {
           queueSheet('storm_fr4',   'assets/storm_fr4.png?v=2',   { frameWidth: 160, frameHeight: 176 });
           queueSheet('storm_fr5',   'assets/storm_fr5.png?v=2',   { frameWidth: 160, frameHeight: 176 });
           queueSheet('storm_cats',  'assets/storm_cats.png?v=2',  { frameWidth: 160, frameHeight: 176 });
+          // Камео-ассеты декабрьских ивентов для шоу-программы финала
+          queueImg('sheet_ufo', 'assets/ufo_sheet.png?v=opt1');
+          queueSheet('sheet_aurora_comet', 'assets/aurora_comet_sheet.png', { frameWidth: 191, frameHeight: 156 });
+          queueSheet('sheet_snow_cannon', 'assets/snow_cannon_sheet.png?v=1', { frameWidth: 168, frameHeight: 168 });
         }
 
         const finalizePack = (p) => {
@@ -6538,6 +6608,14 @@ const SCENE_LAYOUT = {
             this.createSnowPreviewProps();
             this.syncSnowmanPreviewVisibility();
           } else if (p === 'finale') {
+            if (!this.hasUfoSheet && this.textures.exists('sheet_ufo') && this.textures.get('sheet_ufo').key !== '__MISSING') {
+              this.ufoMetrics = sliceAlignedUfoSheet(this, 'sheet_ufo', 'ufo');
+              this.hasUfoSheet = Boolean(this.ufoMetrics);
+              this.ensureUfoAndEggFallbackTextures();
+            }
+            if (this.textures.exists('sheet_snow_cannon')) {
+              this.textures.get('sheet_snow_cannon').setFilter(Phaser.Textures.FilterMode.LINEAR);
+            }
             this.createFinale31Anims();
           }
           this.loadedEventPacks.add(p);
@@ -7505,7 +7583,7 @@ const SCENE_LAYOUT = {
         const skipBtn = document.getElementById('btnFinaleSkipToGift');
         if (bar) bar.classList.remove('active');
         if (fillEl) fillEl.style.width = '0%';
-        if (phaseEl) phaseEl.textContent = '✨ Все занимают 3 шеренги перед ёлкой…';
+        if (phaseEl) phaseEl.textContent = '✨ Кликай по небу — запускай салют!';
         if (clockEl) clockEl.textContent = '0:09 / 2:53';
         if (skipBtn) {
           skipBtn.onclick = () => this.finishDay31Finale();
@@ -7583,7 +7661,7 @@ const SCENE_LAYOUT = {
         cam.zoomTo(targetZoom, 1600, 'Sine.easeInOut');
 
         const phaseEl = document.getElementById('finaleDancePhase');
-        if (phaseEl) phaseEl.textContent = '✨ Все занимают 3 шеренги перед ёлкой…';
+        if (phaseEl) phaseEl.textContent = '✨ Кликай по небу — запускай салют!';
 
         // 3 ровные шахматные шеренги СТРОГО ПЕРЕД ёлкой (расположение остаётся прежним!)
         const dlgEl = document.getElementById('dialogueBox');
@@ -7761,6 +7839,17 @@ const SCENE_LAYOUT = {
           .setDepth(treeY - 50);
         st.tempSprites.push(stageGlow);
 
+        // Интерактив: клик в любую точку экрана запускает личный новогодний салют с сердечками!
+        const onSkyClick = (pointer) => {
+          if (!this.finale31State || !this.finale31State.active || isUiBlocked()) return;
+          const wx = pointer.worldX;
+          const wy = pointer.worldY;
+          this.spawnFinaleFirework(wx, wy, Phaser.Math.FloatBetween(1.1, 1.45), false);
+          if (Math.random() < 0.55) this.spawnHearts(wx, wy);
+        };
+        this.input.on('pointerdown', onSkyClick);
+        st.skyClickHandler = onSkyClick;
+
         // Сохраняем всё для плавного 60fps обновления прямо внутри ValleyScene.update() (0 лагов!)
         st.choreo = {
           allDancers,
@@ -7769,12 +7858,301 @@ const SCENE_LAYOUT = {
           treeX,
           treeY,
           row1Y,
+          baseZoom: targetZoom,
           curPhase: '',
           lastUiClock: '',
           lastFireworkAt: 0,
           lastHeartsAt: 0,
-          auroraMode: 'off'
+          auroraMode: 'off',
+          eventsFired: new Set(),
+          captionTimer: null,
+          madk1dTimer: null
         };
+      }
+
+      showFinaleCinemaCaption(text, durationMs = 5200) {
+        const st = this.finale31State;
+        if (!st || !st.active || !st.choreo) return;
+        const el = document.getElementById('finaleCinemaCaption');
+        if (!el) return;
+        if (st.choreo.captionTimer) clearTimeout(st.choreo.captionTimer);
+        el.textContent = text;
+        el.classList.add('show');
+        st.choreo.captionTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, durationMs);
+      }
+
+      spawnFinaleHeartAnd2027(cx, cy) {
+        const st = this.finale31State;
+        if (!st || !st.active) return;
+        // Рисуем огромное светящееся СЕРДЦЕ из салюта по параметрической формуле!
+        const heartPts = 28;
+        for (let i = 0; i < heartPts; i++) {
+          const a = (i / heartPts) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(a), 3) * 7.2;
+          const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * 6.8;
+          const t = this.time.delayedCall(i * 22, () => {
+            if (!this.finale31State || !this.finale31State.active) return;
+            const spark = this.add.particles(cx + hx, cy + hy, 'snow_px', {
+              tint: [0xf43f5e, 0xfb7185, 0xfde047, 0xffffff],
+              speed: { min: 8, max: 34 },
+              angle: { min: 0, max: 360 },
+              lifespan: 1900,
+              scale: { start: 2.6, end: 0.4 },
+              alpha: { start: 1, end: 0 },
+              quantity: 6,
+              emitting: false
+            }).setDepth(9996);
+            spark.explode(6);
+            this.time.delayedCall(2100, () => { if (spark && spark.active) spark.destroy(); });
+          });
+          st.timers.push(t);
+        }
+
+        // Светящаяся золотая надпись «2027 ❤️» в самом центре сердца!
+        const txt = this.add.text(cx, cy - 6, '2027 ❤️', {
+          fontFamily: '"Trebuchet MS", "Segoe UI", sans-serif',
+          fontSize: '46px',
+          fontStyle: 'bold',
+          color: '#fef08a',
+          stroke: '#be123c',
+          strokeThickness: 7
+        }).setOrigin(0.5).setDepth(9997).setAlpha(0).setScale(0.5);
+        st.tempSprites.push(txt);
+        this.tweens.add({
+          targets: txt,
+          alpha: 1,
+          scale: 1.08,
+          duration: 750,
+          ease: 'Back.easeOut',
+          onComplete: () => {
+            this.tweens.add({
+              targets: txt,
+              y: cy - 28,
+              alpha: 0,
+              delay: 3600,
+              duration: 1400,
+              ease: 'Sine.easeIn',
+              onComplete: () => { if (txt && txt.active) txt.destroy(); }
+            });
+          }
+        });
+      }
+
+      triggerFinaleUfoCameo(stageX, treeY) {
+        const st = this.finale31State;
+        if (!st || !st.active) return;
+        const texKey = this.hasUfoSheet ? 'ufo_0_0' : 'ufo_fallback';
+        if (!this.textures.exists(texKey)) return;
+        const flyY = treeY - this.H * 0.34;
+        const startX = stageX - this.W * 0.36;
+        const endX = stageX + this.W * 0.34;
+        const ufoScale = this.hasUfoSheet && this.ufoMetrics
+          ? (this.H * 0.095) / this.ufoMetrics.bodyH
+          : 1.0;
+
+        const ufo = this.add.sprite(startX, flyY, texKey)
+          .setScale(ufoScale)
+          .setDepth(9990)
+          .setAlpha(0);
+        if (this.hasUfoSheet && this.anims.exists('ufo_hover')) ufo.play('ufo_hover');
+
+        const beam = this.add.triangle(startX, flyY + 75, 0, 0, -52, 130, 52, 130, 0x4ade80, 0.22)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(9989)
+          .setAlpha(0);
+        st.tempSprites.push(ufo, beam);
+
+        this.tweens.add({ targets: [ufo, beam], alpha: { from: 0, to: 1 }, duration: 500 });
+        this.tweens.add({
+          targets: ufo,
+          x: endX,
+          y: flyY - 18,
+          duration: 6200,
+          ease: 'Sine.easeInOut',
+          onUpdate: () => {
+            if (!ufo.active) return;
+            if (beam.active) beam.setPosition(ufo.x, ufo.y + 78);
+            if (Math.random() < 0.22) {
+              this.spawnSparkleBurst(ufo.x + Phaser.Math.Between(-24, 24), ufo.y + 42, [0x4ade80, 0xfde047, 0x38bdf8, 0xf43f5e], 4);
+            }
+          },
+          onComplete: () => {
+            this.tweens.add({
+              targets: [ufo, beam],
+              alpha: 0,
+              duration: 500,
+              onComplete: () => {
+                if (ufo.active) ufo.destroy();
+                if (beam.active) beam.destroy();
+              }
+            });
+          }
+        });
+      }
+
+      triggerFinaleCometsAndCarpCameo(stageX, treeY) {
+        const st = this.finale31State;
+        if (!st || !st.active) return;
+        // 1. Кибер-карась выпрыгивает из проруби с неоновыми искрами!
+        const pondX = SCENE_LAYOUT.pondFish.x * this.W;
+        const pondY = SCENE_LAYOUT.pondFish.y * this.H;
+        const fishTex = this.textures.exists('fish_0_2') ? 'fish_0_2' : (this.textures.exists('fish_0_0') ? 'fish_0_0' : null);
+        if (fishTex) {
+          const carp = this.add.sprite(pondX, pondY, fishTex)
+            .setScale((this.H * 0.085) / (this.textures.get(fishTex).getSourceImage().height || 100))
+            .setDepth(9991)
+            .setTint(0x67e8f9);
+          st.tempSprites.push(carp);
+          this.spawnSparkleBurst(pondX, pondY, [0x22d3ee, 0x10b981, 0xffffff], 18);
+          this.tweens.add({
+            targets: carp,
+            y: pondY - 95,
+            angle: -28,
+            duration: 520,
+            ease: 'Quad.easeOut',
+            yoyo: true,
+            onYoyo: () => {
+              this.spawnFinaleFirework(pondX, pondY - 105, 0.95, true);
+              if (carp.active) carp.setAngle(28);
+            },
+            onComplete: () => {
+              this.spawnSparkleBurst(pondX, pondY, [0x38bdf8, 0xffffff], 16);
+              if (carp.active) carp.destroy();
+            }
+          });
+        }
+        // 2. 4 золотые падающие кометы из ивента Северного Сияния!
+        const hasComet = this.textures.exists('sheet_aurora_comet') && this.textures.get('sheet_aurora_comet').key !== '__MISSING';
+        for (let i = 0; i < 4; i++) {
+          const t = this.time.delayedCall(i * 950, () => {
+            if (!this.finale31State || !this.finale31State.active) return;
+            const sx = stageX - this.W * 0.28 + i * this.W * 0.12;
+            const sy = treeY - this.H * 0.48;
+            const comet = hasComet
+              ? this.add.sprite(sx, sy, 'sheet_aurora_comet', 0).setScale(0.46).setAngle(26).setDepth(9992)
+              : this.add.circle(sx, sy, 8, 0xfde047, 1).setDepth(9992);
+            st.tempSprites.push(comet);
+            this.tweens.add({
+              targets: comet,
+              x: sx + 340,
+              y: sy + 210,
+              alpha: { from: 1, to: 0 },
+              duration: 1350,
+              ease: 'Sine.easeIn',
+              onUpdate: () => {
+                if (comet.active && Math.random() < 0.35) {
+                  this.spawnSparkleBurst(comet.x, comet.y, [0xfde047, 0x5eead4, 0xffffff], 2);
+                }
+              },
+              onComplete: () => { if (comet.active) comet.destroy(); }
+            });
+          });
+          st.timers.push(t);
+        }
+      }
+
+      triggerFinaleSnowCannonCameo(stageX, treeY) {
+        const st = this.finale31State;
+        if (!st || !st.active) return;
+        const hasCannon = this.textures.exists('sheet_snow_cannon') && this.textures.get('sheet_snow_cannon').key !== '__MISSING';
+        const hasTrophy = this.textures.exists('sheet_snow_trophy') && this.textures.get('sheet_snow_trophy').key !== '__MISSING';
+        if (!hasCannon) return;
+
+        const baseX = stageX - this.W * 0.26;
+        const baseY = treeY - this.H * 0.01;
+        const cannon = this.add.sprite(baseX - 90, baseY, 'sheet_snow_cannon', 0)
+          .setOrigin(0.5, 0.88)
+          .setScale((this.H * 0.095) / 168)
+          .setDepth(treeY - 22)
+          .setAlpha(0);
+        st.tempSprites.push(cannon);
+
+        let mini = null;
+        if (hasTrophy) {
+          mini = this.add.sprite(baseX - 135, baseY + 6, 'sheet_snow_trophy', 0)
+            .setOrigin(0.5, 0.9)
+            .setScale((this.H * 0.068) / 160)
+            .setDepth(treeY - 20)
+            .setAlpha(0);
+          if (this.anims.exists('snow_trophy_anim')) mini.play('snow_trophy_anim');
+          st.tempSprites.push(mini);
+        }
+
+        this.tweens.add({ targets: cannon, x: baseX, alpha: 1, duration: 750, ease: 'Back.easeOut' });
+        if (mini) this.tweens.add({ targets: mini, x: baseX - 52, alpha: 1, duration: 750, ease: 'Back.easeOut' });
+
+        // 5 праздничных салют-залпов из Супер-Снежкомёта прямо в небо!
+        for (let i = 0; i < 5; i++) {
+          const t = this.time.delayedCall(1200 + i * 2400, () => {
+            if (!this.finale31State || !this.finale31State.active || !cannon.active) return;
+            cannon.setFrame(1);
+            const tFire = this.time.delayedCall(220, () => {
+              if (!this.finale31State || !this.finale31State.active || !cannon.active) return;
+              cannon.setFrame(2);
+              this.tweens.add({ targets: cannon, x: baseX - 12, duration: 100, yoyo: true });
+              const tx = stageX + Phaser.Math.Between(-160, 180);
+              const ty = treeY - this.H * Phaser.Math.FloatBetween(0.32, 0.48);
+              const orb = this.add.circle(baseX + 24, baseY - 48, 8, 0xfde047, 1).setDepth(9993);
+              st.tempSprites.push(orb);
+              this.tweens.add({
+                targets: orb,
+                x: tx,
+                y: ty,
+                duration: 420,
+                ease: 'Quad.easeOut',
+                onComplete: () => {
+                  if (orb.active) orb.destroy();
+                  this.spawnFinaleFirework(tx, ty, 1.45, true);
+                }
+              });
+              const tReset = this.time.delayedCall(260, () => { if (cannon.active) cannon.setFrame(3); });
+              st.timers.push(tReset);
+            });
+            st.timers.push(tFire);
+          });
+          st.timers.push(t);
+        }
+
+        // Уезжают в конце двойного дропа
+        const tOut = this.time.delayedCall(15500, () => {
+          if (!this.finale31State || !this.finale31State.active) return;
+          this.tweens.add({
+            targets: mini ? [cannon, mini] : [cannon],
+            alpha: 0,
+            x: '-=65',
+            duration: 700,
+            onComplete: () => {
+              if (cannon.active) cannon.destroy();
+              if (mini && mini.active) mini.destroy();
+            }
+          });
+        });
+        st.timers.push(tOut);
+      }
+
+      triggerFinaleMadk1dCameo() {
+        const st = this.finale31State;
+        if (!st || !st.active || !st.choreo) return;
+        const box = document.getElementById('finaleMadk1dCameo');
+        const img = document.getElementById('finaleMadk1dImg');
+        if (!box || !img) return;
+        box.classList.add('show');
+        let f = 0;
+        if (st.choreo.madk1dTimer) clearInterval(st.choreo.madk1dTimer);
+        st.choreo.madk1dTimer = setInterval(() => {
+          f = (f + 1) % 4;
+          img.src = `assets/madk1d_dance_f${f}.png?v=chroma4`;
+        }, 145);
+        const tHide = this.time.delayedCall(5800, () => {
+          box.classList.remove('show');
+          if (st.choreo && st.choreo.madk1dTimer) {
+            clearInterval(st.choreo.madk1dTimer);
+            st.choreo.madk1dTimer = null;
+          }
+        });
+        st.timers.push(tHide);
       }
 
       // Плавный 60fps тик хореографии STORM II (вызывается из update(), переключает только реальные нарисованные кадры!)
@@ -7825,56 +8203,78 @@ const SCENE_LAYOUT = {
 
         if (nextPhase !== c.curPhase) {
           c.curPhase = nextPhase;
-          const pEl = document.getElementById('finaleDancePhase');
-          if (c.curPhase === 'gather') {
-            if (pEl) pEl.textContent = '✨ Смирно перед ёлкой — ждём первый аккорд…';
-          } else if (c.curPhase === 'anthem1') {
-            if (pEl) pEl.textContent = '🌊 Синхронный хор — STORM II!';
+          const cam = this.cameras.main;
+          if (c.curPhase === 'anthem1') {
+            cam.pan(c.stageX, c.treeY - this.H * 0.03, 900, 'Sine.easeOut');
+            cam.zoomTo(c.baseZoom, 900, 'Sine.easeOut');
             for (let k = 0; k < 4; k++) {
               this.spawnFinaleFirework(c.treeX + Phaser.Math.Between(-280, 180), c.treeY - this.H * Phaser.Math.FloatBetween(0.25, 0.46), 1.25);
             }
-          } else if (c.curPhase === 'verse1') {
-            if (pEl) pEl.textContent = '⚡ HEY! HEY! HEY-HEY-HEY! Синхрон всей долины!';
           } else if (c.curPhase === 'buildup') {
-            if (pEl) pEl.textContent = '🌌 Гипнотический маятник • Разгон перед дропом';
+            // Киношный плавный наезд на Вадима, Арину и котиков в центре 1-го ряда (как в клипе STORM II!)
+            cam.pan(c.stageX, c.row1Y - this.H * 0.06, 4800, 'Sine.easeInOut');
+            cam.zoomTo(Math.min(1.88, c.baseZoom * 1.18), 4800, 'Sine.easeInOut');
             if (window.auroraSky && c.auroraMode === 'off') {
               c.auroraMode = 'ambient';
               window.auroraSky.start('ambient');
             }
           } else if (c.curPhase === 'drop1') {
-            if (pEl) pEl.textContent = '🔥 МЕГА-ДРОП 1! Все 23 в синхронном отрыве!';
+            // Резкий отъезд на всю ёлку + отдача в бит на Мега-Дроп 1!
+            cam.pan(c.stageX, c.treeY - this.H * 0.03, 450, 'Back.easeOut');
+            cam.zoomTo(c.baseZoom, 450, 'Back.easeOut');
+            cam.shake(150, 0.0032);
             if (window.auroraSky) { c.auroraMode = 'full'; window.auroraSky.start('full', 14000, 'ambient'); }
             for (let k = 0; k < 5; k++) {
               this.spawnFinaleFirework(c.treeX + Phaser.Math.Between(-320, 210), c.treeY - this.H * Phaser.Math.FloatBetween(0.24, 0.48), 1.35);
             }
-          } else if (c.curPhase === 'anthem2') {
-            if (pEl) pEl.textContent = '✨ I stand together through it all!';
           } else if (c.curPhase === 'freeze') {
-            if (pEl) pEl.textContent = '🧊 СТОП-КАДР СМИРНО…';
-          } else if (c.curPhase === 'rise') {
-            if (pEl) pEl.textContent = '🙌 Шеренги поднимают руки к небу…';
+            // Драматичный наезд на тихой паузе
+            cam.pan(c.stageX, c.row1Y - this.H * 0.05, 4200, 'Sine.easeInOut');
+            cam.zoomTo(Math.min(1.92, c.baseZoom * 1.22), 4200, 'Sine.easeInOut');
           } else if (c.curPhase === 'bridge') {
-            if (pEl) pEl.textContent = '🌊 Гигантский общий наклон всей долины!';
+            // Плавный отъезд к верхушке ёлки под огромное сердце и «2027 ❤️»!
+            cam.pan(c.stageX, c.treeY - this.H * 0.06, 1600, 'Sine.easeInOut');
+            cam.zoomTo(c.baseZoom * 1.02, 1600, 'Sine.easeInOut');
             this.spawnHearts(c.stageX, c.row1Y - 68);
           } else if (c.curPhase === 'drop2a') {
-            if (pEl) pEl.textContent = '🔥 ДВОЙНОЙ ДРОП! Поклоны шеренг по очереди!';
+            cam.pan(c.stageX, c.treeY - this.H * 0.04, 520, 'Back.easeOut');
+            cam.zoomTo(Math.max(0.95, c.baseZoom * 0.96), 520, 'Back.easeOut');
+            cam.shake(180, 0.0038);
             if (window.auroraSky) { c.auroraMode = 'full'; window.auroraSky.start('full', 28000, 'ambient'); }
             for (let k = 0; k < 5; k++) {
               this.spawnFinaleFirework(c.treeX + Phaser.Math.Between(-340, 220), c.treeY - this.H * Phaser.Math.FloatBetween(0.22, 0.50), 1.4);
             }
           } else if (c.curPhase === 'drop2b') {
-            if (pEl) pEl.textContent = '🎆 ГРАНД-ФИНАЛ! ПОЛНЫЙ ОТРЫВ И САЛЮТ!';
+            cam.shake(160, 0.0034);
             for (let k = 0; k < 6; k++) {
               this.spawnFinaleFirework(c.treeX + Phaser.Math.Between(-340, 220), c.treeY - this.H * Phaser.Math.FloatBetween(0.22, 0.50), 1.48);
             }
           } else if (c.curPhase === 'statue') {
-            if (pEl) pEl.textContent = '🏛️ Финальная застывшая поза!';
+            cam.pan(c.stageX, c.row1Y - this.H * 0.07, 2400, 'Sine.easeInOut');
+            cam.zoomTo(Math.min(1.82, c.baseZoom * 1.12), 2400, 'Sine.easeInOut');
             this.spawnHearts(c.stageX, c.row1Y - 70);
           } else if (c.curPhase === 'outro') {
-            if (pEl) pEl.textContent = '🎄 С Новым 2027 годом, Арина! ❤️';
             this.spawnHearts(c.stageX, c.row1Y - 70);
           }
         }
+
+        // Сюжетные камео и тёплые титры по ходу шоу (каждое событие срабатывает ровно один раз!)
+        const onceAt = (id, sec, fn) => {
+          if (t >= sec && !c.eventsFired.has(id)) {
+            c.eventsFired.add(id);
+            fn();
+          }
+        };
+        onceAt('cap1',   17.5, () => this.showFinaleCinemaCaption('Вся Зимняя долина собралась ради тебя, Арина! 🎄✨', 5400));
+        onceAt('ufo',    40.0, () => this.triggerFinaleUfoCameo(c.stageX, c.treeY));
+        onceAt('cap2',   58.5, () => this.showFinaleCinemaCaption('Спасибо за каждый день нашего чудесного года ❤️', 5600));
+        onceAt('comets', 74.0, () => this.triggerFinaleCometsAndCarpCameo(c.stageX, c.treeY));
+        onceAt('cap3',  100.0, () => this.showFinaleCinemaCaption('Загадай самое заветное желание на 2027 год… ✨', 5800));
+        onceAt('heart', 115.0, () => this.spawnFinaleHeartAnd2027(c.treeX, c.treeY - this.H * 0.34));
+        onceAt('cap4',  128.0, () => this.showFinaleCinemaCaption('С НОВЫМ 2027 ГОДОМ, ЛЮБИМАЯ!! 🎆🥂❤️', 5600));
+        onceAt('cannon',132.0, () => this.triggerFinaleSnowCannonCameo(c.stageX, c.treeY));
+        onceAt('madk1d',142.0, () => this.triggerFinaleMadk1dCameo());
+        onceAt('cap5',  163.0, () => this.showFinaleCinemaCaption('А теперь — твой главный подарок под ёлкой… 🎁', 6000));
 
         // Точные НАРИСОВАННЫЕ позы строго в бит 137.14 BPM (BEAT = 0.4375с, T0 = 15.50с)
         const getPose = (d) => {
@@ -8086,6 +8486,18 @@ const SCENE_LAYOUT = {
         if (window.auroraSky) window.auroraSky.stop(true);
         const bar = document.getElementById('finaleDanceBar');
         if (bar) bar.classList.remove('active');
+        const cap = document.getElementById('finaleCinemaCaption');
+        if (cap) cap.classList.remove('show');
+        const mk = document.getElementById('finaleMadk1dCameo');
+        if (mk) mk.classList.remove('show');
+        if (st.choreo) {
+          if (st.choreo.captionTimer) clearTimeout(st.choreo.captionTimer);
+          if (st.choreo.madk1dTimer) clearInterval(st.choreo.madk1dTimer);
+        }
+        if (st.skyClickHandler) {
+          this.input.off('pointerdown', st.skyClickHandler);
+          st.skyClickHandler = null;
+        }
 
         st.timers.forEach(t => { try { t.remove(false); } catch (_) {} });
         st.intervals.forEach(iv => clearInterval(iv));
