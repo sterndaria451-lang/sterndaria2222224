@@ -169,6 +169,63 @@
       color: #6b2d0e;
     }
 
+    /* ===== ПАНЕЛЬ ФИНАЛА 31 ДЕКАБРЯ (STORM II) ===== */
+    .finale-dance-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 88;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 27, 75, 0.94) 100%);
+      border: 3px solid #f59e0b;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72), 0 0 22px rgba(251, 191, 36, 0.35);
+      color: #fef3c7;
+      max-width: min(94vw, 600px);
+      width: max-content;
+    }
+    .finale-dance-bar.active { display: flex; }
+    .finale-dance-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 210px;
+    }
+    .finale-dance-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fde68a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .finale-dance-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .finale-dance-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #f43f5e 0%, #fbbf24 55%, #38bdf8 100%);
+      transition: width 0.18s linear;
+    }
+    .finale-dance-time {
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     /* ===== ВНУТРИИГРОВОЙ ИНТЕРФЕЙС STARDEW STYLE ===== */
     .hud-top {
       position: fixed;
@@ -2699,6 +2756,7 @@
     <button class="rpg-btn" style="background:linear-gradient(135deg,#0284c7 0%,#1d4ed8 100%);" id="btnDevStartSnowman">⛄ Бунт Снеговиков</button>
     <button class="rpg-btn" id="btnDevToggleSnowTrophy">👑 Показать/скрыть трофей снеговика</button>
     <button class="rpg-btn" id="btnDevToggleSnowProps">🔧 Показать/скрыть пушку и детали</button>
+    <button class="rpg-btn" style="background:linear-gradient(135deg,#be123c 0%,#7c3aed 100%);" id="btnDevStartFinale31">🎆 Тест финала 31 декабря</button>
     <button class="rpg-btn gold" id="btnDevSpawnEgg">✨ Заспавнить пасхалку</button>
     <button class="rpg-btn" id="btnDevWeather">🌤 Время/погода: Авто</button>
     <button class="rpg-btn rose" id="btnDevResetMeta">♻ Сброс ивентов / ачивок</button>
@@ -2707,6 +2765,19 @@
 
   <!-- ТОСТ-УВЕДОМЛЕНИЯ -->
   <div class="toast-stack" id="toastStack"></div>
+
+  <!-- ПАНЕЛЬ НОВОГОДНЕГО ФИНАЛА 31 ДЕКАБРЯ -->
+  <div class="finale-dance-bar" id="finaleDanceBar">
+    <div class="finale-dance-meta">
+      <div class="finale-dance-title" id="finaleDanceTitle">🎆 Финал 31 декабря • STORM II</div>
+      <div class="finale-dance-track"><div class="finale-dance-fill" id="finaleDanceFill"></div></div>
+      <div class="finale-dance-time">
+        <span id="finaleDancePhase">💋 Новогодний поцелуй</span>
+        <span id="finaleDanceClock">0:00 / 2:53</span>
+      </div>
+    </div>
+    <button class="rpg-btn gold" id="btnFinaleSkipToGift" style="white-space:nowrap;">🎁 К подарку</button>
+  </div>
 
   <!-- ТРЕВОГА НЛО 20 ДЕКАБРЯ И БОЕВАЯ ПАНЕЛЬ -->
   <canvas id="matrixRainCanvas"></canvas>
@@ -3108,7 +3179,7 @@
     }
 
     ['pointerdown', 'mousedown', 'touchstart', 'click', 'wheel'].forEach(evtName => {
-      [modalOverlay, welcomeScreen, document.getElementById('devDrawer'), document.getElementById('musicWidget'), document.getElementById('ufoAlertBtn'), document.getElementById('ufoHud'), document.getElementById('matrixAlertBtn'), document.getElementById('matrixHud'), document.getElementById('matrixRebootWrap'), document.getElementById('auroraAlertBtn'), document.getElementById('auroraHud'), document.getElementById('auroraLaunchWrap'), document.getElementById('catAlertBtn'), document.getElementById('catHud'), document.getElementById('snowAlertBtn'), document.getElementById('snowHud')].forEach(el => {
+      [modalOverlay, welcomeScreen, document.getElementById('devDrawer'), document.getElementById('musicWidget'), document.getElementById('finaleDanceBar'), document.getElementById('ufoAlertBtn'), document.getElementById('ufoHud'), document.getElementById('matrixAlertBtn'), document.getElementById('matrixHud'), document.getElementById('matrixRebootWrap'), document.getElementById('auroraAlertBtn'), document.getElementById('auroraHud'), document.getElementById('auroraLaunchWrap'), document.getElementById('catAlertBtn'), document.getElementById('catHud'), document.getElementById('snowAlertBtn'), document.getElementById('snowHud')].forEach(el => {
         if (el) el.addEventListener(evtName, (e) => e.stopPropagation());
       });
     });
@@ -3391,27 +3462,40 @@ const SCENE_LAYOUT = {
 
     let stormAudioEl = null;
     let stormSynthTimers = [];
-    function startStorm2Music() {
+    let stormStartedAtMs = 0;
+    function startStorm2Music(onEndedCallback = null) {
       stopStorm2Music(false);
-      if (!soundOn) return;
       if (window.musicPlayer) window.musicPlayer.duck();
+      stormStartedAtMs = performance.now();
       stormAudioEl = new Audio('assets/storm2.mp3');
-      stormAudioEl.volume = 0.75;
+      stormAudioEl.volume = 0.78;
+      stormAudioEl.muted = !soundOn;
+      if (typeof onEndedCallback === 'function') {
+        stormAudioEl.addEventListener('ended', () => {
+          onEndedCallback();
+        }, { once: true });
+      }
       stormAudioEl.play().catch(() => {
-        const bassSeq = [65.41, 65.41, 77.78, 65.41, 58.27, 58.27, 51.91, 58.27];
-        const leadSeq = [261.63, 311.13, 392.00, 349.23, 311.13, 293.66, 261.63, 392.00];
-        let step = 0;
-        const iv = setInterval(() => {
-          if (!soundOn) return;
-          playTone(bassSeq[step % bassSeq.length], 0.34, 'sawtooth', 0.055);
-          if (step % 2 === 0) playTone(leadSeq[(step / 2) % leadSeq.length], 0.42, 'triangle', 0.045);
-          step++;
-        }, 360);
-        stormSynthTimers.push(iv);
+        // Если автовоспроизведение заблокировано — fallback без падения
       });
     }
+    function getStorm2TimeSec() {
+      if (stormAudioEl && !stormAudioEl.paused && Number.isFinite(stormAudioEl.currentTime) && stormAudioEl.currentTime > 0) {
+        return stormAudioEl.currentTime;
+      }
+      return Math.max(0, (performance.now() - stormStartedAtMs) / 1000);
+    }
+    function getStorm2DurationSec() {
+      if (stormAudioEl && Number.isFinite(stormAudioEl.duration) && stormAudioEl.duration > 10) {
+        return stormAudioEl.duration;
+      }
+      return 173.48;
+    }
     function stopStorm2Music(resumeBg = true) {
-      if (stormAudioEl) { stormAudioEl.pause(); stormAudioEl = null; }
+      if (stormAudioEl) {
+        try { stormAudioEl.pause(); stormAudioEl.currentTime = 0; } catch (_) {}
+        stormAudioEl = null;
+      }
       stormSynthTimers.forEach(t => clearInterval(t));
       stormSynthTimers = [];
       if (resumeBg && window.musicPlayer) window.musicPlayer.resumeIfDucked();
@@ -5409,6 +5493,14 @@ const SCENE_LAYOUT = {
       });
     };
 
+    document.getElementById('btnDevStartFinale31').onclick = () => {
+      if (currentProfile !== 'dev' || !window.activeValleyScene) return;
+      document.getElementById('devDrawer').classList.remove('open');
+      window.activeValleyScene.triggerDay31Finale(() => {
+        showGiftCard(31, window.activeValleyScene);
+      });
+    };
+
     document.getElementById('btnDevResetMeta').onclick = () => {
       if (currentProfile !== 'dev') return;
       playerMeta = { eventsCompleted: [], foundEggs: [], talkedNpcs: [], badges: [], ufoDefeated: false, matrixDefeated: false, auroraDefeated: false, catDefeated: false, snowmanDefeated: false };
@@ -5569,6 +5661,14 @@ const SCENE_LAYOUT = {
     document.getElementById('btnSound').onclick = (e) => {
       soundOn = !soundOn;
       const sc = window.activeValleyScene;
+      if (sc && sc.finale31State) {
+        if (stormAudioEl) {
+          stormAudioEl.muted = !soundOn;
+          if (soundOn && stormAudioEl.paused) stormAudioEl.play().catch(() => {});
+        }
+        e.target.textContent = soundOn ? '🔊' : '🔇';
+        return;
+      }
       if (!soundOn) {
         stopStorm2Music(false);
         stopMadk1dMeme(false);
@@ -6380,6 +6480,10 @@ const SCENE_LAYOUT = {
           queueSheet('sheet_snow_parts', 'assets/snow_parts_sheet.png?v=1', { frameWidth: 144, frameHeight: 144 });
           queueSheet('sheet_campfire_frost', 'assets/campfire_frost_sheet.png?v=1', { frameWidth: 160, frameHeight: 160 });
           queueSheet('sheet_snow_proj', 'assets/snow_projectiles_sheet.png?v=1', { frameWidth: 144, frameHeight: 144 });
+        } else if (pack === 'finale') {
+          queueSheet('sheet_finale_boy', 'assets/finale_boy_dance.png?v=1', { frameWidth: 128, frameHeight: 144 });
+          queueSheet('sheet_finale_arina', 'assets/finale_arina_dance.png?v=1', { frameWidth: 128, frameHeight: 144 });
+          queueSheet('sheet_finale_cats', 'assets/finale_cats_dance.png?v=1', { frameWidth: 128, frameHeight: 144 });
         }
 
         const finalizePack = (p) => {
@@ -6429,6 +6533,8 @@ const SCENE_LAYOUT = {
             this.createSnowmanAnims();
             this.createSnowPreviewProps();
             this.syncSnowmanPreviewVisibility();
+          } else if (p === 'finale') {
+            this.createFinale31Anims();
           }
           this.loadedEventPacks.add(p);
           this.loadingEventPacks.delete(p);
@@ -7304,203 +7410,647 @@ const SCENE_LAYOUT = {
       }
 
       // =========================================================
-      // ГРАНД-ФИНАЛ 31 ДЕКАБРЯ: ПОЦЕЛУЙ + САЛЮТ + ТАНЕЦ STORM II
+      // ГРАНД-ФИНАЛ 31 ДЕКАБРЯ: ПОЦЕЛУЙ + САЛЮТ + ТАНЕЦ STORM II (2:53)
       // =========================================================
+      createFinale31Anims() {
+        ['sheet_finale_boy', 'sheet_finale_arina', 'sheet_finale_cats'].forEach(k => {
+          if (this.textures.exists(k) && this.textures.get(k).key !== '__MISSING') {
+            this.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR);
+          }
+        });
+        const makeAnim = (key, sheet, frames, frameRate) => {
+          if (!this.textures.exists(sheet) || this.textures.get(sheet).key === '__MISSING') return;
+          if (this.anims.exists(key)) return;
+          this.anims.create({
+            key,
+            frames: this.anims.generateFrameNumbers(sheet, { frames }),
+            frameRate,
+            repeat: -1
+          });
+        };
+        // 12-кадровый танец Вадима и Арины — ровно в бит STORM II (~126 BPM, ~4.2 кадра/сек = 2 кадра на удар!)
+        makeAnim('boy_dance_full',   'sheet_finale_boy',   [0,1,2,3,4,5,6,7,8,9,10,11], 4.4);
+        makeAnim('boy_dance_groove', 'sheet_finale_boy',   [0,1,2,3,0,1,2,3,6,7,6,7],   4.0);
+        makeAnim('boy_dance_hands',  'sheet_finale_boy',   [4,5,6,7,6,7,5,4],           4.2);
+        makeAnim('boy_dance_spin',   'sheet_finale_boy',   [8,9,10,11,0,1,2,3],         4.2);
+
+        makeAnim('arina_dance_full',   'sheet_finale_arina', [0,1,2,3,4,5,6,7,8,9,10,11], 4.4);
+        makeAnim('arina_dance_groove', 'sheet_finale_arina', [0,1,2,3,0,1,2,3,6,7,6,7],   4.0);
+        makeAnim('arina_dance_hands',  'sheet_finale_arina', [4,5,6,7,6,7,5,4],           4.2);
+        makeAnim('arina_dance_spin',   'sheet_finale_arina', [8,9,10,11,0,1,2,3],         4.2);
+
+        // Танец Чюпепа и Сони на задних лапках в тот же темп (4 кадра = 2 бита)
+        makeAnim('chyupep_dance_loop', 'sheet_finale_cats', [0,1,2,3], 4.2);
+        makeAnim('sonya_dance_loop',   'sheet_finale_cats', [4,5,6,7], 4.2);
+      }
+
+      spawnFinaleFirework(x, y, sizeMult = 1.0, silent = false) {
+        const palettes = [
+          [0xf43f5e, 0xfda4af, 0xffffff],
+          [0xfbbf24, 0xfef08a, 0xffffff],
+          [0x38bdf8, 0xbae6fd, 0xffffff],
+          [0xc084fc, 0xf0abfc, 0xffffff],
+          [0x4ade80, 0x86efac, 0xffffff],
+          [0xfb7185, 0xfde047, 0x67e8f9]
+        ];
+        const pal = palettes[Phaser.Math.Between(0, palettes.length - 1)];
+        if (!silent && soundOn && Math.random() < 0.35) {
+          playTone(540 + Phaser.Math.Between(0, 420), 0.14, 'sine', 0.028);
+        }
+        const qty = Math.round(28 * sizeMult);
+        const fw = this.add.particles(x, y, 'snow_px', {
+          tint: pal,
+          speed: { min: 48 * sizeMult, max: 165 * sizeMult },
+          angle: { min: 0, max: 360 },
+          gravityY: 68,
+          lifespan: Math.round(1050 * Math.max(0.85, sizeMult)),
+          scale: { start: 2.3 * sizeMult, end: 0.25 },
+          alpha: { start: 1, end: 0 },
+          quantity: qty,
+          emitting: false
+        }).setDepth(9995);
+        fw.explode(qty);
+        this.time.delayedCall(1550, () => { if (fw && fw.active) fw.destroy(); });
+      }
+
       triggerDay31Finale(onCompleteCallback) {
+        if (this.finale31State) return;
+        if (!this.loadedEventPacks.has('finale')) {
+          showToast('🎆 Готовим новогодний финал 31 декабря...');
+          this.ensureEventAssets('finale', () => this.triggerDay31Finale(onCompleteCallback));
+          return;
+        }
+        this.createFinale31Anims();
+        if (this.editorMode) this.toggleEditorMode();
+
         const cam = this.cameras.main;
         const prevZoom = cam.zoom;
-        const midX = (this.boy.x + this.arina.x) / 2;
-        const midY = Math.max(this.boy.y, this.arina.y);
+        const treeX = this.xmasTreeSprite ? this.xmasTreeSprite.x : SCENE_LAYOUT.xmasTree.x * this.W;
+        const treeY = this.xmasTreeSprite ? this.xmasTreeSprite.y : SCENE_LAYOUT.xmasTree.y * this.H;
+        const stageX = Math.min(this.W * 0.745, treeX - this.W * 0.028);
+        const row1Y = Math.min(this.H * 0.892, treeY + this.H * 0.115);
+        const kissX = stageX;
+        const kissY = row1Y;
 
-        playGrandFinaleMusic();
-        showDialogue('arina', '31 декабря — С Новым годом!', 'Самый волшебный момент этой зимы...');
+        this.finale31State = {
+          active: true,
+          ended: false,
+          prevZoom,
+          stageX,
+          treeX,
+          treeY,
+          timers: [],
+          intervals: [],
+          tempSprites: [],
+          dancers: [],
+          origTreeDepth: this.xmasTreeSprite ? this.xmasTreeSprite.depth : null,
+          origGiftsDepth: this.treeGiftsSprite ? this.treeGiftsSprite.depth : null,
+          onCompleteCallback
+        };
+
+        const addTimer = (delay, fn) => {
+          const t = this.time.delayedCall(delay, () => {
+            if (this.finale31State && this.finale31State.active) fn();
+          });
+          this.finale31State.timers.push(t);
+          return t;
+        };
+
+        // Показываем нижнюю панель финала сразу с кнопкой «🎁 К подарку»
+        const bar = document.getElementById('finaleDanceBar');
+        const fillEl = document.getElementById('finaleDanceFill');
+        const phaseEl = document.getElementById('finaleDancePhase');
+        const clockEl = document.getElementById('finaleDanceClock');
+        const skipBtn = document.getElementById('btnFinaleSkipToGift');
+        if (bar) bar.classList.add('active');
+        if (fillEl) fillEl.style.width = '0%';
+        if (phaseEl) phaseEl.textContent = '💋 Новогодний поцелуй у ёлки';
+        if (clockEl) clockEl.textContent = '0:00 / 2:53';
+        if (skipBtn) {
+          skipBtn.onclick = () => this.finishDay31Finale();
+        }
+
+        // Ставим ёлку и подарки чётко ПОЗАДИ всех рядов танцоров
+        if (this.xmasTreeSprite) this.xmasTreeSprite.setDepth(treeY - 45);
+        if (this.treeGiftsSprite) this.treeGiftsSprite.setDepth(treeY - 35);
+
+        // Запускаем STORM II с самой первой секунды (интро 0:00–0:15 — поцелуй и сбор у ёлки!)
+        startStorm2Music(() => {
+          this.finishDay31Finale();
+        });
+
+        // Праздничное ночное небо + лёгкое сияние
+        if (this.skyOverlay) {
+          this.tweens.killTweensOf(this.skyOverlay);
+          this.skyOverlay.setFillStyle(0x0b1026, 0.08);
+          this.tweens.add({ targets: this.skyOverlay, fillAlpha: 0.24, duration: 1800 });
+        }
+
+        showDialogue('arina', '31 декабря — С Новым годом! ❤️', 'Самый волшебный момент этой зимы... смотри на ёлку и всю нашу долину! ✨', 7200);
 
         cam.stopFollow();
-        cam.pan(midX - 25, midY - 40, 1100, 'Sine.easeInOut');
-        cam.zoomTo(Math.min(prevZoom * 1.65, 2.5), 1100, 'Sine.easeInOut');
+        cam.pan(kissX, kissY - this.H * 0.06, 1200, 'Sine.easeInOut');
+        cam.zoomTo(Math.min(prevZoom * 1.65, 2.35), 1200, 'Sine.easeInOut');
 
+        this.finale31State.origBoyPos = { x: this.boy.x, y: this.boy.y, depth: this.boy.depth };
+        this.finale31State.origArinaPos = { x: this.arina.x, y: this.arina.y, depth: this.arina.depth };
         this.boy.setVisible(false);
         this.arina.setVisible(false);
 
-        const kissSprite = this.add.sprite(midX, midY, 'char_4_0')
+        const kissSprite = this.add.sprite(kissX, kissY, 'char_4_0')
           .setOrigin(0.5, 0.92)
-          .setScale(this.charScale * 1.04)
-          .setDepth(midY + 20);
+          .setScale(this.charScale * 1.08)
+          .setDepth(kissY + 60);
         kissSprite.play('couple_kiss');
+        this.finale31State.tempSprites.push(kissSprite);
+        this.finale31State.kissSprite = kissSprite;
 
-        const fireworkColors = [0xf43f5e, 0xfbbf24, 0x38bdf8, 0xa855f7, 0x4ade80, 0xfb7185];
-        for (let i = 0; i < 8; i++) {
-          this.time.delayedCall(350 + i * 380, () => {
-            const fx = midX + Phaser.Math.Between(-210, 120);
-            const fy = midY + Phaser.Math.Between(-240, -90);
-            const col = fireworkColors[i % fireworkColors.length];
-            playTone(620 + (i % 4) * 140, 0.16, 'sine', 0.04);
-
-            const fw = this.add.particles(fx, fy, 'snow_px', {
-              tint: [col, 0xffffff],
-              speed: { min: 45, max: 145 },
-              angle: { min: 0, max: 360 },
-              gravityY: 65,
-              lifespan: 1100,
-              scale: { start: 2.2, end: 0.3 },
-              alpha: { start: 1, end: 0 },
-              quantity: 28,
-              emitting: false
-            }).setDepth(9995);
-            fw.explode(28);
-            this.time.delayedCall(1400, () => { if (fw && fw.active) fw.destroy(); });
+        // Романтичные сердечки и первые мягкие залпы на интро (0:00–0:09)
+        [900, 2400, 4200, 6100, 7800].forEach(ms => {
+          addTimer(ms, () => this.spawnHearts(kissX, kissY - 66));
+        });
+        [1500, 3400, 5600, 7400].forEach((ms, i) => {
+          addTimer(ms, () => {
+            this.spawnFinaleFirework(
+              treeX + Phaser.Math.Between(-240, 140),
+              treeY - this.H * Phaser.Math.FloatBetween(0.24, 0.42),
+              0.95 + (i % 2) * 0.2,
+              true
+            );
           });
-        }
+        });
 
-        this.time.delayedCall(1000, () => this.spawnHearts(midX, midY - 60));
-        this.time.delayedCall(2100, () => this.spawnHearts(midX, midY - 65));
-
-        this.time.delayedCall(3700, () => {
-          kissSprite.destroy();
-          this.boy.setVisible(true);
-          this.arina.setVisible(true);
-          this.triggerStorm2Dance(midX, midY, prevZoom, onCompleteCallback);
+        // На 8.6с (под «stand tall, go higher...») — собираем всех в 3 ровные шеренги к дропу на 0:15!
+        addTimer(8600, () => {
+          if (kissSprite && kissSprite.active) kissSprite.destroy();
+          this.triggerStorm2Dance(stageX, treeX, treeY, prevZoom);
         });
       }
 
       // =========================================================
-      // ТАНЕЦ ПОД GENER8ION & Yung Lean - STORM II (ВСЕ ПЕРСОНАЖИ)
+      // ТАНЕЦ ПОД GENER8ION & Yung Lean — STORM II (3 ШЕРЕНГИ ПЕРЕД ЁЛКОЙ)
       // =========================================================
-      triggerStorm2Dance(centerX, centerY, restoreZoom, onCompleteCallback) {
+      triggerStorm2Dance(stageX, treeX, treeY, restoreZoom) {
+        const st = this.finale31State;
+        if (!st || !st.active) return;
+
         const cam = this.cameras.main;
-        startStorm2Music();
-        showDialogue('💃', 'GENER8ION & Yung Lean — STORM II', 'Вся семья, друзья и питомцы выходят на финальный танец!');
+        const fitZoom = Math.max(this.scale.width / this.W, this.scale.height / this.H);
+        const targetZoom = Math.max(fitZoom * 1.15, Math.min(1.48, this.scale.width / (this.W * 0.62)));
+        cam.pan(stageX, treeY - this.H * 0.03, 1600, 'Sine.easeInOut');
+        cam.zoomTo(targetZoom, 1600, 'Sine.easeInOut');
 
-        cam.pan(centerX - 140, centerY - 50, 800, 'Sine.easeInOut');
-        cam.zoomTo(Math.max(restoreZoom * 1.12, 1.05), 800, 'Sine.easeInOut');
+        const phaseEl = document.getElementById('finaleDancePhase');
+        if (phaseEl) phaseEl.textContent = '✨ Вся долина выходит к ёлке…';
 
-        const dancers = [
-          { sp: this.boy, front: 'char_0_0', side: 'char_1_0', back: 'char_0_2', ox: -20, oy: 4 },
-          { sp: this.arina, front: 'char_2_0', side: 'char_3_0', back: 'char_2_2', ox: 20, oy: 4 },
-          { sp: this.npcRefs.chyupep, front: 'cat_0_0', side: 'cat_1_0', back: 'cat_0_2', ox: -56, oy: 16 },
-          { sp: this.npcRefs.sonya, front: 'cat_2_0', side: 'cat_3_0', back: 'cat_2_2', ox: 56, oy: 16 },
-          { sp: this.npcRefs.snowman, front: 'prop_1_1', side: 'prop_1_1', back: 'prop_1_1', ox: -96, oy: 8 },
-          { sp: this.npcRefs.mamaOlya, front: 'fr2_0_0', side: 'fr2_0_1', back: 'fr2_0_3', ox: -136, oy: 12 },
-          { sp: this.npcRefs.papaDamir, front: 'fr2_1_0', side: 'fr2_1_1', back: 'fr2_1_3', ox: -176, oy: 12 },
-          { sp: this.npcRefs.seva, front: 'fr2_2_0', side: 'fr2_2_1', back: 'fr2_2_3', ox: -212, oy: 16 },
-          { sp: this.npcRefs.papaEduard, front: 'fr2_3_0', side: 'fr2_3_1', back: 'fr2_3_3', ox: -248, oy: 12 },
-          { sp: this.npcRefs.mamaLiliya, front: 'fr3_0_0', side: 'fr3_0_1', back: 'fr3_0_3', ox: -286, oy: 12 },
-          { sp: this.npcRefs.katya, front: 'fr3_1_0', side: 'fr3_1_1', back: 'fr3_1_3', ox: -324, oy: 14 },
-          { sp: this.npcRefs.rahim, front: 'fr3_2_0', side: 'fr3_2_1', back: 'fr3_2_3', ox: -362, oy: 14 },
-          { sp: this.npcRefs.malik, front: 'fr3_3_0', side: 'fr3_3_1', back: 'fr3_3_3', ox: -400, oy: 14 },
-          { sp: this.npcRefs.nastya, front: 'fr1_0_0', side: 'fr1_0_1', back: 'fr1_0_3', ox: -438, oy: 14 },
-          { sp: this.npcRefs.vlad, front: 'fr1_1_0', side: 'fr1_1_1', back: 'fr1_1_3', ox: -478, oy: 12 },
-          { sp: this.npcRefs.grisha, front: 'fr1_2_0', side: 'fr1_2_1', back: 'fr1_2_3', ox: -514, oy: 20 },
-          { sp: this.npcRefs.danil, front: 'fr1_3_0', side: 'fr1_3_1', back: 'fr1_3_3', ox: -550, oy: 14 },
-          { sp: this.npcRefs.varya, front: 'fr4_0_0', side: 'fr4_0_1', back: 'fr4_0_3', ox: -156, oy: 42 },
-          { sp: this.npcRefs.podrugaDasha, front: 'fr4_1_0', side: 'fr4_1_1', back: 'fr4_1_3', ox: -196, oy: 42 },
-          { sp: this.npcRefs.podrugaNastya, front: 'fr4_2_0', side: 'fr4_2_1', back: 'fr4_2_3', ox: -236, oy: 42 },
-          { sp: this.npcRefs.bratMaks, front: 'fr4_3_0', side: 'fr4_3_1', back: 'fr4_3_3', ox: -276, oy: 42 },
-          { sp: this.npcRefs.olyaMaksa, front: 'fr5_0_0', side: 'fr5_0_1', back: 'fr5_0_3', ox: -316, oy: 42 },
-          { sp: this.npcRefs.evgeniya, front: 'fr5_1_0', side: 'fr5_1_1', back: 'fr5_1_3', ox: -356, oy: 42 }
-        ].filter(d => d.sp && d.sp.active);
+        // 3 ровные шахматные шеренги СТРОГО ПЕРЕД ёлкой (treeY + смещение вниз)
+        const dlgEl = document.getElementById('dialogueBox');
+        if (dlgEl) dlgEl.classList.remove('open');
+        const row3Y = Math.min(this.H * 0.792, treeY + this.H * 0.016); // Задний ряд — друзья (8)
+        const row2Y = Math.min(this.H * 0.842, treeY + this.H * 0.064); // Средний ряд — семья и близкие (9)
+        const row1Y = Math.min(this.H * 0.892, treeY + this.H * 0.115); // Передний ряд — вы, котики, Гриша, Семён (6)
 
-        dancers.forEach(d => {
+        const step3 = this.W * 0.047;
+        const step2 = this.W * 0.045;
+        const step1 = this.W * 0.053;
+
+        const makeRow = (specs, rowY, stepX, rowIdx) => {
+          const valid = specs.filter(s => s.sp && s.sp.active);
+          const half = (valid.length - 1) / 2;
+          return valid.map((s, idx) => {
+            const slot = s.slot !== undefined ? s.slot : (idx - half);
+            return Object.assign({}, s, {
+              rowIdx,
+              colIdx: idx,
+              tx: Math.max(this.W * 0.12, Math.min(this.W * 0.94, stageX + slot * stepX)),
+              ty: rowY + (rowIdx > 0 && idx % 2 === 1 ? 5 : 0)
+            });
+          });
+        };
+
+        const row3Specs = [
+          { sp: this.npcRefs.nastya,        front: 'fr1_0_0', cheer: 'fr1_0_1', action: 'fr1_0_2', back: 'fr1_0_3' },
+          { sp: this.npcRefs.vlad,          front: 'fr1_1_0', cheer: 'fr1_1_1', action: 'fr1_1_2', back: 'fr1_1_3' },
+          { sp: this.npcRefs.danil,         front: 'fr1_3_0', cheer: 'fr1_3_1', action: 'fr1_3_2', back: 'fr1_3_3' },
+          { sp: this.npcRefs.varya,         front: 'fr4_0_0', cheer: 'fr4_0_1', action: 'fr4_0_2', back: 'fr4_0_3' },
+          { sp: this.npcRefs.podrugaDasha,  front: 'fr4_1_0', cheer: 'fr4_1_1', action: 'fr4_1_2', back: 'fr4_1_3' },
+          { sp: this.npcRefs.podrugaNastya, front: 'fr4_2_0', cheer: 'fr4_2_1', action: 'fr4_2_2', back: 'fr4_2_3' },
+          { sp: this.npcRefs.bratMaks,      front: 'fr4_3_0', cheer: 'fr4_3_1', action: 'fr4_3_2', back: 'fr4_3_3' },
+          { sp: this.npcRefs.olyaMaksa,     front: 'fr5_0_0', cheer: 'fr5_0_1', action: 'fr5_0_2', back: 'fr5_0_3' }
+        ];
+
+        const row2Specs = [
+          { sp: this.npcRefs.mamaOlya,   front: 'fr2_0_0', cheer: 'fr2_0_1', action: 'fr2_0_2', back: 'fr2_0_3' },
+          { sp: this.npcRefs.papaDamir,  front: 'fr2_1_0', cheer: 'fr2_1_1', action: 'fr2_1_2', back: 'fr2_1_3' },
+          { sp: this.npcRefs.seva,       front: 'fr2_2_0', cheer: 'fr2_2_1', action: 'fr2_2_2', back: 'fr2_2_3' },
+          { sp: this.npcRefs.papaEduard, front: 'fr2_3_0', cheer: 'fr2_3_1', action: 'fr2_3_2', back: 'fr2_3_3' },
+          { sp: this.npcRefs.mamaLiliya, front: 'fr3_0_0', cheer: 'fr3_0_1', action: 'fr3_0_2', back: 'fr3_0_3' },
+          { sp: this.npcRefs.katya,      front: 'fr3_1_0', cheer: 'fr3_1_1', action: 'fr3_1_2', back: 'fr3_1_3' },
+          { sp: this.npcRefs.rahim,      front: 'fr3_2_0', cheer: 'fr3_2_1', action: 'fr3_2_2', back: 'fr3_2_3' },
+          { sp: this.npcRefs.malik,      front: 'fr3_3_0', cheer: 'fr3_3_1', action: 'fr3_3_2', back: 'fr3_3_3' },
+          { sp: this.npcRefs.evgeniya,   front: 'fr5_1_0', cheer: 'fr5_1_1', action: 'fr5_1_2', back: 'fr5_1_3' }
+        ];
+
+        const row1CrowdSpecs = [
+          { sp: this.npcRefs.snowman, front: 'prop_1_1', cheer: 'prop_1_1', action: 'prop_1_1', back: 'prop_1_1', slot: -2.65 },
+          { sp: this.npcRefs.grisha,  front: 'fr1_2_0',  cheer: 'fr1_2_1',  action: 'fr1_2_2',  back: 'fr1_2_3',  slot:  2.65 }
+        ];
+
+        const crowdDancers = [
+          ...makeRow(row3Specs, row3Y, step3, 3),
+          ...makeRow(row2Specs, row2Y, step2, 2),
+          ...makeRow(row1CrowdSpecs, row1Y, step1, 1)
+        ];
+
+        // Также запоминаем Чюпепа и Соню (если сидели в корзинке — временно достаём их!)
+        const catOriginals = [this.npcRefs.chyupep, this.npcRefs.sonya].filter(Boolean).map(sp => ({
+          sp,
+          origX: sp.x, origY: sp.y, origVisible: sp.visible, origDepth: sp.depth
+        }));
+        catOriginals.forEach(c => {
+          if (c.sp.anims) c.sp.anims.stop();
+          c.sp.setVisible(false);
+        });
+        st.catOriginals = catOriginals;
+
+        crowdDancers.forEach(d => {
           d.origX = d.sp.x;
           d.origY = d.sp.y;
           d.origSX = d.sp.scaleX;
           d.origSY = d.sp.scaleY;
+          d.origDepth = d.sp.depth;
+          d.origVisible = d.sp.visible;
+          d.sp.setVisible(true);
           if (d.sp.anims) d.sp.anims.stop();
+          this.tweens.killTweensOf(d.sp);
+          d.sp.setAngle(0).setFlipX(false).setDepth(d.ty + 20);
           this.tweens.add({
             targets: d.sp,
-            x: centerX + d.ox,
-            y: centerY + d.oy,
-            duration: 750,
-            ease: 'Sine.easeInOut'
+            x: d.tx,
+            y: d.ty,
+            duration: 1400,
+            ease: 'Sine.easeInOut',
+            onComplete: () => { if (d.sp.active) d.sp.setDepth(d.ty + 20); }
           });
         });
+        st.dancers = crowdDancers;
 
-        this.time.delayedCall(900, () => {
-          dancers.forEach(d => {
-            if (!d.sp.active) return;
-            this.tweens.add({
-              targets: d.sp,
-              scaleY: d.origSY * 0.78,
-              angle: -10,
-              duration: 420,
-              ease: 'Sine.easeIn',
-              onComplete: () => {
+        // Создаём 4 звёздных танцора 1-го ряда с настоящими 12-кадровыми и 4-кадровыми спрайт-листами!
+        const hasBoyDance = this.textures.exists('sheet_finale_boy') && this.textures.get('sheet_finale_boy').key !== '__MISSING';
+        const hasArinaDance = this.textures.exists('sheet_finale_arina') && this.textures.get('sheet_finale_arina').key !== '__MISSING';
+        const hasCatsDance = this.textures.exists('sheet_finale_cats') && this.textures.get('sheet_finale_cats').key !== '__MISSING';
+
+        const coupleDisplayH = Math.max(this.H * 0.094, this.boy ? this.boy.displayHeight * 1.06 : 90);
+        const coupleScale = coupleDisplayH / 126;
+        const catDisplayH = Math.max(this.H * 0.068, (this.npcRefs.chyupep ? this.npcRefs.chyupep.displayHeight : 64) * 1.05);
+        const catScale = catDisplayH / 118;
+
+        const boyX = stageX - step1 * 0.52;
+        const arinaX = stageX + step1 * 0.52;
+        const chyupepX = stageX - step1 * 1.56;
+        const sonyaX = stageX + step1 * 1.56;
+
+        const boySp = this.add.sprite(boyX, row1Y, hasBoyDance ? 'sheet_finale_boy' : 'char_0_0', 0)
+          .setOrigin(0.5, 0.94)
+          .setScale(hasBoyDance ? coupleScale : this.charScale)
+          .setDepth(row1Y + 45);
+        const arinaSp = this.add.sprite(arinaX, row1Y, hasArinaDance ? 'sheet_finale_arina' : 'char_2_0', 0)
+          .setOrigin(0.5, 0.94)
+          .setScale(hasArinaDance ? coupleScale : this.charScale)
+          .setDepth(row1Y + 46);
+        const chyupepSp = this.add.sprite(chyupepX, row1Y + 4, hasCatsDance ? 'sheet_finale_cats' : 'cat_0_0', 0)
+          .setOrigin(0.5, 0.94)
+          .setScale(hasCatsDance ? catScale : (this.npcRefs.chyupep ? this.npcRefs.chyupep.scaleY : 1))
+          .setDepth(row1Y + 44);
+        const sonyaSp = this.add.sprite(sonyaX, row1Y + 4, hasCatsDance ? 'sheet_finale_cats' : 'cat_2_0', hasCatsDance ? 4 : 0)
+          .setOrigin(0.5, 0.94)
+          .setScale(hasCatsDance ? catScale : (this.npcRefs.sonya ? this.npcRefs.sonya.scaleY : 1))
+          .setDepth(row1Y + 44);
+
+        // Плавное появление звёздной четвёрки
+        [chyupepSp, sonyaSp].forEach(sp => {
+          sp.setAlpha(0);
+          this.tweens.add({ targets: sp, alpha: 1, duration: 600 });
+        });
+        st.tempSprites.push(boySp, arinaSp, chyupepSp, sonyaSp);
+
+        // Подсветка сцены под вами и ёлкой
+        const stageGlow = this.add.ellipse(stageX, row2Y + 12, this.W * 0.44, this.H * 0.19, 0xfbbf24, 0.14)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setDepth(treeY - 50);
+        st.tempSprites.push(stageGlow);
+
+        // Состояния синхронизации по секундам трека STORM II (2:53, ~126 BPM)
+        let curPhase = '';
+        let beatTick = 0;
+        let lastCrowdBeatIdx = -1;
+        let lastFireworkAt = 0;
+        let lastHeartsAt = 0;
+        let lastWaveAt = 0;
+        let auroraMode = 'off';
+
+        const setCoupleAnim = (mode, rateMult = 1.0) => {
+          if (hasBoyDance && this.anims.exists(`boy_dance_${mode}`)) {
+            if (!boySp.anims.isPlaying || boySp.anims.currentAnim.key !== `boy_dance_${mode}`) {
+              boySp.play(`boy_dance_${mode}`);
+            }
+            boySp.anims.timeScale = rateMult;
+          }
+          if (hasArinaDance && this.anims.exists(`arina_dance_${mode}`)) {
+            if (!arinaSp.anims.isPlaying || arinaSp.anims.currentAnim.key !== `arina_dance_${mode}`) {
+              arinaSp.play(`arina_dance_${mode}`);
+            }
+            arinaSp.anims.timeScale = rateMult;
+          }
+        };
+
+        const setCatsAnim = (playing, rateMult = 1.0) => {
+          if (!hasCatsDance) return;
+          if (playing) {
+            if (!chyupepSp.anims.isPlaying) chyupepSp.play('chyupep_dance_loop');
+            if (!sonyaSp.anims.isPlaying) sonyaSp.play('sonya_dance_loop');
+            chyupepSp.anims.timeScale = rateMult;
+            sonyaSp.anims.timeScale = rateMult;
+          } else {
+            chyupepSp.anims.stop(); chyupepSp.setFrame(0);
+            sonyaSp.anims.stop(); sonyaSp.setFrame(4);
+          }
+        };
+
+        // Волна подпрыгиваний по рядам (3 → 2 → 1)
+        const triggerRowWave = (jumpPx = 14) => {
+          [3, 2, 1].forEach((rNum, rIdx) => {
+            const t = this.time.delayedCall(rIdx * 170, () => {
+              if (!this.finale31State || !this.finale31State.active) return;
+              crowdDancers.filter(d => d.rowIdx === rNum).forEach(d => {
+                if (!d.sp.active) return;
                 this.tweens.add({
                   targets: d.sp,
-                  scaleY: d.origSY * 1.12,
-                  angle: 12,
-                  y: d.sp.y - 10,
-                  duration: 280,
+                  y: d.ty - jumpPx,
+                  scaleY: d.origSY * 1.1,
+                  duration: 180,
                   yoyo: true,
-                  ease: 'Back.easeOut'
+                  ease: 'Sine.easeOut',
+                  onComplete: () => { if (d.sp.active) { d.sp.y = d.ty; d.sp.setScale(d.origSX, d.origSY); } }
                 });
+              });
+            });
+            st.timers.push(t);
+          });
+        };
+
+        const formatClock = (sec) => {
+          const s = Math.max(0, Math.floor(sec));
+          return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        };
+
+        // Главный режиссёрский цикл (каждые 180мс сверяется с реальным временем STORM II)
+        const directorIv = setInterval(() => {
+          if (!this.finale31State || !this.finale31State.active) return;
+          const t = getStorm2TimeSec();
+          const dur = getStorm2DurationSec();
+          beatTick++;
+
+          // Обновляем нижнюю полоску трека
+          const fillEl = document.getElementById('finaleDanceFill');
+          const clockEl = document.getElementById('finaleDanceClock');
+          const pEl = document.getElementById('finaleDancePhase');
+          if (fillEl) fillEl.style.width = `${Math.min(100, (t / dur) * 100).toFixed(1)}%`;
+          if (clockEl) clockEl.textContent = `${formatClock(t)} / ${formatClock(dur)}`;
+
+          // Если аудио по какой-то причине не сгенерило ended — завершаем по длительности
+          if (t >= dur + 0.6) {
+            this.finishDay31Finale();
+            return;
+          }
+
+          // Определяем текущую музыкальную секцию трека STORM II
+          let nextPhase = 'gather';
+          if (t < 15.0)       nextPhase = 'gather';
+          else if (t < 29.2)  nextPhase = 'anthem1';
+          else if (t < 57.0)  nextPhase = 'verse1';
+          else if (t < 70.8)  nextPhase = 'buildup';
+          else if (t < 85.0)  nextPhase = 'drop1';
+          else if (t < 112.0) nextPhase = 'anthem2';
+          else if (t < 126.8) nextPhase = 'bridge';
+          else if (t < 155.0) nextPhase = 'drop2';
+          else                nextPhase = 'outro';
+
+          if (nextPhase !== curPhase) {
+            curPhase = nextPhase;
+            if (curPhase === 'gather') {
+              if (pEl) pEl.textContent = '✨ Все встают в 3 шеренги перед ёлкой…';
+              setCoupleAnim('groove', 0.85);
+              setCatsAnim(false);
+            } else if (curPhase === 'anthem1') {
+              if (pEl) pEl.textContent = '💃 Танцует вся долина! — Припев';
+              setCoupleAnim('full', 1.0);
+              setCatsAnim(true, 1.0);
+              for (let k = 0; k < 4; k++) {
+                this.spawnFinaleFirework(treeX + Phaser.Math.Between(-280, 180), treeY - this.H * Phaser.Math.FloatBetween(0.25, 0.46), 1.25);
               }
-            });
-          });
-        });
-
-        const spinAngles = [
-          { tex: 'front', flip: false, angle: 0 },
-          { tex: 'side',  flip: false, angle: 6 },
-          { tex: 'back',  flip: false, angle: 0 },
-          { tex: 'side',  flip: true,  angle: -6 },
-          { tex: 'front', flip: false, angle: 0 },
-          { tex: 'side',  flip: false, angle: 6 },
-          { tex: 'back',  flip: false, angle: 0 },
-          { tex: 'side',  flip: true,  angle: -6 },
-          { tex: 'front', flip: false, angle: 0 }
-        ];
-
-        spinAngles.forEach((step, idx) => {
-          this.time.delayedCall(2000 + idx * 240, () => {
-            dancers.forEach(d => {
-              if (!d.sp.active) return;
-              const texKey = d[step.tex];
-              if (texKey && this.textures.exists(texKey)) d.sp.setTexture(texKey);
-              d.sp.setFlipX(step.flip);
-              d.sp.setAngle(step.angle);
-              d.sp.setScale(d.origSX, d.origSY * (idx % 2 === 0 ? 1.05 : 0.96));
-            });
-
-            if (idx % 2 === 0) {
-              const fw = this.add.particles(centerX - 240 + Phaser.Math.Between(-220, 220), centerY - 150, 'snow_px', {
-                tint: [0xfbbf24, 0xf43f5e, 0x38bdf8, 0xc084fc],
-                speed: { min: 40, max: 120 },
-                lifespan: 800,
-                scale: { start: 2.0, end: 0.2 },
-                quantity: 20,
-                emitting: false
-              }).setDepth(9995);
-              fw.explode(20);
-              this.time.delayedCall(1100, () => { if (fw && fw.active) fw.destroy(); });
+              triggerRowWave(16);
+            } else if (curPhase === 'verse1') {
+              if (pEl) pEl.textContent = '🎶 Синхронный грув • We stay united through the storm';
+              setCoupleAnim('groove', 0.96);
+              setCatsAnim(true, 0.95);
+            } else if (curPhase === 'buildup') {
+              if (pEl) pEl.textContent = '🌌 Разгон перед дропом • Северное сияние';
+              setCoupleAnim('spin', 0.98);
+              setCatsAnim(true, 0.98);
+              if (window.auroraSky && auroraMode === 'off') {
+                auroraMode = 'ambient';
+                window.auroraSky.start('ambient');
+              }
+            } else if (curPhase === 'drop1') {
+              if (pEl) pEl.textContent = '🔥 МЕГА-ДРОП! Вся семья и друзья в отрыве!';
+              setCoupleAnim('full', 1.12);
+              setCatsAnim(true, 1.12);
+              if (window.auroraSky) { auroraMode = 'full'; window.auroraSky.start('full', 14000, 'ambient'); }
+              triggerRowWave(20);
+              for (let k = 0; k < 5; k++) {
+                this.spawnFinaleFirework(treeX + Phaser.Math.Between(-320, 210), treeY - this.H * Phaser.Math.FloatBetween(0.24, 0.48), 1.35);
+              }
+            } else if (curPhase === 'anthem2') {
+              if (pEl) pEl.textContent = '✨ I stand together through it all!';
+              setCoupleAnim('hands', 1.0);
+              setCatsAnim(true, 1.0);
+            } else if (curPhase === 'bridge') {
+              if (pEl) pEl.textContent = '❤️ Самый тёплый момент • Новогодняя магия';
+              setCoupleAnim('groove', 0.86);
+              setCatsAnim(true, 0.86);
+              this.spawnHearts(stageX, row1Y - 65);
+            } else if (curPhase === 'drop2') {
+              if (pEl) pEl.textContent = '🎆 ГРАНД-ФИНАЛ! ДВОЙНОЙ ДРОП И САЛЮТ!';
+              setCoupleAnim('full', 1.16);
+              setCatsAnim(true, 1.16);
+              if (window.auroraSky) { auroraMode = 'full'; window.auroraSky.start('full', 28000, 'ambient'); }
+              triggerRowWave(22);
+              for (let k = 0; k < 6; k++) {
+                this.spawnFinaleFirework(treeX + Phaser.Math.Between(-340, 220), treeY - this.H * Phaser.Math.FloatBetween(0.22, 0.50), 1.45);
+              }
+            } else if (curPhase === 'outro') {
+              if (pEl) pEl.textContent = '🎄 С Новым 2027 годом, Арина! ❤️';
+              setCoupleAnim('hands', 0.88);
+              setCatsAnim(true, 0.88);
+              this.spawnHearts(stageX, row1Y - 68);
             }
+          }
+
+          // Динамическая смена связок у пары внутри длинных секций
+          if (curPhase === 'verse1' && beatTick % 24 === 0) {
+            setCoupleAnim((Math.floor(t / 6) % 2 === 0) ? 'groove' : 'hands', 0.96);
+          } else if (curPhase === 'anthem2' && beatTick % 20 === 0) {
+            setCoupleAnim((Math.floor(t / 5) % 2 === 0) ? 'full' : 'spin', 1.0);
+          }
+
+          // Живой танец 2-й и 3-й шеренги + Семёна и Гриши — строго в единый бит ~126 BPM (~0.476с/удар)
+          if (curPhase !== 'gather') {
+            const isDrop = (curPhase === 'drop1' || curPhase === 'drop2');
+            const isSlow = (curPhase === 'bridge' || curPhase === 'outro');
+            const beatSec = isSlow ? 0.952 : 0.476;
+            const curBeatIdx = Math.floor((t - 15.0) / beatSec);
+            if (curBeatIdx !== lastCrowdBeatIdx && curBeatIdx >= 0) {
+              lastCrowdBeatIdx = curBeatIdx;
+              const stepIdx = curBeatIdx;
+              const swayAngle = isDrop ? 7.5 : (isSlow ? 4.0 : 5.5);
+              crowdDancers.forEach((d, idx) => {
+                if (!d.sp.active) return;
+                const phaseShift = (d.rowIdx + idx) % 2;
+                const sign = ((stepIdx + phaseShift) % 2 === 0) ? 1 : -1;
+                let texKey = d.front;
+                let flip = false;
+                if (isDrop) {
+                  const cycle = stepIdx % 4;
+                  if (cycle === 0) texKey = d.cheer;
+                  else if (cycle === 1) { texKey = d.action; flip = (idx % 2 === 0); }
+                  else if (cycle === 2) texKey = d.back;
+                  else { texKey = d.cheer; flip = (idx % 2 === 1); }
+                } else if (curPhase === 'anthem1' || curPhase === 'anthem2') {
+                  texKey = (stepIdx % 2 === 0) ? d.cheer : d.front;
+                } else if (curPhase === 'buildup') {
+                  const cycle = stepIdx % 4;
+                  texKey = cycle === 0 ? d.front : cycle === 1 ? d.cheer : cycle === 2 ? d.back : d.cheer;
+                } else if (curPhase === 'verse1') {
+                  texKey = (stepIdx % 2 === 0) ? d.cheer : d.front;
+                } else {
+                  texKey = (stepIdx % 2 === 0) ? d.cheer : d.front;
+                }
+                if (texKey && this.textures.exists(texKey)) d.sp.setTexture(texKey);
+                d.sp.setFlipX(flip);
+                d.sp.setAngle(sign * swayAngle);
+                const bounceSy = (stepIdx % 2 === 0) ? 1.05 : 0.95;
+                d.sp.setScale(d.origSX, d.origSY * bounceSy);
+                d.sp.y = d.ty - (stepIdx % 2 === 0 ? (isDrop ? 7 : 4) : 0);
+              });
+
+              // Пульсация золотого прожектора сцены в бит
+              if (stageGlow && stageGlow.active) {
+                stageGlow.setAlpha(isDrop ? (stepIdx % 2 === 0 ? 0.26 : 0.14) : 0.15);
+              }
+            }
+
+            // Периодическая волна по рядам
+            const waveGap = isDrop ? 5.5 : 10.5;
+            if (!isSlow && (t - lastWaveAt) >= waveGap) {
+              lastWaveAt = t;
+              triggerRowWave(isDrop ? 18 : 11);
+            }
+
+            // Салют в небе (чаще и мощнее на дропах!)
+            const fwGap = curPhase === 'drop2' ? 0.48 : curPhase === 'drop1' ? 0.58 : (curPhase === 'anthem1' || curPhase === 'anthem2') ? 1.25 : isSlow ? 2.4 : 2.1;
+            if ((t - lastFireworkAt) >= fwGap) {
+              lastFireworkAt = t;
+              const bursts = curPhase === 'drop2' ? 2 : 1;
+              for (let b = 0; b < bursts; b++) {
+                this.spawnFinaleFirework(
+                  stageX + Phaser.Math.Between(-Math.round(this.W * 0.26), Math.round(this.W * 0.22)),
+                  treeY - this.H * Phaser.Math.FloatBetween(0.22, 0.50),
+                  isDrop ? Phaser.Math.FloatBetween(1.05, 1.45) : Phaser.Math.FloatBetween(0.85, 1.15),
+                  true
+                );
+              }
+            }
+
+            // Сердечки над Вадимом и Ариной
+            const heartGap = (curPhase === 'bridge' || curPhase === 'drop2' || curPhase === 'outro') ? 2.6 : 5.5;
+            if ((t - lastHeartsAt) >= heartGap) {
+              lastHeartsAt = t;
+              this.spawnHearts(stageX, row1Y - 68);
+            }
+          }
+        }, 180);
+
+        st.intervals.push(directorIv);
+      }
+
+      finishDay31Finale() {
+        const st = this.finale31State;
+        if (!st || st.ended) return;
+        st.ended = true;
+        st.active = false;
+
+        stopStorm2Music(true);
+        if (window.auroraSky) window.auroraSky.stop(true);
+        const bar = document.getElementById('finaleDanceBar');
+        if (bar) bar.classList.remove('active');
+
+        st.timers.forEach(t => { try { t.remove(false); } catch (_) {} });
+        st.intervals.forEach(iv => clearInterval(iv));
+        st.tempSprites.forEach(sp => { if (sp && sp.active) sp.destroy(); });
+
+        // Возвращаем ёлку и подарки на родную глубину
+        if (this.xmasTreeSprite && st.origTreeDepth !== null) {
+          this.xmasTreeSprite.setDepth(st.origTreeDepth);
+        }
+        if (this.treeGiftsSprite && st.origGiftsDepth !== null) {
+          this.treeGiftsSprite.setDepth(st.origGiftsDepth);
+        }
+
+        // Возвращаем всех персонажей на родные места
+        st.dancers.forEach(d => {
+          if (!d.sp || !d.sp.active) return;
+          this.tweens.killTweensOf(d.sp);
+          d.sp.setAngle(0).setFlipX(false).setScale(d.origSX, d.origSY).setVisible(d.origVisible);
+          if (d.front && this.textures.exists(d.front)) d.sp.setTexture(d.front);
+          d.sp.setDepth(d.origDepth);
+          this.tweens.add({
+            targets: d.sp,
+            x: d.origX,
+            y: d.origY,
+            duration: 650,
+            ease: 'Sine.easeOut'
           });
         });
 
-        this.time.delayedCall(4600, () => {
-          stopStorm2Music();
-          dancers.forEach(d => {
-            if (!d.sp.active) return;
-            d.sp.setAngle(0);
-            d.sp.setFlipX(false);
-            d.sp.setScale(d.origSX, d.origSY);
-            if (d.front && this.textures.exists(d.front)) d.sp.setTexture(d.front);
-            this.tweens.add({
-              targets: d.sp,
-              x: d.origX,
-              y: d.origY,
-              duration: 600,
-              ease: 'Sine.easeOut'
-            });
+        if (st.catOriginals) {
+          st.catOriginals.forEach(c => {
+            if (!c.sp || !c.sp.active) return;
+            c.sp.setPosition(c.origX, c.origY).setDepth(c.origDepth).setVisible(c.origVisible);
           });
-          if (this.npcRefs.chyupep) this.npcRefs.chyupep.play('chyupep_idle');
-          if (this.npcRefs.sonya) this.npcRefs.sonya.play('sonya_idle');
-          if (this.npcRefs.grisha) this.npcRefs.grisha.play('grisha_play');
+        }
+        if (this.boy) {
+          if (st.origBoyPos) this.boy.setPosition(st.origBoyPos.x, st.origBoyPos.y).setDepth(st.origBoyPos.depth);
+          this.boy.setVisible(true);
+        }
+        if (this.arina) {
+          if (st.origArinaPos) this.arina.setPosition(st.origArinaPos.x, st.origArinaPos.y).setDepth(st.origArinaPos.depth);
+          this.arina.setVisible(true);
+        }
 
-          cam.zoomTo(restoreZoom, 700, 'Sine.easeInOut');
-          cam.startFollow(this.boy, true, 0.08, 0.08);
-          if (onCompleteCallback) onCompleteCallback();
-        });
+        if (this.npcRefs.chyupep) this.npcRefs.chyupep.play('chyupep_idle');
+        if (this.npcRefs.sonya) this.npcRefs.sonya.play('sonya_idle');
+        if (this.npcRefs.grisha) this.npcRefs.grisha.play('grisha_play');
+        this.syncCatPropsVisibility();
+        this.applyDynamicAtmosphere();
+
+        const cam = this.cameras.main;
+        cam.zoomTo(st.prevZoom, 750, 'Sine.easeInOut');
+        cam.startFollow(this.boy, true, 0.08, 0.08);
+
+        const cb = st.onCompleteCallback;
+        this.finale31State = null;
+        if (cb) cb();
       }
 
       // =========================================================
@@ -7698,6 +8248,7 @@ const SCENE_LAYOUT = {
           .setDepth(treeY)
           .setInteractive({ useHandCursor: true });
         xmasTree.play('xmas_tree_twinkle');
+        this.xmasTreeSprite = xmasTree;
         this.registerEditable(xmasTree, 'xmasTree', propH);
         xmasTree.on('pointerdown', (p, lx, ly, ev) => {
           ev.stopPropagation();
@@ -7716,6 +8267,7 @@ const SCENE_LAYOUT = {
             .setScale((this.H * SCENE_LAYOUT.treeGifts.size) / tgH)
             .setDepth(tgy + 2)
             .setInteractive({ useHandCursor: true });
+          this.treeGiftsSprite = treeGifts;
           this.registerEditable(treeGifts, 'treeGifts', tgH);
           treeGifts.on('pointerdown', (p, lx, ly, ev) => {
             ev.stopPropagation();
